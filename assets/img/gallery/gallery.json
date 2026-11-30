@@ -1,0 +1,60 @@
+[
+ {
+  "id": "sidr-leaves",
+  "products": [
+   "sidr"
+  ],
+  "alt": "Soul Good Sidr Honey jar resting on a bed of green leaves in sunlight",
+  "w": 1024,
+  "h": 1280
+ },
+ {
+  "id": "sidr-dipper",
+  "products": [
+   "sidr"
+  ],
+  "alt": "Soul Good Sidr Honey jar on a stone ledge, honey dripping from a wooden dipper onto ice cream",
+  "w": 960,
+  "h": 1280
+ },
+ {
+  "id": "wild-bear",
+  "products": [
+   "wild"
+  ],
+  "alt": "A bear cub hugging a jar of Soul Good Wild Honey on a mossy forest floor",
+  "w": 928,
+  "h": 1152
+ },
+ {
+  "id": "puttu-meadow",
+  "products": [
+   "puttu"
+  ],
+  "alt": "Soul Good Puttu Honey jar in a sunny meadow with a ladybird on the lid",
+  "w": 928,
+  "h": 1152
+ },
+ {
+  "id": "trio-honey",
+  "products": [
+   "sidr",
+   "wild",
+   "puttu"
+  ],
+  "alt": "Soul Good Wild, Sidr and Puttu Honey jars lying in a pool of golden honey",
+  "w": 1024,
+  "h": 1280
+ },
+ {
+  "id": "trio-wood",
+  "products": [
+   "sidr",
+   "wild",
+   "puttu"
+  ],
+  "alt": "Soul Good Puttu, Sidr and Wild Honey jars on a wooden slice with drips of honey",
+  "w": 1280,
+  "h": 537
+ }
+]
