@@ -105,15 +105,15 @@ html.lenis, html.lenis body { height: auto; }
 .nav__cta-short { display: none; }
 
 /* ---------- 1. intro ---------- */
-.intro { position: relative; height: 520vh; background: #8cc3ec; }
-.intro__stage { position: sticky; top: 0; height: 100vh; height: 100svh; height: 100dvh; overflow: hidden;   /* dvh: grows when the phone's address bar hides, so no strip of background shows */
+.intro { position: relative; height: 520vh; background: #4f5547; }   /* lake-bottom tone, never the old sky blue, in case anything ever peeks through */
+.intro__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden;   /* lvh = the screen's full height with the phone's address bar hidden, so the scene always reaches the bottom (dvh lagged while scrolling and a strip of background showed) */
   background: linear-gradient(180deg, #3f8fd8 0%, #7fbbea 55%, #cfe6f6 100%); }
 .intro__still, .intro__still img, .intro__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .intro__still img { object-fit: cover; object-position: 50% 63%; opacity: 0; transition: opacity .6s var(--ease); }
 .intro__canvas { opacity: 0; transition: opacity .5s var(--ease); }
 .intro.is-live .intro__canvas { opacity: 1; }
 /* still frame is the whole show for reduced motion / no WebGL */
-.intro.is-still { height: 100vh; height: 100svh; height: 100dvh; }
+.intro.is-still { height: 100vh; height: 100lvh; }
 .intro.is-still .intro__still img { opacity: 1; }
 .intro.is-still .intro__canvas { display: none; }
 
@@ -146,22 +146,14 @@ html.lenis, html.lenis body { height: auto; }
   text-shadow: 0 1px 10px rgba(0, 0, 0, .25);
 }
 .intro__scroll i { width: 1.5px; height: 34px; background: linear-gradient(#fff, rgba(255, 255, 255, 0)); animation: cue 2s var(--ease) infinite; transform-origin: top; }
-/* Alan: the cue was easy to miss at the very bottom (hidden behind phone toolbars) -> middle of the screen, clearer */
+/* Alan: same original animation (word + line that grows down), placed in the middle of the screen
+   (the bottom was hidden behind phone toolbars), a little bigger and with a stronger shadow so it reads on the sky */
 .intro__scroll {
-  bottom: auto; top: 58%; flex-direction: row; gap: 12px; padding: 13px 20px 13px 24px; border-radius: 999px;
+  bottom: auto; top: 56%; gap: 10px;
   font-size: 13px; letter-spacing: .32em;
-  background: rgba(16, 48, 92, .3); border: 1px solid rgba(255, 255, 255, .5);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, .35); box-shadow: 0 10px 30px -14px rgba(10, 30, 60, .5);
+  text-shadow: 0 1px 3px rgba(16, 48, 92, .45), 0 2px 16px rgba(16, 48, 92, .5);
 }
-/* the little line becomes a small down-arrow that bounces */
-.intro__scroll i {
-  width: 9px; height: 9px; margin-top: -4px; background: none; transform-origin: center;
-  border-right: 2px solid #fff; border-bottom: 2px solid #fff;
-  animation: cue-arrow 1.6s var(--ease) infinite;
-}
-@keyframes cue-arrow { 0%, 100% { transform: translateY(0) rotate(45deg); opacity: 1; } 50% { transform: translateY(5px) rotate(45deg); opacity: .6; } }
-.reduced .intro__scroll i { animation: none; transform: rotate(45deg); }
+.intro__scroll i { width: 2px; height: 52px; filter: drop-shadow(0 1px 4px rgba(16, 48, 92, .5)); }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
 /* ---------- 2. product chapters ---------- */
