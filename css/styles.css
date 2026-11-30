@@ -106,14 +106,14 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- 1. intro ---------- */
 .intro { position: relative; height: 520vh; background: #8cc3ec; }
-.intro__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+.intro__stage { position: sticky; top: 0; height: 100vh; height: 100svh; height: 100dvh; overflow: hidden;   /* dvh: grows when the phone's address bar hides, so no strip of background shows */
   background: linear-gradient(180deg, #3f8fd8 0%, #7fbbea 55%, #cfe6f6 100%); }
 .intro__still, .intro__still img, .intro__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .intro__still img { object-fit: cover; object-position: 50% 63%; opacity: 0; transition: opacity .6s var(--ease); }
 .intro__canvas { opacity: 0; transition: opacity .5s var(--ease); }
 .intro.is-live .intro__canvas { opacity: 1; }
 /* still frame is the whole show for reduced motion / no WebGL */
-.intro.is-still { height: 100vh; height: 100svh; }
+.intro.is-still { height: 100vh; height: 100svh; height: 100dvh; }
 .intro.is-still .intro__still img { opacity: 1; }
 .intro.is-still .intro__canvas { display: none; }
 
@@ -358,7 +358,7 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
    ========================================================================== */
 .showcase { position: relative; }
 .showcase__stage {
-  position: relative; height: 100vh; height: 100svh; min-height: 500px; overflow: hidden;
+  position: relative; height: 100vh; height: 100svh; height: 100dvh; min-height: 500px; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 55%, #fffaf0 0%, var(--cream) 55%, #f1e8d4 100%);
   --glow: rgba(244, 212, 31, .5);
 }
