@@ -28,7 +28,7 @@
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // cubic in-out
   const rupee = v => '₹' + v.toLocaleString('en-IN');
   const wa = p => `https://wa.me/${window.SG_WHATSAPP}?text=` + encodeURIComponent(
-    `Hi Soul Good! I'd like to order 1 × ${p.name} (${p.weight}, ${rupee(p.price)}) + ₹80 delivery (Kerala).\nName:\nAddress:\nPincode:`);
+    `Hi Soul Good! I'd like to order 1 × ${p.name} (${p.weight}, ${rupee(p.price)}) + ₹80 delivery (Kerala).\nName:\nAddress:\nPincode:` + (window.SG_REF ? `\nRef: ${window.SG_REF}` : ''));
   const hexA = (hex, a) => { const v = parseInt(hex.slice(1), 16); return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},${a})`; };
 
   /* ---------- build the jars ---------- */
