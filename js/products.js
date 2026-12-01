@@ -14,7 +14,7 @@ window.SG_PRODUCTS = [
     word: 'SIDR',
     price: 599,
     weight: '250 g',
-    copy: 'Deep-gold honey from the blossoms of the Sidr tree, rich and slow to leave the spoon.',
+    copy: 'Sidr Honey, harvested from Sidr trees, with a rich, deep flavour and a warm amber colour.',
     confirm: '',
     pay: '',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
@@ -30,7 +30,7 @@ window.SG_PRODUCTS = [
     word: 'WILD',
     price: 299,
     weight: '250 g',
-    copy: 'Wild Honey, golden and untamed as a forest morning, jarred just as nature made it, with nothing added.',
+    copy: 'Wild Honey, harvested from forest areas, with the fragrance of wildflowers and a golden colour.',
     confirm: '',
     pay: '',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
