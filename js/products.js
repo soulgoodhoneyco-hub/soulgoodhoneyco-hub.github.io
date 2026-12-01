@@ -4,6 +4,9 @@
  * Prices are the MRP, never above it. 'confirm' shows a note under the description (leave it empty on the live site).
  */
 window.SG_WHATSAPP = '919143269152';
+/* Razorpay: put each honey's payment-page link in its `pay:` field below (empty = the "Pay online" button stays hidden).
+ * Links look like https://rzp.io/... Never put a Razorpay secret key anywhere in this site. */
+window.SG_TRIO_PAY = '';
 window.SG_PRODUCTS = [
   {
     id: 'sidr',
@@ -13,6 +16,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: 'Deep-gold honey from the blossoms of the Sidr tree, rich and slow to leave the spoon.',
     confirm: '',
+    pay: '',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
     colour: '#f4d41f',       // label yellow, used for the soft glow behind the jar
     word_colour: '#efbf12',
@@ -28,6 +32,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: 'Wild Honey, golden and untamed as a forest morning, jarred just as nature made it, with nothing added.',
     confirm: '',
+    pay: '',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
     colour: '#2f7a45',
     word_colour: '#0f4825',
@@ -43,6 +48,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: 'Puttu Honey, raw and unfiltered, a slow golden pour for warm pancakes, fresh fruit or a quiet spoonful straight from the jar.',
     confirm: '',
+    pay: '',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
     colour: '#c9a43a',
     word_colour: '#121210',

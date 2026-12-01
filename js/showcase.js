@@ -237,9 +237,15 @@
       (p.confirm ? `<p class="confirm">${p.confirm}</p>` : '') +
       `<ul class="showcase__facts">${p.facts.map(f => `<li>${f}</li>`).join('')}</ul>` +
       `<p class="chapter__meta"><span class="price">${rupee(p.price)}</span><span>${p.weight}</span></p>` +
-      `<div class="chapter__ctas"><a class="btn btn--honey" href="${wa(p)}" target="_blank" rel="noopener">Order on WhatsApp</a>` +
-      `<a class="btn btn--ghost" href="https://wa.me/c/${window.SG_WHATSAPP}" target="_blank" rel="noopener">View catalogue</a></div>` +
-      `<p class="chapter__note">+ ₹80 delivery per order in Kerala</p>`;
+      // with a Razorpay link: "Pay online" is the main button and WhatsApp the second (outside Kerala / questions);
+      // without one the card is exactly as before
+      (p.pay
+        ? `<div class="chapter__ctas"><a class="btn btn--honey" href="${p.pay}" target="_blank" rel="noopener" data-pay="${p.id}">Pay online</a>` +
+          `<a class="btn btn--ghost" href="${wa(p)}" target="_blank" rel="noopener">Order on WhatsApp</a></div>` +
+          `<p class="chapter__note">Secure payment by Razorpay, for delivery within India. Delivery: ₹80 in Kerala; elsewhere in India we confirm the charge on WhatsApp.</p>`
+        : `<div class="chapter__ctas"><a class="btn btn--honey" href="${wa(p)}" target="_blank" rel="noopener">Order on WhatsApp</a>` +
+          `<a class="btn btn--ghost" href="https://wa.me/c/${window.SG_WHATSAPP}" target="_blank" rel="noopener">View catalogue</a></div>` +
+          `<p class="chapter__note">+ ₹80 delivery per order in Kerala</p>`);
     const pics = p.gallery.filter(id => G[id]).slice(0, 4);
     // the wide picture takes the wide spot; portrait ones fill spots 0, 1, 2
     let spot = 0;
@@ -267,11 +273,7 @@
     root.classList.add('is-open');
     // short screens: if the details card is taller than the section, the section grows so the order buttons
     // are never cut off (the page just scrolls a little further)
-    if (!L.mob) {
-      const padTop = parseFloat(getComputedStyle(sheet).paddingTop) || 160;
-      const need = Math.ceil(padTop + info.offsetHeight + 40);
-      if (need > stage.clientHeight) { stage.style.height = need + 'px'; root.classList.add('is-tall'); }
-    }
+    fitDetail();
     kick();
     const cards = gallery.querySelectorAll('.sc-card');
     if (!hasGsap || reduced) {
@@ -298,6 +300,16 @@
       .add(() => info.querySelector('[data-sc-title]').focus({ preventScroll: true }), 0.9);
     // gentle drift of the pictures with the cursor
     if (fine && !L.mob) startDrift(cards);
+  }
+
+  // desktop: grow the section when the details card is taller than the screen so no button is ever cut off;
+  // runs when a honey opens and again whenever the window is resized while one is open
+  function fitDetail() {
+    stage.style.height = ''; root.classList.remove('is-tall');
+    if (L.mob || S.open < 0) return;
+    const padTop = parseFloat(getComputedStyle(sheet).paddingTop) || 160;
+    const need = Math.ceil(padTop + info.offsetHeight + 40);
+    if (need > stage.clientHeight) { stage.style.height = need + 'px'; root.classList.add('is-tall'); }
   }
 
   let driftRaf = 0;
@@ -360,11 +372,15 @@
   lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') lbShow(lbK - 1); if (e.key === 'ArrowRight') lbShow(lbK + 1); });
 
+  /* ---------- Trio: show "Pay online" only when a Razorpay link is set in products.js ---------- */
+  const trioPay = document.querySelector('[data-trio-pay]');
+  if (trioPay && window.SG_TRIO_PAY) { trioPay.href = window.SG_TRIO_PAY; trioPay.hidden = false; }
+
   /* ---------- go ---------- */
   layout();
   render(performance.now());
   layout();                                   // again, now the name/price line has its real height
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); kick(); });
-  window.addEventListener('resize', () => { clearTimeout(layout._t); layout._t = setTimeout(() => { layout(); kick(); }, 100); });
+  window.addEventListener('resize', () => { clearTimeout(layout._t); layout._t = setTimeout(() => { layout(); fitDetail(); kick(); }, 100); });
   window.soulShowcase = { open, close, goTo, state: S };   // dev helper for checks
 })();
