@@ -28,15 +28,47 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Soul Good Honey",
-    "slogan": "Golden. Pure. Uncompromised.",
-    "sameAs": ["https://www.instagram.com/soulgoodhoney_/"],
-    "makesOffer": [
-      {"@type": "Offer", "price": "299", "priceCurrency": "INR", "itemOffered": {"@type": "Product", "name": "Soul Good Wild Honey 250 g"}},
-      {"@type": "Offer", "price": "599", "priceCurrency": "INR", "itemOffered": {"@type": "Product", "name": "Soul Good Sidr Honey 250 g"}},
-      {"@type": "Offer", "price": "310", "priceCurrency": "INR", "itemOffered": {"@type": "Product", "name": "Soul Good Puttu Honey 250 g"}},
-      {"@type": "Offer", "price": "1088", "priceCurrency": "INR", "itemOffered": {"@type": "Product", "name": "The Soul Good Trio (Wild, Sidr, Puttu, 3 x 250 g)"}}
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://thesoulgoodlife.in/#org",
+        "name": "Soul Good Honey",
+        "url": "https://thesoulgoodlife.in/",
+        "slogan": "Golden. Pure. Uncompromised.",
+        "sameAs": ["https://www.instagram.com/soulgoodhoney_/"]
+      },
+      {
+        "@type": "Product",
+        "name": "Soul Good Sidr Honey 250 g",
+        "description": "Sidr Honey, harvested from Sidr trees, with a rich, deep flavour and a warm amber colour. 100% Raw. Unfiltered. Natural. Packed in Kerala. 250 g glass jar.",
+        "image": "https://thesoulgoodlife.in/assets/img/jars/sidr-jar-1200.webp",
+        "brand": {"@type": "Brand", "name": "Soul Good Honey"},
+        "offers": {"@type": "Offer", "url": "https://thesoulgoodlife.in/#products", "price": "599", "priceCurrency": "INR"}
+      },
+      {
+        "@type": "Product",
+        "name": "Soul Good Wild Honey 250 g",
+        "description": "Wild Honey, harvested from forest areas, with the fragrance of wildflowers and a golden colour. 100% Raw. Unfiltered. Natural. Packed in Kerala. 250 g glass jar.",
+        "image": "https://thesoulgoodlife.in/assets/img/jars/wild-jar-1200.webp",
+        "brand": {"@type": "Brand", "name": "Soul Good Honey"},
+        "offers": {"@type": "Offer", "url": "https://thesoulgoodlife.in/#products", "price": "299", "priceCurrency": "INR"}
+      },
+      {
+        "@type": "Product",
+        "name": "Soul Good Puttu Honey 250 g",
+        "description": "Puttu Honey, raw and unfiltered, a slow golden pour for warm pancakes, fresh fruit or a quiet spoonful straight from the jar. 100% Raw. Unfiltered. Natural. Packed in Kerala. 250 g glass jar.",
+        "image": "https://thesoulgoodlife.in/assets/img/jars/puttu-jar-1200.webp",
+        "brand": {"@type": "Brand", "name": "Soul Good Honey"},
+        "offers": {"@type": "Offer", "url": "https://thesoulgoodlife.in/#products", "price": "310", "priceCurrency": "INR"}
+      },
+      {
+        "@type": "Product",
+        "name": "The Soul Good Trio (Sidr, Wild and Puttu, 3 x 250 g)",
+        "description": "One jar each of Sidr Honey, Wild Honey and Puttu Honey, 250 g each, for ₹1,088 instead of ₹1,288 when bought separately. 100% Raw. Unfiltered. Natural. Packed in Kerala.",
+        "image": "https://thesoulgoodlife.in/assets/img/chapters/trio-final-wide.webp",
+        "brand": {"@type": "Brand", "name": "Soul Good Honey"},
+        "offers": {"@type": "Offer", "url": "https://thesoulgoodlife.in/#products", "price": "1088", "priceCurrency": "INR"}
+      }
     ]
   }
   </script>
