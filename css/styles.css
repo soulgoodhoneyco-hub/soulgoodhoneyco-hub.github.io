@@ -292,6 +292,20 @@ html.lenis, html.lenis body { height: auto; }
 .steps__cta { margin-top: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
 .steps__phone a { color: var(--honey); font-weight: 600; text-underline-offset: 4px; }
 
+/* very narrow phones: the yellow Order button already covers the "Order" link, so the menu keeps room for "About" */
+@media (max-width: 374px) { .nav__links a[href="#order"] { display: none; } }
+
+/* customer feedback */
+.voices { background: var(--cream); color: var(--ink); padding: clamp(64px, 8vw, 110px) 0; }
+.kicker--dark { color: var(--honey-deep); }
+.voices__title { font-size: clamp(1.9rem, 4vw, 3.2rem); max-width: 20ch; }
+.voices__list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+.voices__list li { border-top: 2px solid var(--honey); padding-top: 18px; }
+.voices__list h3 { font-size: 1.4rem; margin: 0 0 8px; }
+.voices__list p { color: var(--ink-soft); font-size: 15px; }
+.voices__note { margin-top: 28px; font-size: 13px; color: var(--ink-soft); }
+.voices__note a { color: var(--honey-deep); text-underline-offset: 3px; }
+
 /* ---------- 5. instagram ---------- */
 .insta { background: linear-gradient(180deg, #e9f3fb, var(--cream)); }
 .insta__link {
