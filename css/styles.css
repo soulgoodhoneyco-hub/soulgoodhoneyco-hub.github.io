@@ -532,3 +532,11 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
   .showcase__info .chapter__note { margin-top: 8px; }
   .showcase__caption h3 { font-size: 1.5rem; }
 }
+
+/* ---------- 4c. brand text (plain words for readers and search) ---------- */
+.brandtext { background: var(--cream); color: var(--ink); padding: clamp(56px, 7vw, 96px) 0; }
+.brandtext__wrap { max-width: 760px; }
+.brandtext__title { font-size: clamp(1.7rem, 3.4vw, 2.6rem); margin-bottom: 18px; }
+.brandtext p { margin: 0 0 14px; line-height: 1.65; color: var(--ink-soft); }
+.brandtext__links { font-weight: 600; }
+.brandtext__links a { color: var(--honey-deep); text-underline-offset: 3px; display: inline-block; min-height: 32px; }
