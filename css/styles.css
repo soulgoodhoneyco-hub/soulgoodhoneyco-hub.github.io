@@ -437,6 +437,7 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 /* focus view */
 .showcase__detail { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .showcase__detail[hidden] { display: none; }
+.btn[hidden] { display: none; }   /* a hidden "Pay online" button must stay hidden until a Razorpay link is set */
 .showcase__close {
   position: absolute; z-index: 2; top: clamp(88px, 12vh, 110px); left: max(var(--gutter), calc((100% - var(--maxw)) / 2));
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px 0 12px; border-radius: 999px;
