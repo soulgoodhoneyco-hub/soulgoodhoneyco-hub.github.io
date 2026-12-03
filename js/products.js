@@ -56,6 +56,22 @@ window.SG_PRODUCTS = [
     alt: 'Soul Good Puttu Honey, 250 g glass jar with a black and gold label',
     gallery: ['puttu-meadow', 'trio-honey', 'trio-wood'],
   },
+  {
+    id: 'litchi',
+    name: 'Litchi Honey',
+    word: 'LITCHI',
+    price: 480,              // = the MRP on the label; Alan to confirm before publishing
+    weight: '250 g',
+    copy: 'Litchi Honey, 100% raw and unfiltered, in a 250 g glass jar.',
+    confirm: '',
+    pay: '',                 // Razorpay payment-page link (empty = hidden)
+    facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
+    colour: '#d51f2c',       // label red, used for the soft glow behind the jar
+    word_colour: '#a8121e',
+    jar: { w: 1675, h: 2260 },
+    alt: 'Soul Good Litchi Honey, 250 g glass jar with a red label',
+    gallery: [],
+  },
 ];
 
 /* gallery pictures (from tools/gallery.py: label side panels softened, watermark removed) */
