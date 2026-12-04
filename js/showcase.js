@@ -28,7 +28,7 @@
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // cubic in-out
   const rupee = v => '₹' + v.toLocaleString('en-IN');
   const wa = p => `https://wa.me/${window.SG_WHATSAPP}?text=` + encodeURIComponent(
-    `Hi Soul Good! I'd like to order 1 × ${p.name} (${p.weight}, ${rupee(p.price)}) + ₹80 delivery (Kerala).\nName:\nAddress:\nPincode:` + (window.SG_REF ? `\nRef: ${window.SG_REF}` : ''));
+    `Hi Soul Good! I'd like to order 1 × ${p.name} (${p.weight}, ${rupee(p.price)}) + ₹80 delivery charge.\nName:\nAddress:\nPincode:` + (window.SG_REF ? `\nRef: ${window.SG_REF}` : ''));
   const hexA = (hex, a) => { const v = parseInt(hex.slice(1), 16); return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},${a})`; };
 
   /* ---------- build the jars ---------- */
@@ -242,10 +242,10 @@
       (p.pay
         ? `<div class="chapter__ctas"><a class="btn btn--honey" href="${p.pay}" target="_blank" rel="noopener" data-pay="${p.id}">Pay online</a>` +
           `<a class="btn btn--ghost" href="${wa(p)}" target="_blank" rel="noopener">Order on WhatsApp</a></div>` +
-          `<p class="chapter__note">Secure payment by Razorpay, for delivery within India. Delivery: ₹80 in Kerala; elsewhere in India we confirm the charge on WhatsApp.</p>`
+          `<p class="chapter__note">Secure payment by Razorpay. Delivery charge: ₹80 per order, added at checkout.</p>`
         : `<div class="chapter__ctas"><a class="btn btn--honey" href="${wa(p)}" target="_blank" rel="noopener">Order on WhatsApp</a>` +
           `<a class="btn btn--ghost" href="https://wa.me/c/${window.SG_WHATSAPP}" target="_blank" rel="noopener">View catalogue</a></div>` +
-          `<p class="chapter__note">+ ₹80 delivery per order in Kerala</p>`);
+          `<p class="chapter__note">+ ₹80 delivery charge per order</p>`);
     const pics = p.gallery.filter(id => G[id]).slice(0, 4);
     // the wide picture takes the wide spot; portrait ones fill spots 0, 1, 2
     let spot = 0;

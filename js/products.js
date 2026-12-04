@@ -6,7 +6,7 @@
 window.SG_WHATSAPP = '919143269152';
 /* Razorpay: put each honey's payment-page link in its `pay:` field below (empty = the "Pay online" button stays hidden).
  * Links look like https://rzp.io/... Never put a Razorpay secret key anywhere in this site. */
-window.SG_TRIO_PAY = '';
+window.SG_TRIO_PAY = 'https://rzp.io/rzp/RK1KMW7';
 window.SG_PRODUCTS = [
   {
     id: 'sidr',
@@ -16,7 +16,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: 'Sidr Honey, harvested from Sidr trees, with a rich, deep flavour and a warm amber colour.',
     confirm: '',
-    pay: '',                 // Razorpay payment-page link (empty = hidden)
+    pay: 'https://rzp.io/rzp/pqmbvuS0',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
     colour: '#f4d41f',       // label yellow, used for the soft glow behind the jar
     word_colour: '#efbf12',
@@ -32,7 +32,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: 'Wild Honey, harvested from forest areas, with the fragrance of wildflowers and a golden colour.',
     confirm: '',
-    pay: '',                 // Razorpay payment-page link (empty = hidden)
+    pay: 'https://rzp.io/rzp/o9wk0sS',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
     colour: '#2f7a45',
     word_colour: '#0f4825',
@@ -48,7 +48,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: 'Puttu Honey, raw and unfiltered, a slow golden pour for warm pancakes, fresh fruit or a quiet spoonful straight from the jar.',
     confirm: '',
-    pay: '',                 // Razorpay payment-page link (empty = hidden)
+    pay: 'https://rzp.io/rzp/UxAnnJ4',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
     colour: '#c9a43a',
     word_colour: '#121210',
@@ -64,7 +64,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: 'Litchi Honey, 100% raw and unfiltered, in a 250 g glass jar.',
     confirm: '',
-    pay: '',                 // Razorpay payment-page link (empty = hidden)
+    pay: 'https://rzp.io/rzp/ds4UyN7s',                 // Razorpay payment-page link (empty = hidden)
     facts: ['100% Raw', 'Unfiltered', 'Natural', '250 g glass jar'],
     colour: '#d51f2c',       // label red, used for the soft glow behind the jar
     word_colour: '#a8121e',
