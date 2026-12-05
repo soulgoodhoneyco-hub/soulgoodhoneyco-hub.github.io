@@ -140,6 +140,46 @@
   onResize();
   requestAnimationFrame(loop);
 
+  /* ---------- one scroll = one move: the intro jumps in a single smooth glide to the settled lake scene (and back) ---------- */
+  if (lenis && scene) {
+    const DURATION = 3, ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let moving = false, swallow = false, lastWheel = 0, ty0 = null, tdone = false;
+    const geo = () => { const r = intro.getBoundingClientRect(); const top = window.scrollY + r.top; return { top, end: top + Math.max(0, intro.offsetHeight - window.innerHeight) }; };
+    const glide = y => {
+      moving = true;
+      lenis.scrollTo(y, { duration: DURATION, easing: ease, lock: true, force: true, onComplete: () => { moving = false; swallow = true; } });
+    };
+    // returns true when the gesture was handled by the glide
+    const handle = dir => {                                    // dir: +1 down, -1 up
+      if (moving) return true;
+      const g = geo(), y = window.scrollY;
+      if (g.end - g.top < 50 || y < g.top - 2 || y > g.end + 2) return false;   // not inside the intro
+      if (dir > 0 && y < g.end - 4) { glide(g.end); return true; }
+      if (dir < 0 && y > g.top + 4) { glide(g.top); return true; }
+      return false;
+    };
+    window.addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < 1) return;
+      const now = performance.now(), gap = now - lastWheel; lastWheel = now;
+      if (moving || (swallow && gap < 140)) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // ignore the rest of the same swipe
+      swallow = false;
+      if (handle(e.deltaY > 0 ? 1 : -1)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, { passive: false, capture: true });
+    window.addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; tdone = false; }, { passive: true });
+    window.addEventListener('touchmove', e => {
+      if (ty0 === null) return;
+      const d = ty0 - e.touches[0].clientY;
+      if (moving || tdone) { if (e.cancelable) e.preventDefault(); return; }
+      if (Math.abs(d) > 14 && handle(d > 0 ? 1 : -1)) { tdone = true; if (e.cancelable) e.preventDefault(); }
+    }, { passive: false });
+    window.addEventListener('touchend', () => { ty0 = null; }, { passive: true });
+    window.addEventListener('keydown', e => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const down = ['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key) && !e.shiftKey, up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+      if ((down || up) && handle(down ? 1 : -1)) e.preventDefault();
+    });
+  }
+
   if (!hasGsap || reduced) return; // settled CSS layout is the fallback
 
   gsap.registerPlugin(ScrollTrigger);
