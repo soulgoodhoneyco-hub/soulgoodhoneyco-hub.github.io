@@ -22,7 +22,7 @@ window.SG_PRODUCTS = [
     word_colour: '#efbf12',
     jar: { w: 1675, h: 2260 },
     alt: 'Soul Good Sidr Honey, 250 g glass jar with a yellow label',
-    gallery: ['sidr-leaves', 'sidr-dipper', 'trio-honey', 'trio-wood'],
+    gallery: ['sidr-leaves', 'sidr-dipper'],
   },
   {
     id: 'wild',
@@ -38,7 +38,7 @@ window.SG_PRODUCTS = [
     word_colour: '#0f4825',
     jar: { w: 1675, h: 2260 },
     alt: 'Soul Good Wild Honey, 250 g glass jar with a green label',
-    gallery: ['wild-bear', 'trio-honey', 'trio-wood'],
+    gallery: ['wild-bear'],
   },
   {
     id: 'puttu',
@@ -54,7 +54,7 @@ window.SG_PRODUCTS = [
     word_colour: '#121210',
     jar: { w: 1675, h: 2260 },
     alt: 'Soul Good Puttu Honey, 250 g glass jar with a black and gold label',
-    gallery: ['puttu-meadow', 'trio-honey', 'trio-wood'],
+    gallery: ['puttu-meadow'],
   },
   {
     id: 'litchi',

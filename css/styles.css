@@ -540,3 +540,9 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 .brandtext p { margin: 0 0 14px; line-height: 1.65; color: var(--ink-soft); }
 .brandtext__links { font-weight: 600; }
 .brandtext__links a { color: var(--honey-deep); text-underline-offset: 3px; display: inline-block; min-height: 32px; }
+
+/* the Trio's own pictures (moved here from the single-honey galleries) */
+.trio__pics { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 22px; }
+.trio__pics a { display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 34px -18px rgba(40, 28, 8, .55); }
+.trio__pics img { display: block; height: 130px; width: auto; }
+@media (max-width: 700px) { .trio__pics img { height: 96px; } }
