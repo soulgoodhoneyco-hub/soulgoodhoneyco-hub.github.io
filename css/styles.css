@@ -546,3 +546,6 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 .trio__pics a { display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 34px -18px rgba(40, 28, 8, .55); }
 .trio__pics img { display: block; height: 130px; width: auto; }
 @media (max-width: 700px) { .trio__pics img { height: 96px; } }
+
+.sc-card.is-square { aspect-ratio: 1 / 1; }
+@media (max-width: 860px) { .sc-card.is-square, .sc-card[data-spot].is-square { aspect-ratio: 1 / 1; width: 70vw; max-width: 340px; } }

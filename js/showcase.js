@@ -250,9 +250,9 @@
     // the wide picture takes the wide spot; portrait ones fill spots 0, 1, 2
     let spot = 0;
     gallery.innerHTML = pics.map((id, k) => {
-      const g = G[id], wide = g.w / g.h > 1.6;
+      const g = G[id], wide = g.w / g.h > 1.6, square = Math.abs(g.w / g.h - 1) < 0.1;
       const sp = wide ? 3 : spot++;
-      return `<button type="button" class="sc-card${wide ? ' is-wide' : ''}" data-spot="${sp}" data-k="${k}" aria-label="Enlarge picture: ${g.alt}">` +
+      return `<button type="button" class="sc-card${wide ? ' is-wide' : square ? ' is-square' : ''}" data-spot="${sp}" data-k="${k}" aria-label="Enlarge picture: ${g.alt}">` +
         `<img src="assets/img/gallery/${id}-640.webp" srcset="assets/img/gallery/${id}-640.webp 640w, assets/img/gallery/${id}-1280.webp ${Math.min(1280, g.w)}w" ` +
         `sizes="(max-width: 860px) 62vw, 20vw" width="${g.w}" height="${g.h}" alt="${g.alt}" decoding="async"></button>`;
     }).join('');
