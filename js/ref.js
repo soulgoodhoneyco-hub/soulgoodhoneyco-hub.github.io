@@ -17,6 +17,10 @@
       var h = '';
       try { h = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) {}
       if (!h || h === location.hostname) ref = 'website';
+      else if (/(^|\.)(chatgpt|openai)\.com$/.test(h)) ref = 'chatgpt';
+      else if (/^gemini\.google\.com$/.test(h)) ref = 'gemini';
+      else if (/(^|\.)perplexity\.ai$/.test(h)) ref = 'perplexity';
+      else if (/(^|\.)bing\.com$/.test(h)) ref = 'bing';
       else if (/(^|\.)google\./.test(h)) ref = 'google';
       else if (/(^|\.)instagram\.com$/.test(h)) ref = 'instagram';
       else if (/(^|\.)(facebook|fb)\.com$|^fb\.me$/.test(h)) ref = 'facebook';
@@ -28,10 +32,13 @@
   }
   window.SG_REF = ref;
 
-  // the fixed order links in the page (the Trio button); the honey cards build theirs in showcase.js
-  var WA = 'https://wa.me/919143269152?text=';
+  // the fixed WhatsApp links in the page; the honey cards build theirs in showcase.js.
+  // A link with no pre-written message gets a short greeting, so it can carry the Ref line too.
+  var WA = 'https://wa.me/919143269152';
   document.querySelectorAll('a[href^="' + WA + '"]').forEach(function (a) {
     var h = a.getAttribute('href');
-    if (h.indexOf('Ref%3A') < 0) a.setAttribute('href', h + '%0ARef%3A%20' + encodeURIComponent(ref));
+    if (h.indexOf('Ref%3A') >= 0) return;
+    if (h.indexOf('?text=') < 0) h = WA + '?text=' + encodeURIComponent('Hi Soul Good!');
+    a.setAttribute('href', h + '%0ARef%3A%20' + encodeURIComponent(ref));
   });
 })();
