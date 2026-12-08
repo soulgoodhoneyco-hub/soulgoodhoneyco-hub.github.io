@@ -1,6 +1,6 @@
 # Soul Good Honey
 
-> Soul Good Honey is a small Kerala honey brand from Thiruvananthapuram. It sells four raw, unfiltered honeys in 250 g glass jars, packed in Kerala: Sidr Honey, Wild Honey, Puttu Honey and Litchi Honey. Orders are taken on WhatsApp and through secure Razorpay payment pages. Delivery is ₹80 per order.
+> Soul Good Honey is a small honey brand from Thiruvananthapuram. It sells four raw, unfiltered honeys in 250 g glass jars, packed in Kerala: Sidr Honey, Wild Honey, Puttu Honey and Litchi Honey. Orders are taken on WhatsApp and through secure Razorpay payment pages. Delivery is ₹80 per order.
 
 ## Honeys
 - [Sidr Honey](https://thesoulgoodlife.in/sidr-honey.html): harvested from Sidr trees, with a rich, deep flavour and a warm amber colour.
