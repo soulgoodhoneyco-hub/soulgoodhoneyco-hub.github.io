@@ -94,7 +94,7 @@ html.lenis, html.lenis body { height: auto; }
   transition: background-color .5s, color .5s, border-color .5s;
 }
 .nav.is-solid { color: var(--ink); background: rgba(251, 246, 234, .82); border-color: rgba(23, 22, 15, .08); text-shadow: none; }
-.nav__cta { text-shadow: none; }
+.nav__cta { text-shadow: none; white-space: nowrap; }
 .nav__logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 19px/1 var(--f-display); letter-spacing: .01em; min-height: 44px; }
 .nav__logo svg { color: var(--meadow); }
 .nav:not(.is-solid) .nav__logo svg { color: #fff; }
@@ -421,6 +421,7 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 .showcase__caption h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
 .showcase__caption p { margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
 .showcase__caption .price { font-size: 1.25em; margin-right: 8px; }
+.showcase__buy { pointer-events: auto; margin-top: 10px; min-width: 120px; justify-content: center; }
 .showcase__nav { position: absolute; z-index: 4; left: 50%; bottom: clamp(20px, 4vh, 40px); transform: translateX(-50%); display: flex; align-items: center; gap: 16px; }
 .showcase__arrow {
   width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(23, 22, 15, .14); background: rgba(255, 255, 255, .7);

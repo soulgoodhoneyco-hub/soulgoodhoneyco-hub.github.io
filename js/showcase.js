@@ -92,7 +92,8 @@
     if (i === active) return;
     active = i;
     const p = P[i];
-    caption.innerHTML = `<h3>${p.name}</h3><p><span class="price">${rupee(p.price)}</span>${p.weight}</p>`;
+    caption.innerHTML = `<h3>${p.name}</h3><p><span class="price">${rupee(p.price)}</span>${p.weight}</p>` +
+      `<button type="button" class="btn btn--honey btn--sm showcase__buy" data-sc-buy aria-label="Buy ${p.name}">Buy</button>`;
     [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
     stage.style.setProperty('--glow', hexA(p.colour, 0.42));
     stage.style.setProperty('--word', p.word_colour);
@@ -349,6 +350,8 @@
       .to([head, caption, nav], { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.05 }, 0.6);
   }
   closeBtn.addEventListener('click', close);
+  // "Buy" under the jar opens the same view as tapping it (price, Pay online, WhatsApp)
+  caption.addEventListener('click', e => { if (e.target.closest('[data-sc-buy]')) open(active); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.open >= 0 && !lb.open) close(); });
   // swipe down on the sheet (phones) closes it, when it is scrolled to the top
   let sy = null;
