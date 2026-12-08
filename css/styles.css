@@ -421,6 +421,7 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 .showcase__caption h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
 .showcase__caption p { margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
 .showcase__caption .price { font-size: 1.25em; margin-right: 8px; }
+.showcase__hint a { pointer-events: auto; display: inline-block; white-space: nowrap; padding: 6px 2px; color: var(--honey-deep); font-weight: 600; }
 .showcase__buy { pointer-events: auto; margin-top: 10px; min-width: 120px; justify-content: center; }
 .showcase__nav { position: absolute; z-index: 4; left: 50%; bottom: clamp(20px, 4vh, 40px); transform: translateX(-50%); display: flex; align-items: center; gap: 16px; }
 .showcase__arrow {
