@@ -178,6 +178,16 @@
       const down = ['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key) && !e.shiftKey, up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
       if ((down || up) && handle(down ? 1 : -1)) e.preventDefault();
     });
+
+    // autoplay: on a fresh load at the top, play the same glide by itself once every layer has arrived
+    // (waits at most ~7s so a slow connection never leaves the sky frozen); scrolling is free afterwards
+    const t00 = performance.now();
+    const auto = () => {
+      if (moving || window.scrollY > geo().top + 4) return;               // already scrolled / restored position / anchor link
+      if (scene.loaded() || performance.now() - t00 > 7000) setTimeout(() => { if (window.scrollY <= geo().top + 4) handle(1); }, 700);
+      else setTimeout(auto, 150);
+    };
+    auto();
   }
 
   if (!hasGsap || reduced) return; // settled CSS layout is the fallback
