@@ -190,6 +190,21 @@
     auto();
   }
 
+  // autoplay fallback when the smooth-scroll library did not load (slow or blocked CDN): same glide, hand-rolled
+  if (!lenis && scene) {
+    const t00 = performance.now(), D = 3000, ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const go = () => {
+      const top = window.scrollY + intro.getBoundingClientRect().top, end = top + Math.max(0, intro.offsetHeight - window.innerHeight);
+      if (window.scrollY > top + 4 || end - top < 50) return;
+      const st = performance.now(), de = document.documentElement;
+      de.style.overflow = 'hidden';                                      // no fighting the glide for 3s
+      const step = now => { const k = clamp((now - st) / D); window.scrollTo(0, top + (end - top) * ease(k)); if (k < 1) requestAnimationFrame(step); else de.style.overflow = ''; };
+      requestAnimationFrame(step);
+    };
+    const wait = () => { if (scene.loaded() || performance.now() - t00 > 7000) setTimeout(go, 700); else setTimeout(wait, 150); };
+    wait();
+  }
+
   if (!hasGsap || reduced) return; // settled CSS layout is the fallback
 
   gsap.registerPlugin(ScrollTrigger);
