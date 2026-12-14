@@ -184,7 +184,7 @@
     const t00 = performance.now();
     const auto = () => {
       if (moving || window.scrollY > geo().top + 4) return;               // already scrolled / restored position / anchor link
-      if (scene.loaded() || performance.now() - t00 > 7000) setTimeout(() => { if (window.scrollY <= geo().top + 4) handle(1); }, 700);
+      if (scene.loaded() || performance.now() - t00 > 7000) handle(1);
       else setTimeout(auto, 150);
     };
     auto();
@@ -201,7 +201,7 @@
       const step = now => { const k = clamp((now - st) / D); window.scrollTo(0, top + (end - top) * ease(k)); if (k < 1) requestAnimationFrame(step); else de.style.overflow = ''; };
       requestAnimationFrame(step);
     };
-    const wait = () => { if (scene.loaded() || performance.now() - t00 > 7000) setTimeout(go, 700); else setTimeout(wait, 150); };
+    const wait = () => { if (scene.loaded() || performance.now() - t00 > 7000) go(); else setTimeout(wait, 150); };
     wait();
   }
 
