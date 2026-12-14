@@ -179,12 +179,12 @@
       if ((down || up) && handle(down ? 1 : -1)) e.preventDefault();
     });
 
-    // autoplay: on a fresh load at the top, play the same glide by itself once every layer has arrived
+    // autoplay: on a fresh load at the top, play the same glide by itself as soon as the sky is on screen (the other layers keep arriving during the glide)
     // (waits at most ~7s so a slow connection never leaves the sky frozen); scrolling is free afterwards
     const t00 = performance.now();
     const auto = () => {
       if (moving || window.scrollY > geo().top + 4) return;               // already scrolled / restored position / anchor link
-      if (scene.loaded() || performance.now() - t00 > 7000) handle(1);
+      if (intro.classList.contains("is-live") || performance.now() - t00 > 7000) handle(1);
       else setTimeout(auto, 150);
     };
     auto();
@@ -201,7 +201,7 @@
       const step = now => { const k = clamp((now - st) / D); window.scrollTo(0, top + (end - top) * ease(k)); if (k < 1) requestAnimationFrame(step); else de.style.overflow = ''; };
       requestAnimationFrame(step);
     };
-    const wait = () => { if (scene.loaded() || performance.now() - t00 > 7000) go(); else setTimeout(wait, 150); };
+    const wait = () => { if (intro.classList.contains("is-live") || performance.now() - t00 > 7000) go(); else setTimeout(wait, 150); };
     wait();
   }
 
