@@ -59,7 +59,7 @@
 
   function introProgress() {
     const r = intro.getBoundingClientRect();
-    const total = intro.offsetHeight - window.innerHeight;
+    const total = intro.offsetHeight - intro.firstElementChild.offsetHeight;
     return total > 0 ? clamp(-r.top / total) : 1;
   }
 
@@ -144,7 +144,7 @@
   if (lenis && scene) {
     const DURATION = 3, ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let moving = false, swallow = false, lastWheel = 0, ty0 = null, tdone = false;
-    const geo = () => { const r = intro.getBoundingClientRect(); const top = window.scrollY + r.top; return { top, end: top + Math.max(0, intro.offsetHeight - window.innerHeight) }; };
+    const geo = () => { const r = intro.getBoundingClientRect(); const top = window.scrollY + r.top; return { top, end: top + Math.max(0, intro.offsetHeight - intro.firstElementChild.offsetHeight) }; };
     const glide = y => {
       moving = true;
       lenis.scrollTo(y, { duration: DURATION, easing: ease, lock: true, force: true, onComplete: () => { moving = false; swallow = true; } });
@@ -194,7 +194,7 @@
   if (!lenis && scene) {
     const t00 = performance.now(), D = 3000, ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const go = () => {
-      const top = window.scrollY + intro.getBoundingClientRect().top, end = top + Math.max(0, intro.offsetHeight - window.innerHeight);
+      const top = window.scrollY + intro.getBoundingClientRect().top, end = top + Math.max(0, intro.offsetHeight - intro.firstElementChild.offsetHeight);
       if (window.scrollY > top + 4 || end - top < 50) return;
       const st = performance.now(), de = document.documentElement;
       de.style.overflow = 'hidden';                                      // no fighting the glide for 3s
