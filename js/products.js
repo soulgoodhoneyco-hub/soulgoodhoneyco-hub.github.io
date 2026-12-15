@@ -80,7 +80,7 @@ window.SG_PRODUCTS = [
     weight: '400 g',
     copy: 'Amla Honey (Then Nellikka): amla prepared with honey, kalkandam and sugar, in a 400 g glass jar. Packed in Kerala.',
     confirm: '',
-    pay: '',                 // no Razorpay link yet: order on WhatsApp only
+    pay: 'https://rzp.io/rzp/RnX7BW4',                 // Razorpay payment-page link (empty = hidden)
     facts: ['Amla & honey', 'Then Nellikka', '400 g glass jar'],
     colour: '#c6a04a',       // label gold, used for the soft glow behind the jar
     word_colour: '#1f3d2b',
