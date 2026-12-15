@@ -46,7 +46,7 @@ window.SG_PRODUCTS = [
     word: 'PUTTU',
     price: 310,
     weight: '250 g',
-    copy: 'Puttu Honey, made by small bees that nest in pits and tree bark, from the nectar of wildflowers. Pure and natural, a slow golden pour for warm pancakes, fresh fruit or a spoonful from the jar.',
+    copy: 'Puttu Honey, made by bees that nest in earth mounds in forest areas. Pure and natural, a slow golden pour for warm pancakes, fresh fruit or a spoonful from the jar.',
     confirm: '',
     pay: 'https://rzp.io/rzp/UxAnnJ4',                 // Razorpay payment-page link (empty = hidden)
     facts: ['Pure', 'Natural', 'Unadulterated', '250 g glass jar'],
@@ -62,7 +62,7 @@ window.SG_PRODUCTS = [
     word: 'LITCHI',
     price: 480,              // = the MRP on the label; Alan to confirm before publishing
     weight: '250 g',
-    copy: 'Litchi Honey, made from the nectar of litchi blossoms, with a delicate flavour and a gentle, light colour. pure and natural, in a 250 g glass jar.',
+    copy: 'Litchi Honey, made from the nectar of litchi blossoms in northern India, with a delicate flavour and a gentle, light colour. pure and natural, in a 250 g glass jar.',
     confirm: '',
     pay: 'https://rzp.io/rzp/ds4UyN7s',                 // Razorpay payment-page link (empty = hidden)
     facts: ['Pure', 'Natural', 'Unadulterated', '250 g glass jar'],
