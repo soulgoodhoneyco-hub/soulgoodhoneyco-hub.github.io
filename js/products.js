@@ -72,6 +72,22 @@ window.SG_PRODUCTS = [
     alt: 'Soul Good Litchi Honey, 250 g glass jar with a red label',
     gallery: ['litchi-billboard'],
   },
+  {
+    id: 'amla',
+    name: 'Amla Honey',
+    word: 'AMLA',
+    price: 499,              // = the MRP on the label (confirmed by Alan)
+    weight: '400 g',
+    copy: 'Amla Honey (Then Nellikka): amla prepared with honey, kalkandam and sugar, in a 400 g glass jar. Packed in Kerala.',
+    confirm: '',
+    pay: '',                 // no Razorpay link yet: order on WhatsApp only
+    facts: ['Amla & honey', 'Then Nellikka', '400 g glass jar'],
+    colour: '#c6a04a',       // label gold, used for the soft glow behind the jar
+    word_colour: '#1f3d2b',
+    jar: { w: 1675, h: 2260 },
+    alt: 'Soul Good Amla Honey, 400 g glass jar with a white and gold label',
+    gallery: [],
+  },
 ];
 
 /* gallery pictures (from tools/gallery.py: label side panels softened, watermark removed) */
