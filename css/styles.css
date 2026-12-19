@@ -551,3 +551,14 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 
 .sc-card.is-square { aspect-ratio: 1 / 1; }
 @media (max-width: 860px) { .sc-card.is-square, .sc-card[data-spot].is-square { aspect-ratio: 1 / 1; width: 70vw; max-width: 340px; } }
+
+/* First-jar guide */
+.firstjar { background: var(--cream); color: var(--ink); padding: clamp(48px, 7vw, 96px) 0; }
+.firstjar__title { font-size: clamp(1.8rem, 3.6vw, 3rem); margin-bottom: 24px; }
+.firstjar__list { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.firstjar__list li { border: 1px solid rgba(23, 22, 15, .14); border-radius: 14px; padding: 16px 18px; background: #fff; }
+.firstjar__list h3 { font-size: 1.05rem; margin: 0 0 6px; }
+.firstjar__list p { margin: 0; color: var(--ink-soft); }
+.firstjar__list a, .firstjar__note a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.firstjar__note { color: var(--ink-soft); margin: 0 0 20px; }
+.firstjar__cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
