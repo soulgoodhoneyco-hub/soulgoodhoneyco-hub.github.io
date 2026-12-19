@@ -1,0 +1,64 @@
+name: PR checks (trial mode)
+
+# Read-only trial. Checks report only; nothing here blocks merging, merges anything,
+# deploys, or publishes. Runs on PRs opened from branches in this repository.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write   # only to post the single summary comment
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Site checks (metadata, canonical, noindex, sitemap, claims, prices)
+        id: checks
+        continue-on-error: true
+        run: python3 -I scripts/pr_checks.py --base "origin/${{ github.base_ref }}" | tee checks.txt
+      - name: Classify change
+        run: python3 -I scripts/pr_classify.py "origin/${{ github.base_ref }}" > classify.json
+      - name: HTML validation (informational)
+        continue-on-error: true
+        run: |
+          npx --yes html-validate@9 --formatter text '*.html' > htmlvalidate.txt 2>&1 || true
+          tail -n 40 htmlvalidate.txt
+      - name: Internal link check (informational)
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --root-dir "$GITHUB_WORKSPACE" '*.html'
+          fail: false
+      - name: Build summary
+        run: python3 -I scripts/pr_summary.py > summary.md
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+      - name: Post sticky summary comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('summary.md', 'utf8');
+            const marker = '<!-- pr-checks-summary -->';
+            const {owner, repo} = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {owner, repo, issue_number});
+            const mine = comments.find(c => c.body && c.body.includes(marker));
+            if (mine) await github.rest.issues.updateComment({owner, repo, comment_id: mine.id, body});
+            else await github.rest.issues.createComment({owner, repo, issue_number, body});
+      - name: Also write to job summary
+        if: always()
+        run: cat summary.md >> "$GITHUB_STEP_SUMMARY"
