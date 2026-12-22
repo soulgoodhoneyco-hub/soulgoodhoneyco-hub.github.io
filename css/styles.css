@@ -135,6 +135,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 .intro__arrive.is-on { opacity: 1; visibility: visible; }
 .intro__line { font: 500 clamp(1.5rem, 3.2vw, 2.6rem)/1.2 var(--f-display); letter-spacing: .005em; text-shadow: 0 2px 20px rgba(10, 30, 20, .5); max-width: 22ch; }
+.intro__label { margin: 10px 0 0; font: 500 clamp(.9rem, 1.6vw, 1.1rem)/1.35 var(--f-ui); text-shadow: 0 2px 14px rgba(10, 30, 20, .6); max-width: 36ch; opacity: .92; }
 .intro__ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .btn--glass { color: #fff; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .55);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
