@@ -1,0 +1,64 @@
+name: IndexNow (tell Bing about changed pages)
+
+# What this sends, and when:
+#  - After a merge to main that adds or edits a .html page, it sends the public URLs of those pages
+#    (nothing else: no page content, no secrets) to https://api.indexnow.org/indexnow, which shares them
+#    with Bing and other IndexNow search engines. Google does not use IndexNow.
+#  - It does not run on pull requests, does not deploy, merge or edit anything, and has read-only access.
+#  - The key in the workflow is public by design; it matches the file <key>.txt in the site root.
+#  - Manual run ("Run workflow") with all=true sends every URL in sitemap.xml once.
+on:
+  push:
+    branches: [main]
+    paths: ['*.html']
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Send every URL in sitemap.xml'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+env:
+  HOST: thesoulgoodlife.in
+  KEY: 377d293e05eb881c0cb18ed1a7e97750
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: List URLs
+        id: urls
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.all }}" = "true" ]; then
+            python3 -I scripts/indexnow_urls.py all > urls.txt
+          else
+            python3 -I scripts/indexnow_urls.py changed "${{ github.event.before }}" "${{ github.sha }}" > urls.txt
+          fi
+          echo "count=$(wc -l < urls.txt)" >> "$GITHUB_OUTPUT"
+          cat urls.txt
+      - name: Wait for the site to update, then submit
+        if: steps.urls.outputs.count != '0'
+        run: |
+          sleep 120
+          python3 - <<'PY' > body.json
+          import json, os
+          urls = [u for u in open("urls.txt").read().split() if u]
+          print(json.dumps({"host": os.environ["HOST"], "key": os.environ["KEY"],
+                            "keyLocation": f"https://{os.environ['HOST']}/{os.environ['KEY']}.txt",
+                            "urlList": urls[:10000]}))
+          PY
+          code=$(curl -s -o resp.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data @body.json)
+          echo "IndexNow responded HTTP $code"; cat resp.txt
+          case "$code" in 200|202) ;; *) exit 1;; esac
