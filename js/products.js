@@ -17,7 +17,7 @@ window.SG_PRODUCTS = [
     copy: 'Sidr Honey, harvested from Sidr trees, with a rich, deep flavour and a warm amber colour.',
     confirm: '',
     pay: 'https://rzp.io/rzp/pqmbvuS0',                 // Razorpay payment-page link (empty = hidden)
-    facts: ['Pure', 'Natural', 'Unadulterated', '250 g glass jar'],
+    facts: ['Pure', 'Natural', 'Uncompromised', '250 g glass jar'],
     colour: '#f4d41f',       // label yellow, used for the soft glow behind the jar
     word_colour: '#efbf12',
     jar: { w: 1675, h: 2260 },
@@ -33,7 +33,7 @@ window.SG_PRODUCTS = [
     copy: 'Wild Honey, harvested from forest areas, with the fragrance of wildflowers and a golden colour.',
     confirm: '',
     pay: 'https://rzp.io/rzp/o9wk0sS',                 // Razorpay payment-page link (empty = hidden)
-    facts: ['Pure', 'Natural', 'Unadulterated', '250 g glass jar'],
+    facts: ['Pure', 'Natural', 'Uncompromised', '250 g glass jar'],
     colour: '#2f7a45',
     word_colour: '#0f4825',
     jar: { w: 1675, h: 2260 },
@@ -49,7 +49,7 @@ window.SG_PRODUCTS = [
     copy: 'Puttu Honey, made by bees that nest in earth mounds in forest areas. Pure and natural, a slow golden pour for warm pancakes, fresh fruit or a spoonful from the jar.',
     confirm: '',
     pay: 'https://rzp.io/rzp/UxAnnJ4',                 // Razorpay payment-page link (empty = hidden)
-    facts: ['Pure', 'Natural', 'Unadulterated', '250 g glass jar'],
+    facts: ['Pure', 'Natural', 'Uncompromised', '250 g glass jar'],
     colour: '#c9a43a',
     word_colour: '#121210',
     jar: { w: 1675, h: 2260 },
@@ -65,7 +65,7 @@ window.SG_PRODUCTS = [
     copy: 'Litchi Honey, made from the nectar of litchi blossoms in northern India, with a delicate flavour and a gentle, light colour. pure and natural, in a 250 g glass jar.',
     confirm: '',
     pay: 'https://rzp.io/rzp/ds4UyN7s',                 // Razorpay payment-page link (empty = hidden)
-    facts: ['Pure', 'Natural', 'Unadulterated', '250 g glass jar'],
+    facts: ['Pure', 'Natural', 'Uncompromised', '250 g glass jar'],
     colour: '#d51f2c',       // label red, used for the soft glow behind the jar
     word_colour: '#a8121e',
     jar: { w: 1675, h: 2260 },
