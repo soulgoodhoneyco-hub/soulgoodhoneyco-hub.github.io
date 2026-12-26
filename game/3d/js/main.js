@@ -354,7 +354,7 @@ const up = V(0, 1, 0), nrm = V(0, 1, 0), tiltQ = new THREE.Quaternion(), yawQ = 
 function pose(dt, t, state) {
   const h = hero, pace = Math.hypot(h.v.x, h.v.z) / 7.4; h.walk += dt * 12.5 * Math.min(1.25, pace);
   const wave = h.idle > 3; G.root.position.copy(h.pos);
-  bodyYaw += turn(bodyYaw, wave ? yaw + Math.PI : h.face) * Math.min(1, dt * 12);
+  bodyYaw += turn(bodyYaw, wave || mode === 'title' ? yaw + Math.PI : h.face) * Math.min(1, dt * 12);
   // lean with the hill
   if (h.ground) { const e = 0.5, f = (x, z) => L.floor(h.pos.x + x, h.pos.z + z, h.pos.y + 0.8).y, k = h.kind === 'cavern' ? 0 : 1; nrm.set(clamp((f(-e, 0) - f(e, 0)) * k, -0.7, 0.7), 1, clamp((f(0, -e) - f(0, e)) * k, -0.7, 0.7)).normalize(); } else nrm.copy(up);
   tiltQ.slerp(yawQ.setFromUnitVectors(up, nrm.lerp(up, 0.45).normalize()), Math.min(1, dt * 9)); G.root.quaternion.copy(tiltQ).multiply(yawQ.setFromAxisAngle(up, bodyYaw));

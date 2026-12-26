@@ -59,7 +59,7 @@ export function makeGuardian() {
     if (a.air && !a.slide) { const up = a.vy > 0; tL = up ? [-0.75, 0, 0] : [-0.25, 0, -0.08]; tR = up ? [0.2, 0, 0] : [0.1, 0, 0.08]; kL = [up ? 1.1 : 0.45, 0, 0]; kR = [up ? 0.7 : 0.3, 0, 0]; fL = fR = [0.35, 0, 0]; uL = [-0.2, 0, up ? -0.5 : -0.75]; uR = [-0.2, 0, up ? 0.5 : 0.75]; eL = [-0.2, 0.3, 0]; eR = [-0.2, -0.3, 0]; hip = [up ? 0.05 : 0.16, 0, 0]; }
     if (a.hover) { tL = [0.15 + Math.sin(t * 7) * 0.05, 0, -0.06]; tR = [0.3 - Math.sin(t * 7) * 0.05, 0, 0.06]; kL = kR = [0.35, 0, 0]; fL = fR = [0.5, 0, 0]; }
     if (a.slide) { hip = [-0.45, 0, 0]; chest = [0.35, 0, Math.sin(t * 5) * 0.05]; tL = [-0.95, 0, 0]; tR = [-0.65, 0, 0.1]; kL = [0.55, 0, 0]; kR = [0.95, 0, 0]; uL = [-0.3, 0, -0.75 + Math.sin(t * 5) * 0.15]; uR = [-0.3, 0, 0.75 + Math.sin(t * 5) * 0.15]; eL = eR = [0, 0, 0]; y = -0.22; }
-    if (a.wave) { uR = [0, 0, 1.15]; eR = [0, 0, 0.75 + Math.sin(t * 8) * 0.35]; chest = [0, 0, -0.06]; }
+    if (a.wave) { uR = [0, 0, 0.55]; eR = [-1.05, 0, 0.05 + Math.sin(t * 8) * 0.35]; chest = [0, 0, -0.06]; }
     if (a.charge > 0.05) { const q = Math.min(1, a.charge), shake = Math.sin(t * 60) * 0.03 * q; chest = [0.12 * q, 0.6 * q, 0]; uR = [0.7 * q + shake, 0, 0.35 * q]; eR = [-1.2 * q, 0, 0]; hip[0] += 0.12 * q; y -= 0.05 * q; }
     if (a.punch > 0) { const right = a.fist > 0, q = Math.sin(clamp(a.punch, 0, 1) * Math.PI), sgn = right ? 1 : -1; chest = [0.18, -sgn * 0.75 * q, 0]; const u = [-1.35 * q, 0, sgn * 0.1], e = [1.05 * q, -sgn * 0.3 * q, 0]; if (right) { uR = u; eR = e; } else { uL = u; eL = e; } }
     if (a.spin > 0) { turn += dt * 26; uL = [0, 0, -1.05]; uR = [0, 0, 1.05]; eL = eR = [0, 0, 0]; } else turn = 0;
