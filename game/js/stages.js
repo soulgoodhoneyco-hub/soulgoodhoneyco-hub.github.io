@@ -2,21 +2,21 @@
 const DAY = ['#1f8cf0', '#74c8ff', '#dff4ff'], RIVER = ['#4fc4ff', '#0f78dc'], SUN = '255,246,205';
 // One natural world. Each stage only borrows its honey label's colours for small things: flags, petals and flowers.
 export const THEMES = {
-  sidr: { name: 'Sidr Grove', jar: 'Sidr Honey', ink: '#f5dd06', flag: ['#f5dd06', '#d51f2d'], soil: '#c98f52', petal: ['#ffd400', '#ffffff', '#ffb0c8'] },
-  litchi: { name: 'Litchi Orchard', jar: 'Litchi Honey', ink: '#d51f2d', flag: ['#d51f2d', '#ffffff'], soil: '#b86a42', petal: ['#e8283a', '#ffffff', '#ffd23a'] },
-  wild: { name: 'Wild Forest', jar: 'Wild Honey', ink: '#15803a', flag: ['#0f4925', '#ffffff'], soil: '#9c6a3c', petal: ['#8fdc4a', '#ffd23a', '#c9a0ff'] },
-  amla: { name: 'White Cliffs', jar: 'Amla Honey', ink: '#d9a520', flag: ['#ffffff', '#d9a520'], soil: '#d8cdb4', petal: ['#ffffff', '#ffe28a', '#c8e84a'], high: true },
-  nuts: { name: 'River Canyon', jar: 'Nuts Honey', ink: '#1550d0', flag: ['#032368', '#f0c04a'], soil: '#9a8878', petal: ['#4f8cff', '#ffffff', '#ffd23a'] },
-  puttu: { name: 'Black Gold Temple', jar: 'Puttu Honey', ink: '#d9a520', flag: ['#15100c', '#f0c04a'], soil: '#6a5c60', petal: ['#ffd23a', '#ff8a3a', '#ffffff'] }
+  sidr: { name: 'Sidr Valley', jar: 'Sidr Honey', sky: ['#2a90f0', '#8fd2ff', '#ffefcf'], wet: 0.5, trees: [620, 700], marks: 900, ink: '#f5dd06', flag: ['#f5dd06', '#d51f2d'], soil: '#d8a462', petal: ['#ffd400', '#ffffff', '#ffb0c8'] },
+  litchi: { name: 'Litchi Orchard', jar: 'Litchi Honey', wet: 0.5, trees: [430, 40], marks: 1000, hang: 620, ink: '#d51f2d', flag: ['#d51f2d', '#ffffff'], soil: '#b86a42', petal: ['#e8283a', '#ffffff', '#ffd23a'] },
+  wild: { name: 'Wild Forest', jar: 'Wild Honey', sky: ['#2f8f86', '#86cba4', '#dff2bc'], wet: 0, trees: [170, 230], marks: 800, hang: 380, shade: 0.34, ink: '#15803a', flag: ['#0f4925', '#ffffff'], soil: '#9c6a3c', petal: ['#8fdc4a', '#ffd23a', '#c9a0ff'] },
+  amla: { name: 'Amla Hills', jar: 'Amla Honey', wet: 1, trees: [430, 640], marks: 1200, ink: '#d9a520', flag: ['#ffffff', '#d9a520'], soil: '#d8cdb4', petal: ['#ffffff', '#ffe28a', '#c8e84a'], high: true },
+  nuts: { name: 'Walnut Valley', jar: 'Nuts Honey', sky: ['#2478e0', '#80c2f8', '#eaf5ff'], wet: 1, trees: [420, 600], marks: 1000, leaf: ['#f0b428', '#d8641e'], ink: '#1550d0', flag: ['#032368', '#f0c04a'], soil: '#9a8878', petal: ['#4f8cff', '#ffffff', '#ffd23a'] },
+  puttu: { name: 'Earth Mound Forest', jar: 'Puttu Honey', sky: ['#2f7fd8', '#8ec8f0', '#ffe6bc'], wet: 0.5, trees: [330, 420], marks: 560, hang: 760, ink: '#d9a520', flag: ['#15100c', '#f0c04a'], soil: '#a04a2a', petal: ['#ffd23a', '#ff8a3a', '#ffffff'] }
 };
-for (const t of Object.values(THEMES)) Object.assign(t, { sky: DAY, water: RIVER, sun: SUN });
+for (const t of Object.values(THEMES)) { t.sky ||= DAY; t.hang ||= 980; t.leaf ||= ['#6cc936', '#3f9a2a']; t.water = RIVER; t.sun = SUN; };
 export const LIST = [
-  { id: 'sidr', goal: 'bee', need: 5, brief: 'Free the 5 trapped bees.', tip: 'Run and jump. Touch a bubble to free the bee.', card: 'thenu' },
-  { id: 'litchi', goal: 'fruit', need: 15, brief: 'Gather 15 golden litchis for the bees.', tip: 'Hit the gold blocks from below. Orbs give you powers.', card: 'pollination' },
-  { id: 'wild', goal: 'nest', need: 4, brief: 'Smash the 4 dark jar nests, then face Big Jar.', tip: 'Punch three times: the third is an uppercut.', card: 'comb' },
-  { id: 'amla', goal: 'ring', need: 9, brief: 'Fly through 9 golden rings.', tip: 'Pick up a green orb and hold jump to fly.', card: 'eyes' },
+  { id: 'sidr', goal: 'bee', need: 5, brief: 'Free the 5 trapped bees in the dry valley.', tip: 'Run and jump. Touch a bubble to free the bee.', card: 'thenu' },
+  { id: 'litchi', goal: 'fruit', need: 15, brief: 'Gather 15 litchis for the bees. Watch out for fruit bats.', tip: 'Punch the hanging bunches: honey drops fall out.', card: 'pollination' },
+  { id: 'wild', goal: 'nest', need: 4, brief: 'Smash 4 dark nests in the deep forest, then face Big Jar.', tip: 'When a bear stands up it is about to charge. Jump!', card: 'comb' },
+  { id: 'amla', goal: 'ring', need: 9, brief: 'Fly through 9 golden rings above the amla trees.', tip: 'Pick up a green orb and hold jump to fly.', card: 'eyes' },
   { id: 'nuts', goal: 'lamp', need: 5, brief: 'Light the 5 lamps and outrun the great nut.', tip: 'When the ground shakes, run!', card: 'workers' },
-  { id: 'puttu', goal: 'boss', need: 1, brief: 'Reach the temple and break the Sorcerer’s spell.', tip: 'Punch his dark orbs back at him.', card: 'queen' }
+  { id: 'puttu', goal: 'boss', need: 1, brief: 'Pass the earth mounds, reach the temple and break the Sorcerer’s spell.', tip: 'Punch his dark orbs back at him.', card: 'queen' }
 ];
 
 class Builder {
@@ -55,7 +55,7 @@ const stages = {
   },
   litchi() {
     const b = new Builder(); let x; const f = (px, up) => b.ent('fruit', px, up);
-    b.g(800); f(300, 60); f(660, 60); f(730, 60); b.b(400, 180, 'ddodd'); b.say(150, 'Gather golden litchis. You need 15 to open the gate.');
+    b.g(800); f(300, 60); f(660, 60); f(730, 60); b.b(400, 180, 'ddodd'); b.say(150, 'Gather the litchis. You need 15 to open the gate.');
     x = b.x; b.step(-60).g(260).step(-60).g(260).step(-60).g(300); f(x + 130, 60); f(x + 390, 60); f(x + 660, 60); b.ent('jar', x + 700).ent('thorn', x + 420);
     x = b.x; b.gap(540); b.p(x + 130, 60, 'crumble').p(x + 300, 120, 'crumble').p(x + 460, 60, 'crumble').say(x - 220, 'Those slabs crumble. Keep moving!'); f(x + 130, 0); b.ents.at(-1).y = b.y - 130; f(x + 300, 0); b.ents.at(-1).y = b.y - 190; b.g(600); b.ent('spike', x + 760).ent('spike', x + 850).arc(x + 660, 290, b.y - 90, 130).ent('jar', x + 1040);
     x = b.x; b.ent('check', x + 60); b.g(760); b.p(x + 220, 150, 'big').p(x + 470, 290, 'big').p(x + 220, 430, 'small'); f(x + 180, 210); f(x + 260, 210); f(x + 430, 350); f(x + 510, 350); b.ent('gem', x + 220, 520).ent('jar', x + 350).ent('jar', x + 560).ent('wasp', x + 640, 230);
@@ -124,4 +124,21 @@ const stages = {
     x = b.x; b.g(700); b.gate = x + 330; return b;
   }
 };
-export function build(id) { const b = stages[id](); b.W = b.x; return b; }
+// Each place has its own animal under the Sorcerer's spell. They take the place of some of the jars.
+const HOME = {
+  sidr: ['ram', 1, 3, 'A wild ram! When it scrapes the ground it will charge. Jump over it.'], litchi: ['bat', 0, 1, 'Fruit bats! They swoop down and fly up again.'], wild: ['bear', 1, 2, 'A bear under a dark spell! When it stands up, get ready to jump.'],
+  amla: ['langur', 0, 2, 'A langur! Punch the fruit back at it.'], nuts: ['boar', 0, 2, 'Wild boar! It charges fast. Jump, then punch.'], puttu: ['bear', 1, 3, 'Bears dig here for honey. Break the spell to set them free.']
+};
+function settle(b, id) {
+  const [kind, from, every, text] = HOME[id], near = (x, list, d) => b.ents.some(e => list.includes(e.kind) && Math.abs(e.x - x) < d); let n = 0, first = 0; b.ents.sort((p, q) => p.x - q.x);
+  for (const e of b.ents) {
+    if (kind === 'bat' || id === 'puttu') if (e.kind === 'wasp') { e.kind = 'bat'; if (kind === 'bat') first ||= e.x; continue; }
+    if (kind === 'bat' || !['jar', 'thorn', 'cannon'].includes(e.kind) || (b.arena && e.x > b.arena[0] - 200)) continue; const s = b.segs.find(q => e.x >= q.x0 && e.x <= q.x1); if (!s || Math.abs(e.y - b.h(e.x)) > 4 || e.x < 700) continue;
+    if (kind !== 'langur' && (s.x1 - s.x0 < 300 || near(e.x, ['spike', 'saw', 'crush', 'geyser', 'nest', 'lamp'], 230))) continue;
+    if (n++ % every === from % every) { e.kind = kind; first ||= e.x; }
+  }
+  if (first) b.signs.push([first - 620, text]); b.signs.sort((p, q) => p[0] - q[0]);
+  // bunches that hang down over the path; a blow brings the honey drops down
+  for (const s of b.segs) for (let x = s.x0 + 150; x < s.x1 - 90; x += id === 'litchi' ? 300 : 760) { const y = b.h(x); if (b.arena && x > b.arena[0] && x < b.arena[1]) continue; if (b.blocks.some(q => Math.abs(q.x - x) < 90) || b.plats.some(p => Math.abs(p.x - x) < 210 && p.y < y) || b.ents.some(e => Math.abs(e.x - x) < 95 && (e.y < y - 20 || !['jar', 'thorn'].includes(e.kind))) || Math.abs(x - b.gate) < 330) continue; b.ents.push({ kind: 'bunch', x, y: y - 215 - (x * 7 % 40) }); }
+}
+export function build(id) { const b = stages[id](); b.W = b.x; settle(b, id); return b; }

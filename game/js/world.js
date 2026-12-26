@@ -5,7 +5,9 @@ import { bossMake, bossStep } from './bosses.js';
 const G = 2600, RUN = 430, HW = 26, HH = 126, BLOCK = 28;
 export const PLAT = { big: 104, small: 56, lift: 86, crumble: 56 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), near = (v, t, d) => v < t ? Math.min(t, v + d) : Math.max(t, v - d);
-const ENEMY = { jar: [34, 88, 1], thorn: [34, 88, 1], cannon: [44, 108, 2], wasp: [30, 44, 1], nest: [56, 112, 4] };
+const ENEMY = { jar: [34, 88, 1], thorn: [34, 88, 1], cannon: [44, 108, 2], wasp: [30, 44, 1], nest: [56, 112, 4], bat: [32, 46, 1], bear: [66, 108, 4], ram: [44, 92, 2], boar: [48, 76, 2], langur: [32, 88, 2] };
+// Animals under a spell: how far they see, how long they warn, how fast and how long they charge, how long they rest.
+const BEAST = { bear: [440, 0.8, 410, 1.25, 1.2, 'bear'], ram: [430, 0.55, 520, 0.95, 1, 'ram'], boar: [470, 0.42, 570, 0.85, 0.9, 'boar'] };
 const quiet = { sfx() {}, fx() {}, say() {}, on() {} };
 
 export class World {
@@ -34,7 +36,7 @@ export class World {
     for (const b of this.blocks) b.bump = Math.max(0, b.bump - dt * 5);
     if (this.done) { this.done += dt; inp = { x: 0 }; }
     this.stepHero(dt, inp); this.stepDrops(dt); this.stepShots(dt);
-    const h = this.hero; for (const e of this.ents) if (!e.dead && Math.abs(e.x - h.x) < 1500) this.stepEnt(e, dt);
+    const h = this.hero; for (const e of this.ents) if (e.calm) this.stepCalm(e, dt); else if (!e.dead && Math.abs(e.x - h.x) < 1500) this.stepEnt(e, dt);
     if (this.nut) this.stepNut(dt);
     if (this.arena && !this.boss && !this.bossDone && h.x > this.arena[0] + 260) { this.boss = bossMake(this, this.arena[2]); if (this.bossHp) this.boss.hp = this.bossHp; this.boss.low = 1 - this.boss.hp / this.boss.max; this.boss.ph = this.boss.low < 0.34 ? 1 : this.boss.low < 0.68 ? 2 : 3; this.hooks.on('boss', this.boss); }
     if (this.boss) bossStep(this, this.boss, dt);
@@ -134,13 +136,17 @@ export class World {
   strike(x, y, w, r, dmg, how) { // everything the Guardian's blow touches
     let hit = false; const h = this.hero;
     for (const e of this.ents) if (e.foe && !e.dead && Math.abs(e.x - x) < w + e.w && Math.abs(e.y - e.h / 2 - y) < r + e.h / 2 && !(how === 'dash' && e.dashT > this.t)) { e.dashT = this.t + 0.3; this.hit(e, dmg, Math.sign(e.x - h.x) || h.face); hit = true; }
+    for (const e of this.ents) if (e.kind === 'bunch' && !e.used && Math.abs(e.x - x) < w + 34 && Math.abs(e.y + 40 - y) < r + 40) { this.shakeBunch(e, h.face); hit = true; }
     const b = this.boss; if (b && b.hp > 0 && Math.abs(b.x - x) < w + b.w && Math.abs(b.y - b.h / 2 - y) < r + b.h / 2 && !(how === 'dash' && b.dashT > this.t)) { b.dashT = this.t + 0.3; hit = this.hitBoss(dmg) || hit; }
     for (const s of this.shots) if (!s.own && s.kind !== 'wave' && Math.abs(s.x - x) < w + s.r + 14 && Math.abs(s.y - y) < r + s.r + 14 && how !== 'dash') { const t = this.boss || s.from, d = t && !t.dead ? Math.atan2(t.y - t.h / 2 - s.y, t.x - s.x) : (h.face > 0 ? 0 : Math.PI); s.own = true; s.back = true; s.vx = Math.cos(d) * 900; s.vy = Math.sin(d) * 900; s.g = 0; s.life = 1.6; this.sfx('reflect'); hit = true; }
     for (const q of this.blocks) if (!q.gone && Math.abs(q.x - x) < w + 10 && Math.abs(q.y - y) < r) { if (q.kind === 'crate') { this.breakBlock(q); hit = true; } else if (how === 'punch' && !q.used) { this.useBlock(q); hit = true; } }
     return hit;
   }
   hit(e, dmg, dir) {
-    e.hp -= dmg; e.flash = 1; this.sfx('hit'); this.fx('spark', e.x, e.y - e.h / 2, 7); if (e.hp > 0) { if (e.kind !== 'nest') { e.vx = dir * 200; } return; }
+    e.hp -= dmg; e.flash = 1; this.sfx('hit'); this.fx('spark', e.x, e.y - e.h / 2, 7); if (e.hp > 0) { if (e.kind !== 'nest') { e.vx = dir * (e.kind === 'bear' ? 60 : 200); } return; }
+    if (BEAST[e.kind] || e.kind === 'langur' || e.kind === 'bat') { // the spell breaks and the animal runs home unharmed
+      e.dead = true; e.calm = 0.01; e.dir = dir; e.vy = -260; this.bang(6, 0.05); this.sfx('free'); this.fx('dark', e.x, e.y - e.h / 2); this.fx('unspell', e.x, e.y - e.h); this.spill(e.x, e.y - 50, e.kind === 'bear' ? 6 : 3); if (!this.told) { this.told = true; this.hooks.say('The spell is broken. It runs home, free!'); } return;
+    }
     e.dead = true; e.dieT = 0; e.vx = dir * 420; e.vy = -560; this.bang(6, 0.05); this.sfx('smash');
     if (e.kind === 'nest') { e.gone = true; this.fx('boom', e.x, e.y - 60); this.spill(e.x, e.y - 70, 8); this.goal(e); } else { this.spill(e.x, e.y - 50, 2); this.fx(e.kind === 'wasp' ? 'pop' : 'glass', e.x, e.y - e.h / 2); }
   }
@@ -152,9 +158,10 @@ export class World {
     for (const s of this.shots) {
       s.life -= dt; if (s.g) s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.life <= 0) { s.gone = true; continue; }
       if (s.kind === 'wave') { const g = this.ground(s.x); if (g === Infinity) { s.gone = true; continue; } s.y = g; this.fx('wave', s.x, g); if (Math.abs(s.x - h.x) < 34 && h.y > g - 42) this.damage(s.x); continue; }
-      if (s.y > this.ground(s.x) - (s.kind === 'jar' ? 40 : 4)) { s.gone = true; if (s.kind === 'jar') { this.fx('glass', s.x, s.y); this.sfx('smash'); this.bang(5); } else this.fx(s.own ? 'splat' : 'dark', s.x, s.y); continue; }
+      if (s.y > this.ground(s.x) - (s.kind === 'jar' ? 40 : 4)) { s.gone = true; if (s.kind === 'jar') { this.fx('glass', s.x, s.y); this.sfx('smash'); this.bang(5); } else this.fx(s.own ? 'splat' : s.kind === 'amla' ? 'juice' : 'dark', s.x, s.y); continue; }
       if (s.own) {
         for (const e of this.ents) if (e.foe && !e.dead && Math.abs(e.x - s.x) < e.w + s.r && Math.abs(e.y - e.h / 2 - s.y) < e.h / 2 + s.r) { this.hit(e, s.back ? 3 : 1, Math.sign(s.vx)); s.gone = true; break; }
+        for (const e of this.ents) if (!s.gone && e.kind === 'bunch' && !e.used && Math.abs(e.x - s.x) < 40 + s.r && Math.abs(e.y + 40 - s.y) < 44) { this.shakeBunch(e, Math.sign(s.vx)); s.gone = true; }
         const b = this.boss; if (!s.gone && b && b.hp > 0 && Math.abs(b.x - s.x) < b.w + s.r && Math.abs(b.y - b.h / 2 - s.y) < b.h / 2 + s.r) { if (s.back) b.safe = false; this.hitBoss(s.back ? 3 : 0.5); s.gone = true; }
         for (const q of this.blocks) if (!s.gone && !q.gone && Math.abs(q.x - s.x) < BLOCK + s.r && Math.abs(q.y - s.y) < BLOCK + s.r) { s.gone = true; if (q.kind === 'crate') this.breakBlock(q); else if (!q.used) this.useBlock(q); }
         if (s.gone) this.fx('splat', s.x, s.y);
@@ -175,12 +182,28 @@ export class World {
         const nx = e.x + e.vx * dt, g = this.ground(nx + Math.sign(e.vx) * 34); if (Math.abs(g - e.y) < 34 && !this.blocks.some(b => !b.gone && Math.abs(b.x - nx) < 62 && b.y > e.y - 80)) e.x = nx; else { e.dir *= -1; e.vx = 0; }
         const gy = this.ground(e.x); if (gy < Infinity) e.y = gy; this.bump(e, touch(e.w - 6, e.y - e.h, e.y)); break;
       }
-      case 'wasp': {
-        if (e.st === 'dive') { e.x += e.vx * dt; e.y += e.vy * dt; if (e.t > 0.75) { e.st = 'back'; e.t = 0; } }
+      case 'wasp': case 'bat': {
+        if (e.st === 'dive') { if (e.kind === 'bat') e.vy -= 760 * dt; e.x += e.vx * dt; e.y += e.vy * dt; if (e.t > (e.kind === 'bat' ? 1.05 : 0.75)) { e.st = 'back'; e.t = 0; } }
         else if (e.st === 'aim') { e.dir = Math.sign(dx) || 1; if (e.t > 0.45) { const a = Math.atan2(cy + 10 - e.y, dx); e.vx = Math.cos(a) * 470; e.vy = Math.sin(a) * 470; e.st = 'dive'; e.t = 0; this.sfx('buzz'); } }
         else { const s = Math.min(1, dt * 2.4), hx = e.x0 + Math.sin(e.t * 1.2) * 60, hy = e.y0 + Math.sin(e.t * 2.6) * 20; if (e.minion) { e.x0 += clamp(dx, -120, 120) * dt; } e.x += (hx - e.x) * s; e.y += (hy - e.y) * s; e.dir = Math.sign(dx) || 1; if (ax < 380 && Math.abs(cy - e.y) < 330 && e.t > 1.5) { e.st = 'aim'; e.t = 0; } }
         this.bump(e, touch(e.w - 6, e.y - e.h, e.y)); break;
       }
+      case 'bear': case 'ram': case 'boar': {
+        const [see, warn, speed, run, rest] = BEAST[e.kind], near2 = Math.abs(h.y - e.y) < 190, go = st => { e.st = st; e.t = 0; }; let want = 0;
+        if (e.st === 'walk') { if (Math.abs(e.x - e.x0) > 130) e.dir = Math.sign(e.x0 - e.x); want = e.dir * 58; if (ax < see && near2 && e.t > 0.6 && !this.done) { e.dir = Math.sign(dx) || e.dir; go('warn'); this.sfx(e.kind === 'bear' ? 'roar' : 'cast'); if (e.kind === 'bear') this.bang(4); } }
+        else if (e.st === 'warn') { if (e.t < warn * 0.7) e.dir = Math.sign(dx) || e.dir; if (e.t > warn) { go(e.kind === 'bear' && ax < 165 ? 'swipe' : 'charge'); if (e.st === 'swipe') this.sfx('punch'); } }
+        else if (e.st === 'swipe') { if (e.t > 0.12 && e.t < 0.3 && dx * e.dir > -20 && ax < 150 && h.y > e.y - 150) this.damage(e.x); if (e.t > 0.42) go('tired'); }
+        else if (e.st === 'charge') { want = e.dir * speed; e.dust = (e.dust || 0) + dt; if (e.dust > 0.07) { e.dust = 0; this.fx('dust', e.x - e.dir * e.w * 0.7, e.y, 2); } if (e.t > run) go('tired'); }
+        else if (e.t > rest) go('walk');
+        e.vx = near(e.vx || 0, want, (e.st === 'charge' ? 1800 : 1100) * dt); const nx = e.x + e.vx * dt, g = this.ground(nx + Math.sign(e.vx) * (e.w - 12)); for (const b of this.blocks) if (!b.gone && b.kind === 'crate' && e.st === 'charge' && Math.abs(b.x - nx) < e.w + BLOCK && b.y > e.y - 130) this.breakBlock(b);
+        if (Math.abs(g - e.y) < 40) e.x = nx; else { e.vx = 0; if (e.st === 'charge') go('tired'); else e.dir *= -1; }
+        const gy = this.ground(e.x); if (gy < Infinity) e.y = gy; this.bump(e, e.st !== 'swipe' && touch(e.w - 12, e.y - e.h, e.y)); break;
+      }
+      case 'langur': {
+        e.dir = Math.sign(dx) || 1; if (ax < 680 && !this.done) { e.fire = (e.fire ?? 1) - dt; e.st = e.fire < 0.5 ? 'aim' : e.fire > 1.9 ? 'thrown' : 'sit'; if (e.fire < 0) { e.fire = 2.2; const T = 0.85, sy = e.y - 100; this.shots.push({ kind: 'amla', x: e.x + e.dir * 24, y: sy, vx: clamp(dx / T, -640, 640), vy: (cy - sy - 0.5 * 900 * T * T) / T, g: 900, r: 17, life: 2.4, from: e }); this.sfx('blast'); } } else e.st = 'sit';
+        e.vx = (e.vx || 0) * (1 - 6 * dt); this.bump(e, touch(e.w - 6, e.y - e.h, e.y)); break;
+      }
+      case 'bunch': { e.sw = (e.sw || 0) * (1 - 1.6 * dt); if (e.used) break; const by = e.y + 40; if (ax < 58 && h.y - HH < by + 34 && h.y > by - 40) this.shakeBunch(e, Math.sign(-dx) || 1); break; }
       case 'nest': { const n = this.ents.filter(q => q.nest === e && !q.dead).length; if (ax < 620 && n < 2 && (e.spawn = (e.spawn || 2) - dt) < 0) { e.spawn = 4.2; const j = { kind: 'jar', x: e.x + Math.sign(dx) * 70, y: e.y, nest: e }; if (this.ground(j.x) < Infinity) { this.arm(j); this.ents.push(j); this.fx('dark', j.x, j.y - 50); } } if (touch(e.w - 26, e.y - e.h + 8, e.y)) this.damage(e.x); break; }
       case 'saw': e.x = e.x0 + (e.dx || 0) * Math.sin(this.t / (e.per || 2.6) * Math.PI * 2 * 0.5); e.y = e.y0 + (e.dy || 0) * Math.sin(this.t / 3 * Math.PI); if ((h.x - e.x) ** 2 + (clamp(e.y, h.y - HH + 8, h.y) - e.y) ** 2 < 62 ** 2) this.damage(e.x); break;
       case 'spike': if (touch(30, e.y - 30, e.y)) this.damage(e.x - h.face); break;
@@ -198,6 +221,11 @@ export class World {
       case 'nutstart': if (!e.used && h.x > e.x && h.x < e.x + 300) { e.used = true; this.nut = { x: e.x - 760, y: this.ground(e.x) - 520, vy: 0, r: 104, rot: 0 }; this.sfx('slam'); this.bang(14); this.hooks.say('RUN! The great nut is coming!'); } break;
     }
   }
+  stepCalm(e, dt) { // set free: off into the trees
+    e.calm += dt; e.t += dt; if (e.kind === 'bat') { e.x += e.dir * 210 * dt; e.y -= 190 * dt; } else { e.x += e.dir * Math.min(1, e.calm * 1.6) * 330 * dt; const g = this.ground(e.x); e.vy += 2200 * dt; e.y += e.vy * dt; if (g < Infinity && e.y > g) { e.y = g; e.vy = e.kind === 'langur' ? -430 : 0; } }
+    if (e.calm > 2.2) e.gone = true;
+  }
+  shakeBunch(e, dir) { e.used = true; e.sw = dir; this.sfx('leaf'); this.sfx('drop'); this.fx('leaves', e.x, e.y + 30, 8); this.spill(e.x, e.y + 50, 4); }
   bump(e, touching) { const h = this.hero; if (!touching) return; if (h.vy > 60 && h.y < e.y - e.h * 0.4 && e.kind !== 'thorn') { h.vy = -640; h.jumps = 0; h.hover = 0; h.slam = false; h.cut = false; h.on = false; this.hit(e, e.kind === 'cannon' ? 1 : 2, h.face); this.sfx('stomp'); } else if (h.dash <= 0) this.damage(e.x); }
   stepNut(dt) {
     const n = this.nut, h = this.hero, d = h.x - n.x, v = d > 700 ? 560 : d > 420 ? 418 : 372; n.x += v * dt; n.rot += v * dt / n.r; n.vy += 2200 * dt; n.y += n.vy * dt; const g = this.ground(n.x) - n.r + 8; if (n.y > g) { if (n.vy > 500) { this.bang(8); this.sfx('slam'); this.fx('dust', n.x, g + n.r, 10); } n.y = g; n.vy = 0; } else if (g === Infinity && n.y > (this.safe.y - 40)) n.vy = -420;

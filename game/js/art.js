@@ -9,7 +9,7 @@ export const SHEET = { hero: 'hero', props: 'props', boss: 'boss' };
 
 // Draws one frame with its feet (or middle) at x, y. Sizes are in world units.
 export function sprite(c, sheet, key, x, y, { s = 1, flip = false, rot = 0, a = 1, sx = 1, sy = 1, skew = 0 } = {}) {
-  const m = META[sheet]?.[key], img = IMG[sheet === 'hero' || sheet === 'props' || sheet === 'boss' ? sheet : sheet + '_set']; if (!m || !img) return;
+  const m = META[sheet]?.[key], img = IMG[sheet === 'hero' || sheet === 'props' || sheet === 'boss' || sheet === 'beasts' ? sheet : sheet + '_set']; if (!m || !img) return;
   const [u, v, w, h, ax, ay, ppu] = m, k = s / ppu; c.save(); c.translate(x, y); if (rot) c.rotate(rot); if (skew) c.transform(1, 0, skew, 1, 0, 0); c.scale((flip ? -k : k) * sx, k * sy); if (a < 1) c.globalAlpha *= a; c.drawImage(img, u, v, w, h, -ax, -ay, w, h); c.restore();
 }
 export const has = (sheet, key) => !!META[sheet]?.[key];

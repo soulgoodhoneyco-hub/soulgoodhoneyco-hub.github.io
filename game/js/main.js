@@ -51,7 +51,7 @@ async function openMap() {
 }
 async function enter(id) {
   const T = THEMES[id], s = LIST.find(q => q.id === id); state = 'load'; show('card'); $('hud').hidden = true; panel(id, `<h2>${T.name}</h2><p><b>${s.brief}</b></p><p>${s.tip}</p><p class="wait">Loading…</p>`, id);
-  try { await loadAll([...stageArt(id), 'hero', 'props', ...(id === 'puttu' ? ['boss'] : [])], f => { const w = document.querySelector('.wait'); if (w) w.textContent = `Loading ${Math.round(f * 100)}%`; }); } catch (e) { panel(id, `<h2>${T.name}</h2><p>The pictures did not load. Check your connection.</p>`); return buttons([['Try again', () => enter(id)], ['Back to the map', openMap, 'plain']]); }
+  try { await loadAll([...stageArt(id), 'hero', 'props', 'beasts', ...(id === 'puttu' ? ['boss'] : [])], f => { const w = document.querySelector('.wait'); if (w) w.textContent = `Loading ${Math.round(f * 100)}%`; }); } catch (e) { panel(id, `<h2>${T.name}</h2><p>The pictures did not load. Check your connection.</p>`); return buttons([['Try again', () => enter(id)], ['Back to the map', openMap, 'plain']]); }
   document.querySelector('.wait')?.remove(); buttons([['Go!', () => begin(id)]]);
 }
 function begin(id) { view.zoom = 1; view.size(); world = new World(id, hooks); view.enter(world); music(id); state = 'play'; show(''); $('hud').hidden = false; $('boss').hidden = true; $('pads').hidden = !mode.touch; factEnd = 0; hud(); $('view').focus?.(); last = 0; }
