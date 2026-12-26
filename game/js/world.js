@@ -41,7 +41,8 @@ export class World {
     if (this.arena && !this.boss && !this.bossDone && h.x > this.arena[0] + 260) { this.boss = bossMake(this, this.arena[2]); if (this.bossHp) this.boss.hp = this.bossHp; this.boss.low = 1 - this.boss.hp / this.boss.max; this.boss.ph = this.boss.low < 0.34 ? 1 : this.boss.low < 0.68 ? 2 : 3; this.hooks.on('boss', this.boss); }
     if (this.boss) bossStep(this, this.boss, dt);
     while (this.signs.length && h.x > this.signs[0][0]) this.hooks.say(this.signs.shift()[1]);
-    this.ents = this.ents.filter(e => !e.gone); this.stepGate(dt);
+    this.ents = this.ents.filter(e => !e.gone); this.stepGate(dt); this.stepFerry(dt);
+    const back = this.guide().behind; if (back && this.hero.x - back.x > 520 && !this.told2 && !this.ferry) { this.told2 = true; this.hooks.on('passed'); }
   }
   stepPlat(p, dt) {
     const px = p.x; if (p.t) { const a = (this.t / p.t + (p.ph || 0)) * Math.PI * 2 * 0.5; p.x = p.ox + (p.dx || 0) * Math.sin(a); p.y = p.oy + (p.dy || 0) * Math.sin(a); }
@@ -152,6 +153,9 @@ export class World {
   }
   hitBoss(dmg) { const b = this.boss; if (b.safe) { this.sfx('tick'); return false; } if (b.inv > 0) return false; b.hp -= dmg; b.inv = 0.16; b.flash = 1; b.combo = (b.combo || 0) + 1; this.sfx('hit'); this.fx('spark', b.x, b.y - b.h / 2, 12); this.hooks.on('bosshp', b); if (b.hp <= 0) { b.hp = 0; b.st = 'die'; b.t = 0; this.shots = []; this.ents.forEach(e => { if (e.minion && !e.dead) this.hit(e, 9, 1); }); this.bang(18, 0.25); this.sfx('slam'); } return true; }
   bossDown() { this.boss = null; this.bossDone = true; this.bossX = this.hero.x; this.spill((this.arena[0] + this.arena[1]) / 2, this.ground(this.arena[1] - 300) - 160, 14); this.sfx('win'); this.hooks.on('boss', null); if (this.info.goal === 'boss') this.goal({ x: this.hero.x, y: this.hero.y }); else this.hooks.say('The way to the gate is open!'); }
+  // Goals still to do, nearest first on each side. The one behind matters only when too few are left ahead.
+  todo() { return this.ents.filter(e => e.kind === this.info.goal && !e.taken && !e.dead && e.kind !== 'boss'); }
+  guide() { const left = this.info.need - this.got; if (left <= 0 || this.done) return {}; const x = this.hero.x, all = this.todo(), on = all.filter(e => e.x >= x), by = (p, q) => Math.abs(p.x - x) - Math.abs(q.x - x); return { ahead: on.sort(by)[0], behind: on.length < left ? all.filter(e => e.x < x).sort(by)[0] : undefined }; }
   goal(e) { this.got++; e.taken = true; this.sfx('free'); this.fx('goal', e.x, e.y - 50); this.hooks.on('goal', this.got); }
   stepShots(dt) {
     const h = this.hero;
@@ -239,8 +243,17 @@ export class World {
     const h = this.hero; if (this.done || Math.abs(h.x - this.gate) > 46 || h.y < this.ground(this.gate) - 160) { if (!this.done) this.waitT = 0; return; }
     if (this.got >= this.info.need) { this.done = 0.01; h.power = null; h.vx = 0; this.sfx('win'); this.fx('goal', this.gate, h.y - 140); this.hooks.on('clear'); return; }
     if (!this.waitT) this.hooks.on('missing', this.info.need - this.got); this.waitT = (this.waitT || 0) + dt;
-    if (this.waitT > 1.8) { // a bee carries him back to the nearest one he missed
-      const left = this.ents.filter(e => e.kind === this.info.goal && !e.taken && !e.dead).sort((a, b) => b.x - a.x)[0]; if (!left) return; let best = null; for (const s of this.segs) { const x = clamp(left.x - 160, s.x0 + 60, s.x1 - 60), d = Math.abs(x - left.x + 160); if (s.x1 - s.x0 > 130 && (!best || d < best.d)) best = { d, x }; } this.waitT = 0; this.place({ x: best.x, y: this.ground(best.x) });
-    }
+    if (this.waitT > 1.8) { this.waitT = 0; this.ferry = 0.01; this.carry(); }
+  }
+  // a bee carries him to the last goal he missed, and that spot is where he starts again if he falls
+  carry() {
+    const left = this.todo().sort((a, b) => b.x - a.x)[0]; if (!left) return; let best = null; for (const s of this.segs) { const x = clamp(left.x - 160, s.x0 + 60, s.x1 - 60), d = Math.abs(x - left.x + 160); if (s.x1 - s.x0 > 130 && (!best || d < best.d)) best = { d, x }; }
+    this.check = { x: best.x, y: this.ground(best.x) }; this.place(this.check);
+  }
+  // once he has been carried back, the bee also takes him on to the next one, and to the gate at the end
+  stepFerry(dt) {
+    if (!this.ferry || this.done) return; const all = this.got >= this.info.need, h = this.hero, close = !all && this.todo().some(e => Math.abs(e.x - h.x) < 900); if (close) { this.ferry = 0.01; return; }
+    if (this.ferry < 0.02) this.hooks.on('ferry', all ? 0 : 1); this.ferry += dt; if (this.ferry < 1.6) return; this.ferry = all ? 0 : 0.01;
+    if (all) { this.check = { x: this.gate - 230, y: this.ground(this.gate - 230) }; this.place(this.check); } else this.carry();
   }
 }

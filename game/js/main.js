@@ -15,7 +15,7 @@ const recall = k => { try { return localStorage.getItem(k); } catch (e) { return
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private window */ } };
 const view = new View($('view')); view.rays.on = save.rays !== false; let world = null, state = 'title', last = 0, toastT = 0;
 const TOUCHSAY = { 'Arrow keys or WASD to run, Space to jump. Jump again in the air!': 'Run with ◀ ▶ and jump with ▲. Tap ▲ again in the air!', 'J to punch, K to throw honey, Shift to dash.': '✊ punches, ✦ throws honey, » dashes.', 'Press down in the air to slam.': 'Press ▼ in the air to slam.', 'Endless boosters! Hold jump to rise, let go to sink.': 'Endless boosters! Hold ▲ to rise, let go to sink.', 'Boosters on! Hold jump and dodge the fountains.': 'Boosters on! Hold ▲ and dodge the fountains.' };
-const NOUN = { bee: ['bee', 'bees'], fruit: ['litchi', 'litchis'], nest: ['nest', 'nests'], ring: ['ring', 'rings'], lamp: ['lamp', 'lamps'], boss: ['Sorcerer', 'Sorcerer'] };
+const NOUN = { bee: ['bee', 'bees'], fruit: ['litchi', 'litchis'], nest: ['trap', 'traps'], ring: ['ring', 'rings'], lamp: ['lamp', 'lamps'], boss: ['Sorcerer', 'Sorcerer'] };
 
 let factEnd = 0, waiting = 0;
 function say(text, fact, who) { // who: the source of a checkpoint lesson
@@ -25,13 +25,18 @@ function pop(id) { const e = $(id); e.classList.remove('pop'); void e.offsetWidt
 function hud(what) {
   const w = world, g = w.info; if (!what || what === 'hp') $('hearts').innerHTML = [0, 1, 2, 3].map(i => `<b class="${i < w.hero.hp ? '' : 'off'}">♥</b>`).join('');
   if (!what || what === 'goal') $('goal').textContent = g.goal === 'boss' ? 'Sorcerer' : `${NOUN[g.goal][1][0].toUpperCase() + NOUN[g.goal][1].slice(1)} ${Math.min(w.got, g.need)}/${g.need}`;
+  if (!what || what === 'goal') marks();
   if (!what || what === 'drops') $('drops').innerHTML = `<i class="dr"></i>${w.count}`; if (!what || what === 'gem') $('gems').innerHTML = hexes(w.gems); if (what) pop({ hp: 'hearts', goal: 'goal', drops: 'drops', gem: 'gems' }[what]);
 }
+// Small marks on the progress bar: where each goal of this stage waits, gold until it is done.
+function marks() { const w = world, way = $('way'); way.querySelectorAll('s').forEach(m => m.remove()); if (!['bee', 'nest', 'lamp'].includes(w.info.goal)) return; w.marks ||= w.ents.filter(e => e.kind === w.info.goal); for (const e of w.marks) { const m = document.createElement('s'); m.className = e.taken ? 'done' : ''; m.style.left = 100 * e.x0 / w.gate + '%'; way.append(m); } }
+// A message must not hide the Guardian: it turns see-through while he is behind it.
+function clearView() { const t = $('toast'); if (!t.classList.contains('show')) return; const h = world.hero, r = t.getBoundingClientRect(), u = innerWidth / view.W, x = (h.x - view.L) * u, y = (h.y - view.T) * u; t.classList.toggle('thin', x + 26 > r.left && x - 26 < r.right && y > r.top && y - 126 * u < r.bottom); }
 const hooks = {
   sfx: n => sfx[n]?.(), fx: (...a) => view.fx(...a), say: text => say(text),
   on(k, v) {
     if (['hp', 'goal', 'drops', 'gem'].includes(k)) { hud(k); if (k === 'gem') say(GEM_FACTS[world.id][(v - 1) % 3], true); } else if (k === 'check') { const f = CHECK_FACTS[world.id]?.[v]; if (f) say(f[0], true, f[1]); } else if (k === 'jump') view.jump(); else if (k === 'power' && v) say({ fire: 'Triple honey!', jet: mode.touch ? 'Boosters! Hold ▲ to fly.' : 'Boosters! Hold jump to fly.', shield: 'Honey shield!' }[v]);
-    else if (k === 'missing') say(`${v} ${NOUN[world.info.goal][v > 1 ? 1 : 0]} still to find. A bee will carry you back.`); else if (k === 'down') { hud(); say('Back to the lamp. You can do this!'); }
+    else if (k === 'missing') say(`${v} ${NOUN[world.info.goal][v > 1 ? 1 : 0]} still to find. A bee will carry you there.`); else if (k === 'ferry') say(v > 0 ? 'A bee carries you to the next one.' : 'You found them all! Off to the gate.'); else if (k === 'passed') say(`You passed a ${NOUN[world.info.goal][0]}. Follow the gold arrow back.`); else if (k === 'down') { hud(); say('Back to the lamp. You can do this!'); }
     else if (k === 'boss') { $('boss').hidden = !v; music(world.id, !!v); if (v) { $('boss').firstElementChild.textContent = v.name; $('boss').querySelector('i').style.width = 100 * v.hp / v.max + '%'; say(v.name + '!'); } }
     else if (k === 'bosshp') $('boss').querySelector('i').style.width = 100 * Math.max(0, v.hp) / v.max + '%'; else if (k === 'clear') setTimeout(cleared, 2300);
   }
@@ -89,7 +94,7 @@ function step(dt, inp) { const n = Math.max(1, Math.ceil(dt * 90)); for (let i =
 function loop(now) {
   requestAnimationFrame(loop); if (document.hidden) { last = 0; return; } const raw = last ? (now - last) / 1000 : 0.016, dt = Math.min(raw, 0.05); last = now; if (!world || state === 'map' || state === 'load') return;
   if (state === 'play') { step(dt, read()); $('way').firstElementChild.style.width = `${Math.min(100, 100 * world.hero.x / world.gate)}%`; tune(raw); } else if (state === 'title') { world.t += dt; tune(raw); }
-  if (state !== 'pause') view.draw(world, dt, state === 'title' ? { x: world.hero.x - (view.tall ? 0 : view.W * 0.22), hideHero: guardian3d?.ready } : {});
+  if (state !== 'pause') view.draw(world, dt, state === 'title' ? { x: world.hero.x - (view.tall ? 0 : view.W * 0.22), hideHero: guardian3d?.ready } : {}); if (state === 'play') clearView();
 }
 addEventListener('resize', () => { view.size(); view.pen = null; if (state === 'map' && drawn !== drawing()) openMap(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 listen($('pads'), pause); $('pause').onclick = pause; $('play').onclick = () => { startAudio(); music('sidr'); openMap(); }; $('sound').onclick = () => { startAudio(); $('sound').textContent = toggle() ? '🔊' : '🔇'; };
