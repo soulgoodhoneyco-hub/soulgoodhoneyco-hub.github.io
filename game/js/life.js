@@ -21,7 +21,7 @@ export class Meadow {
   scare(x, r) { for (const b of this.birds) if (!b.st && Math.abs(b.x - x) < r) { b.st = 1; b.t = -Math.random() * 0.25; b.dir = Math.sign(b.x - x) || 1; } }
   range(L, R) { const p = this.plants; let a = 0, b = p.length; while (a < b) { const m = (a + b) >> 1; if (p[m].x < L) a = m + 1; else b = m; } let e = a; while (e < p.length && p[e].x < R) e++; return [a, e]; }
   step(w, dt, t) {
-    const v = this.v, h = w.hero, [a, b] = this.range(v.L - 60, v.L + v.W + 60); this.a = a; this.b = b; const push = [[h.x, h.y, h.vx, 54]]; for (const e of w.ents) if (e.foe && !e.dead && e.h < 130 && Math.abs(e.x - h.x) < v.W) push.push([e.x, e.y, e.vx || 0, 48]); if (w.nut) push.push([w.nut.x, w.nut.y + w.nut.r, 500, 130]); if (w.boss) push.push([w.boss.x, w.boss.y, w.boss.vx || 0, w.boss.w + 40]);
+    const v = this.v, h = w.hero, [a, b] = this.range(v.L - 60, v.L + v.W + 60); this.a = a; this.b = b; const push = [[h.x, h.y, h.vx, 54]]; for (const e of w.ents) if (e.foe && !e.dead && e.h < 130 && Math.abs(e.x - h.x) < v.W) push.push([e.x, e.y, e.vx || 0, 48]); if (w.ball) push.push([w.ball.x, w.ball.y + w.ball.r, 500, 130]); if (w.boss) push.push([w.boss.x, w.boss.y, w.boss.vx || 0, w.boss.w + 40]);
     for (let i = a; i < b; i++) { const p = this.plants[i]; let want = 0; for (const [x, y, vx, r] of push) { const d = p.x - x; if (Math.abs(d) < r && y > p.y - 60 && y < p.y + 40) { const k = 1 - Math.abs(d) / r; want += (Math.sign(d || 1) * 0.75 + Math.max(-0.5, Math.min(0.5, vx * 0.0012))) * k; } } p.vb += ((want - p.b) * 120 - p.vb * 7.5) * dt; p.b = Math.max(-1.3, Math.min(1.3, p.b + p.vb * dt)); }
     this.scare(h.x, 210);
   }

@@ -20,24 +20,24 @@ void main(){
   vec2 w = vec2(q.x + cam * .05, q.y + rise * .2) / 1500.; w.y *= 1.9; w.x += t * .004; float d = cloud(w), lit = cloud(w + vec2(.018, -.03)), cover = smoothstep(.66 - mood.z, .82 - mood.z * .7, d + .10 * smoothstep(.5, .0, abs(h - .24)) - .28 * smoothstep(.42, .75, h));
   vec3 puff = mix(vec3(.80, .88, .98), vec3(1., .995, .97), smoothstep(-.05, .10, d - lit + .035)); c = mix(c, puff, cover * .95);
   float bank = sea - min(size.y, 720.) * (-.02 + .42 * smoothstep(.25, .85, n(vec2(w.x * .75 + .2, .52))) + .10 * n(vec2(w.x * 2.4, .18))), e = cloud(w * vec2(2.6, 1.5) + vec2(0., .2)) - .5, el = cloud(w * vec2(2.6, 1.5) + vec2(.03, .165)) - .5, heap = smoothstep(-6., 26., q.y - bank + e * 150.); // towering clouds standing on the horizon
-  vec3 pile = mix(vec3(.70, .85, .97), vec3(1., .995, .97), smoothstep(-.09, .11, e - el + .02 + (sea - q.y) / size.y * .12)); c = mix(c, mix(pile, mix(low, vec3(.80, .94, .99), step(.9, wet)), smoothstep(-130., 0., q.y - sea) * .75), heap * .96 * step(.3, wet));
+  vec3 pile = mix(vec3(.70, .85, .97), vec3(1., .995, .97), smoothstep(-.09, .11, e - el + .02 + (sea - q.y) / size.y * .12)); c = mix(c, mix(pile, mix(low, vec3(.80, .88, .92), step(.9, wet)), smoothstep(-130., 0., q.y - sea) * .75), heap * .96 * step(.3, wet));
   if (q.y > sea && wet > .9) { // the sea: turquoise far off, deeper blue near, with glints that crawl
-    float z = (q.y - sea) / (size.y * .5), f = 1. / (z + .035), x = (q.x + cam * .03 - size.x * .5) * f / 900.; c = mix(vec3(.36, .93, .93), vec3(.05, .55, .93), smoothstep(0., .42, z));
-    float g1 = n(vec2(x * .22 + t * .006, f * .11 + t * .010)), g2 = n(vec2(x * .5 - t * .010, f * .23 - t * .016)); c += vec3(.55, .75, .70) * smoothstep(.54, .72, g1 * .6 + g2 * .5) * .55; c -= vec3(.05, .10, .06) * smoothstep(.5, .3, g1);
-    float path = exp(-abs(q.x - sun.x) / 130.); c += glow * path * smoothstep(.45, .7, g2) * .5; c = mix(vec3(.86, .99, 1.), c, smoothstep(0., .02, z));
+    float z = (q.y - sea) / (size.y * .5), f = 1. / (z + .035), x = (q.x + cam * .03 - size.x * .5) * f / 900.; c = mix(vec3(.46, .70, .74), vec3(.12, .37, .52), smoothstep(0., .42, z));
+    float g1 = n(vec2(x * .22 + t * .006, f * .11 + t * .010)), g2 = n(vec2(x * .5 - t * .010, f * .23 - t * .016)); c += vec3(.40, .48, .48) * smoothstep(.54, .72, g1 * .6 + g2 * .5) * .55; c -= vec3(.05, .10, .06) * smoothstep(.5, .3, g1);
+    float path = exp(-abs(q.x - sun.x) / 130.); c += glow * path * smoothstep(.45, .7, g2) * .22; c = mix(vec3(.86, .92, .94), c, smoothstep(0., .02, z));
   }
-  c += glow * (.40 * exp(-r / 130.) + .10 * exp(-r / 420.)) + vec3(1., .98, .9) * smoothstep(62., 14., r) * .7 * step(q.y, sea);
-  float dim = 0.; c = min(c, vec3(1.)); vec3 fog = mix(low, glow, .25 + mood.w * .3);
+  c += glow * (.15 * exp(-r / 130.) + .04 * exp(-r / 420.)) + vec3(1., .99, .96) * smoothstep(46., 16., r) * .55 * step(q.y, sea);
+  float dim = 0.; c = min(c, vec3(1.)); vec3 fog = mix(low, glow, .10 + mood.w * .2);
   for (int i = 0; i < 3; i++) {
     float z = float(i); vec4 a = i == 0 ? layer(l0, lay[0], q, 1.1) : i == 1 ? layer(l1, lay[1], q, 2.4) : layer(l2, lay[2], q, 4.2); float y = (q.y - lay[i].y) / lay[i].w, x = q.x - lay[i].x;
-    float shade = smoothstep(.46, .62, n(vec2(x / 2600. + t * .008, y * .22 + z * .3))); vec3 g = a.rgb * mix(.99, .66, shade * .9); g += a.rgb * glow * exp(-r / 480.) * .16; g = mix(g, g * vec3(1.06, 1., .90), mood.w);
+    float shade = smoothstep(.46, .62, n(vec2(x / 2600. + t * .008, y * .22 + z * .3))); vec3 g = a.rgb * mix(.99, .66, shade * .9); g += a.rgb * glow * exp(-r / 480.) * .05; g = mix(g, g * vec3(1.06, 1., .90), mood.w);
     float veil = mood.x * (1. - z * .24) * smoothstep(.12, .95, y) * (.35 + .9 * n(vec2(x / 1500. - t * .006 * (z + 1.), y * .5 + z * .37))); g = mix(g, fog * a.a, clamp(veil + smoothstep(.93, 1.02, y) * (i == 2 ? .75 : 0.), 0., .94));
     c = c * (1. - a.a) + g; dim = max(dim, a.a * (.25 + z * .2));
   }
   float an = atan(s.x, s.y + 60.), ray = n(vec2(an * .55 + t * .004, .13)) * n(vec2(an * 1.7 - t * .007, .71)); ray = smoothstep(.20, .42, ray) * smoothstep(1250., 120., r) * smoothstep(-30., 160., s.y);
-  c += glow * ray * mood.y * .62 * (1. - dim * .4); vec2 rim = v - .5; c *= 1. - dot(rim, rim) * .22; o = vec4(c, 1.);
+  c += glow * ray * mood.y * .45 * (1. - dim * .4); vec2 rim = v - .5; c *= 1. - dot(rim, rim) * .22; o = vec4(c, 1.);
 }`;
-export const MOOD = { sidr: [0.26, 0.40, -0.04, 0.4], litchi: [0.26, 0.38, 0, 0.3], wild: [0.80, 1.05, -0.2, 0.15], amla: [0.32, 0.34, 0.05, 0.05], nuts: [0.34, 0.40, 0.03, 0.1], puttu: [0.38, 0.56, 0.01, 0.6] };
+export const MOOD = { sidr: [0.24, 0.12, -0.02, 0.05], litchi: [0.24, 0.12, 0.01, 0], wild: [0.72, 0.55, -0.1, 0], amla: [0.30, 0.10, 0.05, 0], puttu: [0.24, 0.12, 0.05, 0.05], temple: [0.55, 0.30, 0.06, 0] };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
 export class Backdrop {

@@ -13,7 +13,7 @@ const quiet = { sfx() {}, fx() {}, say() {}, on() {} };
 export class World {
   constructor(id, hooks = {}) {
     this.id = id; this.info = LIST.find(s => s.id === id); Object.assign(this, build(id)); this.hooks = { ...quiet, ...hooks };
-    this.t = 0; this.shake = 0; this.stop = 0; this.got = 0; this.gems = 0; this.count = 0; this.shots = []; this.boss = null; this.bossDone = !this.arena; this.nut = null; this.done = 0; this.orbTurn = 0; this.deaths = 0;
+    this.t = 0; this.shake = 0; this.stop = 0; this.got = 0; this.gems = 0; this.count = 0; this.shots = []; this.boss = null; this.bossDone = !this.arena; this.ball = null; this.done = 0; this.orbTurn = 0; this.deaths = 0;
     this.drops = this.drops.map(([x, y]) => ({ x, y }));
     for (const p of this.plats) { p.w = PLAT[p.kind]; p.ox = p.x; p.oy = p.y; p.vx = 0; p.shakeT = 0; p.gone = 0; p.dip = 0; }
     for (const b of this.blocks) { if (b.kind === 'crate') b.y -= BLOCK; b.bump = 0; }
@@ -37,7 +37,7 @@ export class World {
     if (this.done) { this.done += dt; inp = { x: 0 }; }
     this.stepHero(dt, inp); this.stepDrops(dt); this.stepShots(dt);
     const h = this.hero; for (const e of this.ents) if (e.calm) this.stepCalm(e, dt); else if (!e.dead && Math.abs(e.x - h.x) < 1500) this.stepEnt(e, dt);
-    if (this.nut) this.stepNut(dt);
+    if (this.ball) this.stepBall(dt);
     if (this.arena && !this.boss && !this.bossDone && h.x > this.arena[0] + 260) { this.boss = bossMake(this, this.arena[2]); if (this.bossHp) this.boss.hp = this.bossHp; this.boss.low = 1 - this.boss.hp / this.boss.max; this.boss.ph = this.boss.low < 0.34 ? 1 : this.boss.low < 0.68 ? 2 : 3; this.hooks.on('boss', this.boss); }
     if (this.boss) bossStep(this, this.boss, dt);
     while (this.signs.length && h.x > this.signs[0][0]) this.hooks.say(this.signs.shift()[1]);
@@ -116,7 +116,7 @@ export class World {
   damage(from, fell) {
     const h = this.hero; if (this.done || (!fell && (h.inv > 0 || h.dash > 0))) return false; if (h.shield && !fell) { h.shield = 0; h.inv = 1; this.sfx('smash'); this.fx('ringpuff', h.x, h.y - 60); this.hooks.on('power'); return true; }
     h.hp--; h.inv = 1.4; h.hurt = 0.32; h.atk = 0; h.slam = false; if (!fell) { h.vx = (h.x < from ? -1 : 1) * 380; h.vy = -470; h.on = false; h.plat = null; } this.sfx('hurt'); this.bang(8, 0.06); this.hooks.on('hp');
-    if (h.hp <= 0) { this.deaths++; h.hp = 4; h.power = null; h.powerT = 0; this.nut = null; for (const e of this.ents) if (e.kind === 'nutstart') e.used = false; if (this.boss) { this.bossHp = Math.min(this.boss.max, this.boss.hp + this.boss.max * 0.2); this.boss = null; this.shots = []; this.ents = this.ents.filter(e => !e.minion); this.hooks.on('boss', null); } this.place(this.check); this.hooks.on('down'); }
+    if (h.hp <= 0) { this.deaths++; h.hp = 4; h.power = null; h.powerT = 0; this.ball = null; for (const e of this.ents) if (e.kind === 'rollstart') e.used = false; if (this.boss) { this.bossHp = Math.min(this.boss.max, this.boss.hp + this.boss.max * 0.2); this.boss = null; this.shots = []; this.ents = this.ents.filter(e => !e.minion); this.hooks.on('boss', null); } this.place(this.check); this.hooks.on('down'); }
     return true;
   }
   give(power) { const h = this.hero; if (power === 'shield') h.shield = 1; else { h.power = power; h.powerT = 18; } this.sfx('power'); this.fx('power', h.x, h.y - 60, power); this.hooks.on('power', power); }
@@ -218,7 +218,7 @@ export class World {
       case 'heart': if (ax < 52 && Math.abs(cy - e.y) < 90 && e.t > 0.3) { e.gone = true; h.hp = Math.min(4, h.hp + 1); this.sfx('power'); this.fx('power', e.x, e.y, 'heart'); this.hooks.on('hp'); } break;
       case 'orb': if (ax < 56 && Math.abs(cy - e.y) < 96 && e.t > 0.3) { e.gone = true; this.give(e.power); } break;
       case 'check': if (!e.on && h.x > e.x - 30 && ax < 400) { e.on = 0.01; if (e.x > this.check.x) this.check = { x: e.x, y: this.ground(e.x) }; this.sfx('check'); this.fx('gem', e.x, e.y - 150); this.hooks.say('Checkpoint!'); } if (e.on) e.on = Math.min(1, e.on + dt * 2); break;
-      case 'nutstart': if (!e.used && h.x > e.x && h.x < e.x + 300) { e.used = true; this.nut = { x: e.x - 760, y: this.ground(e.x) - 520, vy: 0, r: 104, rot: 0 }; this.sfx('slam'); this.bang(14); this.hooks.say('RUN! The great nut is coming!'); } break;
+      case 'rollstart': if (!e.used && h.x > e.x && h.x < e.x + 300) { e.used = true; this.ball = { x: e.x - 760, y: this.ground(e.x) - 520, vy: 0, r: 104, rot: 0 }; this.sfx('slam'); this.bang(14); this.hooks.say('RUN! A great ball of earth is rolling down!'); } break;
     }
   }
   stepCalm(e, dt) { // set free: off into the trees
@@ -227,12 +227,12 @@ export class World {
   }
   shakeBunch(e, dir) { e.used = true; e.sw = dir; this.sfx('leaf'); this.sfx('drop'); this.fx('leaves', e.x, e.y + 30, 8); this.spill(e.x, e.y + 50, 4); }
   bump(e, touching) { const h = this.hero; if (!touching) return; if (h.vy > 60 && h.y < e.y - e.h * 0.4 && e.kind !== 'thorn') { h.vy = -640; h.jumps = 0; h.hover = 0; h.slam = false; h.cut = false; h.on = false; this.hit(e, e.kind === 'cannon' ? 1 : 2, h.face); this.sfx('stomp'); } else if (h.dash <= 0) this.damage(e.x); }
-  stepNut(dt) {
-    const n = this.nut, h = this.hero, d = h.x - n.x, v = d > 700 ? 560 : d > 420 ? 418 : 372; n.x += v * dt; n.rot += v * dt / n.r; n.vy += 2200 * dt; n.y += n.vy * dt; const g = this.ground(n.x) - n.r + 8; if (n.y > g) { if (n.vy > 500) { this.bang(8); this.sfx('slam'); this.fx('dust', n.x, g + n.r, 10); } n.y = g; n.vy = 0; } else if (g === Infinity && n.y > (this.safe.y - 40)) n.vy = -420;
+  stepBall(dt) {
+    const n = this.ball, h = this.hero, d = h.x - n.x, v = d > 700 ? 560 : d > 420 ? 418 : 372; n.x += v * dt; n.rot += v * dt / n.r; n.vy += 2200 * dt; n.y += n.vy * dt; const g = this.ground(n.x) - n.r + 8; if (n.y > g) { if (n.vy > 500) { this.bang(8); this.sfx('slam'); this.fx('dust', n.x, g + n.r, 10); } n.y = g; n.vy = 0; } else if (g === Infinity && n.y > (this.safe.y - 40)) n.vy = -420;
     this.shake = Math.max(this.shake, d < 600 ? 4 : 2); this.fx('roll', n.x - 40, n.y + n.r);
     for (const b of this.blocks) if (!b.gone && Math.abs(b.x - n.x) < n.r && b.kind === 'crate') this.breakBlock(b); for (const e of this.ents) if (e.foe && !e.dead && Math.abs(e.x - n.x) < n.r) this.hit(e, 9, 1);
     if (Math.hypot(h.x - n.x, h.y - 60 - n.y) < n.r + 34) { if (this.damage(n.x - 40)) { n.x -= 460; n.y -= 200; } }
-    const end = this.ents.find(e => e.kind === 'nutstop'); if (end && n.x > end.x) { this.nut = null; this.fx('boom', n.x, n.y); this.sfx('smash'); this.bang(16); this.spill(n.x - 60, n.y, 10); }
+    const end = this.ents.find(e => e.kind === 'rollstop'); if (end && n.x > end.x) { this.ball = null; this.fx('boom', n.x, n.y); this.sfx('smash'); this.bang(16); this.spill(n.x - 60, n.y, 10); }
   }
   // --- the goal gate
   stepGate(dt) {

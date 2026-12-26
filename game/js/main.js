@@ -1,7 +1,7 @@
 // Screens, saving, and the loop that ties the world to the picture.
 import { World } from './world.js';
 import { View } from './draw.js';
-import { LIST, THEMES } from './stages.js';
+import { LIST, THEMES, HONEYS } from './stages.js';
 import { loadAll, stageArt, META, IMG } from './art.js';
 import { listen, read, release, mode } from './input.js';
 import { sfx, start as startAudio, music, toggle, isOn } from './audio.js';
@@ -10,6 +10,7 @@ import { SOURCES } from './sources.js';
 
 const $ = id => document.getElementById(id), KEY = 'sgh-guardian-2d', OPEN = document.documentElement.dataset.open === 'all';
 let save = { done: {}, seen: {} }; try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* private window */ }
+if (save.done.nuts) { save.done.temple = save.done.puttu; save.done.puttu = save.done.nuts; delete save.done.nuts; if (!save.done.temple) delete save.done.temple; } // an earlier preview had another fifth stage
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private window */ } };
 const view = new View($('view')); let world = null, state = 'title', last = 0, toastT = 0;
 const TOUCHSAY = { 'Arrow keys or WASD to run, Space to jump. Jump again in the air!': 'Run with ◀ ▶ and jump with ▲. Tap ▲ again in the air!', 'J to punch, K to throw honey, Shift to dash.': '✊ punches, ✦ throws honey, » dashes.', 'Press down in the air to slam.': 'Press ▼ in the air to slam.', 'Endless boosters! Hold jump to rise, let go to sink.': 'Endless boosters! Hold ▲ to rise, let go to sink.', 'Boosters on! Hold jump and dodge the fountains.': 'Boosters on! Hold ▲ and dodge the fountains.' };
@@ -36,7 +37,7 @@ const hooks = {
 function show(id) { for (const s of ['title', 'map', 'card']) $(s).hidden = s !== id; $('hud').hidden = id === 'title' || id === 'map'; release(); }
 
 function spritePic(sheet, key, cls) { const m = META[sheet][key], c = document.createElement('canvas'); c.width = m[2]; c.height = m[3]; c.className = cls; c.setAttribute('aria-hidden', 'true'); if (IMG[sheet]) c.getContext('2d').drawImage(IMG[sheet], m[0], m[1], m[2], m[3], 0, 0, m[2], m[3]); return c; }
-function jarPic(id, cls = 'jar') { const c = spritePic('props', 'jar_' + id, cls); c.removeAttribute('aria-hidden'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', THEMES[id].jar + ' jar'); return c; }
+function jarPic(id, cls = 'jar') { const c = spritePic('props', 'jar_' + id, cls); c.removeAttribute('aria-hidden'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', id === 'temple' ? 'The Honey Sorcerer' : THEMES[id].jar + ' jar'); return c; }
 // One world, two drawings of it: wide for desktop, tall for phones. Stops are places on the drawing, in percent.
 const STOPS = { wide: [[12.4, 67.2], [26.6, 51.4], [40.3, 57.2], [52.8, 40.8], [64.8, 49.9], [85.9, 47.9]], tall: [[34.1, 14.5], [60.9, 27.1], [39.1, 40.6], [74.8, 54.1], [53.2, 67.9], [69.5, 81.8]] };
 // The land is drawn from the outline of Kerala: north is up on the tall drawing and to the left on the wide one.
@@ -54,7 +55,7 @@ async function openMap() {
 }
 async function enter(id) {
   const T = THEMES[id], s = LIST.find(q => q.id === id); state = 'load'; show('card'); $('hud').hidden = true; panel(id, `<h2>${T.name}</h2><p><b>${s.brief}</b></p><p>${s.tip}</p><p class="wait">Loading…</p>`, id);
-  try { await loadAll([...stageArt(id), 'hero', 'props', 'beasts', ...(id === 'puttu' ? ['boss'] : [])], f => { const w = document.querySelector('.wait'); if (w) w.textContent = `Loading ${Math.round(f * 100)}%`; }); } catch (e) { panel(id, `<h2>${T.name}</h2><p>The pictures did not load. Check your connection.</p>`); return buttons([['Try again', () => enter(id)], ['Back to the map', openMap, 'plain']]); }
+  try { await loadAll([...stageArt(id), 'hero', 'props', 'beasts', ...(id === 'temple' ? ['boss'] : [])], f => { const w = document.querySelector('.wait'); if (w) w.textContent = `Loading ${Math.round(f * 100)}%`; }); } catch (e) { panel(id, `<h2>${T.name}</h2><p>The pictures did not load. Check your connection.</p>`); return buttons([['Try again', () => enter(id)], ['Back to the map', openMap, 'plain']]); }
   document.querySelector('.wait')?.remove(); buttons([['Go!', () => begin(id)]]);
 }
 function begin(id) { view.zoom = 1; view.size(); world = new World(id, hooks); view.enter(world); music(id); state = 'play'; show(''); $('hud').hidden = false; $('boss').hidden = true; $('pads').hidden = !mode.touch; factEnd = 0; hud(); $('view').focus?.(); last = 0; }
@@ -63,7 +64,7 @@ function buttons(list) { const r = document.createElement('div'); r.className = 
 function cleared() {
   const id = world.id, i = LIST.findIndex(s => s.id === id), old = save.done[id], C = CARDS[LIST[i].card], end = i === LIST.length - 1; save.done[id] = { gems: Math.max(old?.gems || 0, world.gems) }; keep(); state = 'card'; show('card'); $('hud').hidden = true;
   const src = (C.sources || []).map(k => SOURCES[k]).filter(Boolean).map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('; ');
-  panel(id, `<h2>${end ? 'The spell is broken!' : THEMES[id].jar + ' saved!'}</h2><div class="gems">${hexes(world.gems)}</div><p>${end ? 'All six jars are home and the bees are free. Thank you, Guardian.' : `${world.count} drops gathered.`}</p><div class="fact"><h3>${C.title}</h3><p>${C.text}</p><p><b>${C.fact}</b></p>${src ? `<small>Source: ${src}</small>` : ''}</div>`, id);
+  panel(id, `<h2>${end ? 'The spell is broken!' : THEMES[id].jar + ' saved!'}</h2><div class="gems">${hexes(world.gems)}</div><p>${end ? 'All five honeys are home and the bees are free. Thank you, Guardian.' : `${world.count} drops gathered.`}</p><div class="fact"><h3>${C.title}</h3><p>${C.text}</p><p><b>${C.fact}</b></p>${src ? `<small>Source: ${src}</small>` : ''}</div>`, end ? null : id); if (end) { const r = document.createElement('div'); r.className = 'shelf'; r.append(...HONEYS.map(k => jarPic(k))); $('panel').prepend(r); }
   buttons(end ? [['See the map', openMap], ['Play again', () => enter(id), 'plain']] : [['Next world', () => enter(LIST[i + 1].id)], ['Map', openMap, 'plain']]);
 }
 function pause() {
