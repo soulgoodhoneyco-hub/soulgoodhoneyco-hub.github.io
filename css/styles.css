@@ -125,6 +125,17 @@ html.lenis, html.lenis body { height: auto; }
 }
 .intro__eyebrow { font: 600 13px/1 var(--f-ui); letter-spacing: .3em; text-transform: uppercase; opacity: .95; margin-bottom: 20px; }
 .intro__title { font-size: clamp(2.7rem, 7vw, 6.8rem); font-weight: 600; letter-spacing: -.015em; line-height: .98; }
+/* the game button sits under the headline, and again beside the order buttons once the lake scene has settled */
+.intro__play { margin: 26px 0 0; }
+.intro__play .btn { pointer-events: auto; text-shadow: none; background: rgba(16, 48, 92, .38); }
+.intro__play .btn:hover { background: rgba(16, 48, 92, .52); }
+.play-ico { width: 18px; height: 18px; flex: none; margin-left: -4px; }
+html:not(.js) .intro__play, .intro.is-still .intro__play { display: none; }
+@media (max-width: 520px) { /* two quiet buttons share a row, so the jars stay in view */
+  .intro__ctas { max-width: 340px; gap: 12px 10px; }
+  .intro__ctas .btn--honey { flex: 0 1 auto; margin: 0 40px; }
+  .intro__ctas .btn--glass { flex: 1 1 0; padding: 0 10px; font-size: 14px; white-space: nowrap; }
+}
 
 /* arrival: one short line + two buttons, over a soft scrim so it reads on any part of the photo */
 .intro__arrive {
@@ -155,6 +166,7 @@ html.lenis, html.lenis body { height: auto; }
   text-shadow: 0 1px 3px rgba(16, 48, 92, .45), 0 2px 16px rgba(16, 48, 92, .5);
 }
 .intro__scroll i { width: 2px; height: 52px; filter: drop-shadow(0 1px 4px rgba(16, 48, 92, .5)); }
+@media (min-width: 861px) { .intro__scroll { top: 66%; } } /* clear of the game button on wide, low screens */
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
 /* ---------- 2. product chapters ---------- */

@@ -73,6 +73,7 @@
     scene.render(p, t);
     const out = smooth(0.04, 0.15, p);
     headline.style.opacity = 1 - out;
+    headline.style.visibility = out === 1 ? 'hidden' : '';   // its button must not catch taps once it has faded
     headline.style.transform = `translate3d(0, ${-60 * out}px, 0)`;  // fades up and away
     cue.style.opacity = 1 - smooth(0.01, 0.05, p);
     arrive.classList.toggle('is-on', p > 0.93);
