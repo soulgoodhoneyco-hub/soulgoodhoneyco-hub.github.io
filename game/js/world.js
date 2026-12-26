@@ -217,7 +217,7 @@ export class World {
       case 'gem': if ((dx) ** 2 + (cy - e.y) ** 2 < 82 ** 2) { e.gone = true; this.gems++; this.sfx('gem'); this.fx('gem', e.x, e.y); this.hooks.on('gem', this.gems); } break;
       case 'heart': if (ax < 52 && Math.abs(cy - e.y) < 90 && e.t > 0.3) { e.gone = true; h.hp = Math.min(4, h.hp + 1); this.sfx('power'); this.fx('power', e.x, e.y, 'heart'); this.hooks.on('hp'); } break;
       case 'orb': if (ax < 56 && Math.abs(cy - e.y) < 96 && e.t > 0.3) { e.gone = true; this.give(e.power); } break;
-      case 'check': if (!e.on && h.x > e.x - 30 && ax < 400) { e.on = 0.01; if (e.x > this.check.x) this.check = { x: e.x, y: this.ground(e.x) }; this.sfx('check'); this.fx('gem', e.x, e.y - 150); this.hooks.say('Checkpoint!'); } if (e.on) e.on = Math.min(1, e.on + dt * 2); break;
+      case 'check': if (!e.on && h.x > e.x - 30 && ax < 400) { e.on = 0.01; if (e.x > this.check.x) this.check = { x: e.x, y: this.ground(e.x) }; this.sfx('check'); this.fx('gem', e.x, e.y - 150); this.hooks.say('Checkpoint!'); this.hooks.on('check', this.ents.filter(q => q.kind === 'check' && q.x < e.x).length); } if (e.on) e.on = Math.min(1, e.on + dt * 2); break;
       case 'rollstart': if (!e.used && h.x > e.x && h.x < e.x + 300) { e.used = true; this.ball = { x: e.x - 760, y: this.ground(e.x) - 520, vy: 0, r: 104, rot: 0 }; this.sfx('slam'); this.bang(14); this.hooks.say('RUN! A great ball of earth is rolling down!'); } break;
     }
   }

@@ -46,7 +46,7 @@ void main(){
     add += vec3(1., .97, .9) * (1. - smoothstep(0., .25, hid)) * exp(-far / (size.y * .42)) * .07;
   }
   vec3 halo = vec3(0.); // bloom: very bright things spill a little light around them
-  for (int i = 0; i < 8; i++) { float an = (float(i) + jit) * .7854; vec4 m = textureLod(scene, (p + vec2(cos(an), sin(an)) * (3. + 4. * mod(float(i), 2.)) * unit.y) / size, 0.); halo += max(m.rgb - vec3(.72, .62, .42), 0.) * m.a; }
+  for (int i = 0; i < 8; i++) { float an = (float(i) + jit) * .7854; vec4 m = textureLod(scene, (p + vec2(cos(an), sin(an)) * (3. + 4. * mod(float(i), 2.)) * unit.y) / size, 0.); halo += max(m.rgb - vec3(.72, .62, .42), 0.) * m.a * clamp((max(m.r, max(m.g, m.b)) - min(m.r, min(m.g, m.b))) * 2.5, 0., 1.); } // white things, like labels, stay crisp
   add += halo * .075;
   for (int i = 0; i < count; i++) { // coloured light from glowing things, stopped by what is in the way
     vec2 l = lamp[i].xy - p; float d = length(l), r = lamp[i].z; if (d >= r) continue;

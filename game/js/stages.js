@@ -50,7 +50,7 @@ const stages = {
     b.hills(['jar', 'jar']); x = b.x; b.gap(620); b.p(x + 130, 40).p(x + 390, 120, 'small').arc(x + 60, 200, b.y - 110, 40, 4).ent('bee', x + 390, 0, { y: b.y - 220 }); b.g(700); b.ent('jar', x + 900).ent('jar', x + 1080).ent('check', x + 700);
     x = b.x; b.step(-90).g(420).step(-90).g(520); b.b(x + 130, 170, 'dhd').ent('wasp', x + 520, 190).row(x + 480, 7).ent('bee', x + 820, 90);
     b.hops(3); b.terrace('jar'); x = b.x; b.g(500, 180); b.row(x + 60, 8).ent('jar', x + 420); b.gap(230); b.arc(x + 460, 330, b.y - 90, 120); b.g(480); b.ent('thorn', x + 980).say(x + 700, 'Do not jump on spikes. Punch that one!');
-    x = b.x; b.gap(760); b.p(x + 120, 60, 'lift', { dx: 170, t: 3.4 }).p(x + 560, 150, 'big').ent('bee', x + 560, 0, { y: b.y - 250 }).air(x + 470, b.y - 200, 4); b.g(640); b.ent('jar', x + 980).ent('wasp', x + 1160, 170).b(x + 1010, 175, 'ddd').ent('gem', x + 1070, 330);
+    x = b.x; b.gap(760); b.p(x + 120, 60, 'lift', { dx: 170, t: 3.4 }).p(x + 560, 150, 'big').ent('bee', x + 560, 0, { y: b.y - 250 }).air(x + 470, b.y - 200, 4); b.g(640); b.ent('check', x + 850).ent('jar', x + 980).ent('wasp', x + 1160, 170).b(x + 1010, 175, 'ddd').ent('gem', x + 1070, 330);
     b.tower(); x = b.x; b.g(300, -120).g(700); b.ent('jar', x + 420).ent('jar', x + 520).ent('jar', x + 620).row(x + 340, 8).ent('bee', x + 860, 90); b.ent('gem', x + 60, 330);
     x = b.x; b.g(300, 80).g(800); b.row(x + 40, 8); b.gate = x + 800; return b;
   },

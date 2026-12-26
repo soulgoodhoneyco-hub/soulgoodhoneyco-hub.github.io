@@ -85,6 +85,15 @@ export const CARDS = {
     fact: 'Bees are not the only pollinators.',
     more: 'Wind, birds, bats, butterflies and many other insects also carry pollen.' }
 };
+// A short lesson at each checkpoint, in the order the Guardian reaches them: [fact, who says so, source ID in sources.js]. All are from the sourced cards above.
+export const CHECK_FACTS = {
+  sidr: [['In the wild, the Indian hive bee builds several combs side by side in dark hollows.', 'Government of India report', 'S27'], ['A colony usually has one queen. Her main work is laying eggs.', 'University of Florida', 'S21']],
+  litchi: [['A honeybee packs pollen into little baskets on her hind legs and carries it home.', 'Michigan State University', 'S5'], ['Pollen that rubs off from flower to flower helps many plants make seeds and fruit.', 'US Forest Service', 'S19']],
+  wild: [['Comb cells have six sides. One can be a nursery, another a pantry.', 'University of Florida', 'S23'], ['Some older workers stand guard at the hive door.', 'University of Florida', 'S21'], ['Wax moth caterpillars tunnel through combs. A strong, clean colony keeps them out better.', 'Tamil Nadu Agricultural University', 'S35']],
+  amla: [['A honeybee has five eyes: two large ones and three small ones on top.', 'Michigan State University', 'S5'], ['Bees fetch water on hot days and fan it to cool the hive.', 'University of Florida', 'S4']],
+  puttu: [['Bees make honey as food for their own colony, for the days when flowers are few.', 'University of Florida', 'S22'], ['Tiny stingless bees collect sticky plant resin to build and protect their nests.', 'Apidologie journal', 'S30'], ['Bee-eaters, hornets and dragonflies all hunt bees that are out foraging.', 'Tamil Nadu Agricultural University', 'S35']],
+  temple: [['Young workers become nurses and feed the growing larvae.', 'University of Florida', 'S22'], ['A worker often cleans first, then nurses, builds, guards and forages.', 'University of Florida', 'S4'], ['Nectar is mostly water and sugars. A bee carries it home in her honey crop.', 'Nicolson, 2022', 'S15']]
+};
 // One short fact for each gold gem, three to a stage. All are taken from the sourced cards above.
 export const GEM_FACTS = {
   sidr: ['The Indian hive bee is smaller than the western honeybee.', 'If the queen’s scent disappears, workers start raising a new queen.', 'Every honeybee you see gathering at a flower is a female.'],

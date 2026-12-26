@@ -5,7 +5,7 @@ import { LIST, THEMES, HONEYS } from './stages.js';
 import { loadAll, stageArt, META, IMG } from './art.js';
 import { listen, read, release, mode } from './input.js';
 import { sfx, start as startAudio, music, toggle, isOn } from './audio.js';
-import { CARDS, GEM_FACTS } from './cards.js';
+import { CARDS, GEM_FACTS, CHECK_FACTS } from './cards.js';
 import { SOURCES } from './sources.js';
 
 const $ = id => document.getElementById(id), KEY = 'sgh-guardian-2d', OPEN = document.documentElement.dataset.open === 'all';
@@ -17,7 +17,8 @@ const TOUCHSAY = { 'Arrow keys or WASD to run, Space to jump. Jump again in the 
 const NOUN = { bee: ['bee', 'bees'], fruit: ['litchi', 'litchis'], nest: ['nest', 'nests'], ring: ['ring', 'rings'], lamp: ['lamp', 'lamps'], boss: ['Sorcerer', 'Sorcerer'] };
 
 let factEnd = 0, waiting = 0;
-function say(text, fact) { const now = performance.now(); clearTimeout(waiting); if (!fact && now < factEnd) { waiting = setTimeout(() => state === 'play' && say(text), factEnd - now); return; } if (fact) factEnd = now + 3600; const t = $('toast'); t.classList.toggle('beefact', !!fact); t.textContent = mode.touch ? TOUCHSAY[text] || text : text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1900 + text.length * 38); }
+function say(text, fact, who) { // who: the source of a checkpoint lesson
+  const now = performance.now(); clearTimeout(waiting); if (!fact && now < factEnd) { waiting = setTimeout(() => state === 'play' && say(text), factEnd - now); return; } const stay = who ? 6000 : 1900 + text.length * 38; if (fact) factEnd = now + (who ? 5600 : 3600); const t = $('toast'); t.classList.toggle('beefact', !!fact); t.classList.toggle('atcheck', !!who); t.textContent = mode.touch ? TOUCHSAY[text] || text : text; if (who) { const by = document.createElement('small'); by.textContent = 'Source: ' + who; t.append(by); } t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), stay); }
 function hexes(n) { return [0, 1, 2].map(i => `<i class="${i < n ? '' : 'off'}"></i>`).join(''); }
 function pop(id) { const e = $(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 function hud(what) {
@@ -28,7 +29,7 @@ function hud(what) {
 const hooks = {
   sfx: n => sfx[n]?.(), fx: (...a) => view.fx(...a), say: text => say(text),
   on(k, v) {
-    if (['hp', 'goal', 'drops', 'gem'].includes(k)) { hud(k); if (k === 'gem') say(GEM_FACTS[world.id][(v - 1) % 3], true); } else if (k === 'jump') view.jump(); else if (k === 'power' && v) say({ fire: 'Triple honey!', jet: mode.touch ? 'Boosters! Hold ▲ to fly.' : 'Boosters! Hold jump to fly.', shield: 'Honey shield!' }[v]);
+    if (['hp', 'goal', 'drops', 'gem'].includes(k)) { hud(k); if (k === 'gem') say(GEM_FACTS[world.id][(v - 1) % 3], true); } else if (k === 'check') { const f = CHECK_FACTS[world.id]?.[v]; if (f) say(f[0], true, f[1]); } else if (k === 'jump') view.jump(); else if (k === 'power' && v) say({ fire: 'Triple honey!', jet: mode.touch ? 'Boosters! Hold ▲ to fly.' : 'Boosters! Hold jump to fly.', shield: 'Honey shield!' }[v]);
     else if (k === 'missing') say(`${v} ${NOUN[world.info.goal][v > 1 ? 1 : 0]} still to find. A bee will carry you back.`); else if (k === 'down') { hud(); say('Back to the lamp. You can do this!'); }
     else if (k === 'boss') { $('boss').hidden = !v; music(world.id, !!v); if (v) { $('boss').firstElementChild.textContent = v.name; $('boss').querySelector('i').style.width = 100 * v.hp / v.max + '%'; say(v.name + '!'); } }
     else if (k === 'bosshp') $('boss').querySelector('i').style.width = 100 * Math.max(0, v.hp) / v.max + '%'; else if (k === 'clear') setTimeout(cleared, 2300);
