@@ -21,14 +21,16 @@ h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; line-height: 1.05;
 .round { width: 46px; height: 46px; border-radius: 50%; background: #fff; font-size: 19px; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; }
-.bar { position: absolute; top: calc(12px + var(--safe-t)); left: calc(14px + var(--safe-l)); right: calc(14px + var(--safe-r)); display: flex; gap: 8px; align-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar { position: absolute; z-index: 2; top: calc(12px + var(--safe-t)); left: calc(14px + var(--safe-l)); right: calc(14px + var(--safe-r)); display: flex; gap: 8px; align-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bar > span { display: flex; align-items: center; gap: 5px; height: 38px; padding: 0 13px; border-radius: 999px; background: rgba(27, 14, 6, .62); color: #fff; font-size: 16px; white-space: nowrap; }
 .bar i { display: block; width: 15px; height: 17px; background: var(--gold); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 .bar i.off { background: rgba(255, 255, 255, .28); }
 .bar i.dr { clip-path: none; width: 13px; height: 13px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); }
 #hearts b { color: #ff4a55; font-size: 19px; } #hearts b.off { color: rgba(255, 255, 255, .28); }
 .pop { animation: pop .35s; } @keyframes pop { 40% { transform: scale(1.1); } }
-#pause { margin-left: auto; width: 42px; height: 42px; border-radius: 50%; background: rgba(27, 14, 6, .62); color: #fff; font-size: 13px; pointer-events: auto; }
+#site { margin-left: auto; height: 42px; padding: 0 16px; border-radius: 999px; background: rgba(27, 14, 6, .62); color: #fff; font: inherit; font-size: 15px; pointer-events: auto; }
+.site { margin-left: auto; pointer-events: auto; padding: 11px 16px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; font-size: 15px; text-decoration: none; text-shadow: none; box-shadow: 0 4px 12px rgba(10, 50, 10, .35); } .visit a { color: inherit; } a.btn { text-decoration: none; }
+#pause { width: 42px; height: 42px; border-radius: 50%; background: rgba(27, 14, 6, .62); color: #fff; font-size: 13px; pointer-events: auto; }
 #way { position: absolute; left: 50%; top: calc(24px + var(--safe-t)); width: min(300px, 24vw); height: 13px; transform: translateX(-50%); border-radius: 9px; background: rgba(27, 14, 6, .62); padding: 3px; }
 #way i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(#ffe67a, #f5a81a); } #way b { position: absolute; right: -9px; top: -6px; width: 22px; height: 25px; background: linear-gradient(#ffe67a, #e08a00); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 @media (max-width: 900px) { #way { top: calc(60px + var(--safe-t)); width: 46vw; height: 11px; } } @media (max-width: 900px) and (max-height: 520px) { #way { top: auto; bottom: calc(10px + var(--safe-b)); width: 26vw; } }
@@ -78,3 +80,6 @@ h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; line-height: 1.05;
 @media (max-height: 520px) { #pads .left, #pads .right { bottom: calc(12px + var(--safe-b)); } #toast { top: calc(58px + var(--safe-t)); } #boss { top: calc(14px + var(--safe-t)); width: 34vw; } #title .words { padding-bottom: 18px; } #title h1 { font-size: 46px; } #title p { margin: 6px 0; } .panel .jar { height: 90px; } #pads .left { grid-template-columns: 74px 56px 74px; align-items: end; } #pads .left .mini { grid-column: 2; grid-row: 1; } }
 @media (prefers-reduced-motion: reduce) { .stop .jar, .stop.now .name, .panel, #world .hero, #world .cloud, #world .bee { animation: none; } }
 @media (max-width: 430px) { .bar { gap: 4px; left: 8px; right: 8px; } .bar > span { padding: 0 8px; gap: 3px; font-size: 14px; } #hearts b { font-size: 14px; } .bar i { width: 11px; height: 13px; } #pause { width: 38px; height: 38px; flex: none; } }
+@media (max-width: 600px) and (orientation: portrait) { #pause { margin-left: auto; } #site { position: absolute; right: 0; top: 42px; height: 30px; padding: 0 10px; font-size: 13px; } }
+.short { display: none; } @media (max-width: 900px) { .short { display: inline; } .long { display: none; } }
+@media (max-width: 430px) { #map h2 { font-size: 24px; white-space: nowrap; } } @media (max-width: 345px) { .bar { gap: 3px; } .bar > span { padding: 0 6px; font-size: 13px; } #hearts { gap: 1px; } #pause { width: 34px; height: 34px; } #site { padding: 0 7px; font-size: 12px; } }
