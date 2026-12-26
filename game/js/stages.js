@@ -1,15 +1,15 @@
 // Six stages, one for each honey label colour. Distances are in world units; the Guardian is about 150 tall.
-const DAY = ['#3d83c2', '#8dbddd', '#dde8ee'], RIVER = ['#5f9fb4', '#1d5a7c'], SUN = '255,251,240';
+const DAY = ['#2378d4', '#74bdf0', '#dbeefb'], RIVER = ['#37a8d6', '#0b5ca0'], SUN = '255,251,240';
 // One natural world. Each stage only borrows its honey label's colours for small things: flags, petals and flowers.
 export const THEMES = {
-  sidr: { name: 'Sidr Valley', jar: 'Sidr Honey', sky: ['#4585bd', '#97bfd8', '#e6e6dc'], wet: 0.5, trees: [620, 700], marks: 900, ink: '#f5dd06', flag: ['#f5dd06', '#d51f2d'], soil: '#d8a462', petal: ['#ffd400', '#ffffff', '#ffb0c8'] },
+  sidr: { name: 'Sidr Valley', jar: 'Sidr Honey', sky: ['#2a7ccc', '#80c2ee', '#f4ead2'], wet: 0.5, trees: [620, 700], marks: 900, ink: '#f5dd06', flag: ['#f5dd06', '#d51f2d'], soil: '#d8a462', petal: ['#ffd400', '#ffffff', '#ffb0c8'] },
   litchi: { name: 'Litchi Orchard', jar: 'Litchi Honey', wet: 0.5, trees: [430, 40], marks: 1000, hang: 620, ink: '#d51f2d', flag: ['#d51f2d', '#ffffff'], soil: '#b86a42', petal: ['#e8283a', '#ffffff', '#ffd23a'] },
-  wild: { name: 'Wild Forest', jar: 'Wild Honey', sky: ['#4d8486', '#8fb5a6', '#d3dfcc'], wet: 0, trees: [170, 230], marks: 800, hang: 380, shade: 0.34, ink: '#15803a', flag: ['#0f4925', '#ffffff'], soil: '#9c6a3c', petal: ['#8fdc4a', '#ffd23a', '#c9a0ff'] },
+  wild: { name: 'Wild Forest', jar: 'Wild Honey', sky: ['#2c8a86', '#80c0a2', '#d6ecbc'], wet: 0, trees: [170, 230], marks: 800, hang: 380, shade: 0.34, ink: '#15803a', flag: ['#0f4925', '#ffffff'], soil: '#9c6a3c', petal: ['#8fdc4a', '#ffd23a', '#c9a0ff'] },
   amla: { name: 'Amla Hills', jar: 'Amla Honey', wet: 1, trees: [430, 640], marks: 1200, ink: '#d9a520', flag: ['#ffffff', '#d9a520'], soil: '#d8cdb4', petal: ['#ffffff', '#ffe28a', '#c8e84a'], high: true },
-  puttu: { name: 'Earth Mound Meadow', jar: 'Puttu Honey', sky: ['#4a88bc', '#9ac0d6', '#e4e8e2'], wet: 0, trees: [1000, 900], marks: 330, hang: 1500, leaf: ['#8a8f48', '#5f7434'], ink: '#d9a520', flag: ['#15100c', '#f0c04a'], soil: '#8c5a3c', petal: ['#f0cf4a', '#ffffff', '#b89ad8'] },
-  temple: { name: 'Sorcerer’s Temple', jar: 'Puttu Honey', sky: ['#4a7ba6', '#8fb0c4', '#d6dcdc'], wet: 0.5, trees: [330, 420], marks: 760, hang: 760, shade: 0.16, ink: '#d9a520', flag: ['#15100c', '#f0c04a'], soil: '#7a5a4a', petal: ['#ffd23a', '#ff8a3a', '#ffffff'] }
+  puttu: { name: 'Earth Mound Meadow', jar: 'Puttu Honey', sky: ['#2c80cc', '#84c2ee', '#ece8d8'], wet: 0, trees: [1000, 900], marks: 330, hang: 1500, leaf: ['#84a836', '#4c8028'], ink: '#d9a520', flag: ['#15100c', '#f0c04a'], soil: '#8c5a3c', petal: ['#f0cf4a', '#ffffff', '#b89ad8'] },
+  temple: { name: 'Sorcerer’s Temple', jar: 'Puttu Honey', sky: ['#2e70b4', '#7cb0d8', '#d6e0e4'], wet: 0.5, trees: [330, 420], marks: 760, hang: 760, shade: 0.16, ink: '#d9a520', flag: ['#15100c', '#f0c04a'], soil: '#7a5a4a', petal: ['#ffd23a', '#ff8a3a', '#ffffff'] }
 };
-for (const t of Object.values(THEMES)) { t.sky ||= DAY; t.hang ||= 980; t.leaf ||= ['#718c42', '#4b6e34']; t.water = RIVER; t.sun = SUN; };
+for (const t of Object.values(THEMES)) { t.sky ||= DAY; t.hang ||= 980; t.leaf ||= ['#66a82e', '#378024']; t.water = RIVER; t.sun = SUN; };
 export const HONEYS = ['sidr', 'litchi', 'wild', 'amla', 'puttu'];
 export const LIST = [
   { id: 'sidr', goal: 'bee', need: 5, brief: 'Free the 5 trapped bees in the dry valley.', tip: 'Run and jump. Touch a bubble to free the bee.', card: 'thenu' },

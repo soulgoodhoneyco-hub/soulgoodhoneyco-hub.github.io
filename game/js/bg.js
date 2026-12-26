@@ -22,7 +22,7 @@ void main(){
   float bank = sea - min(size.y, 720.) * (-.02 + .42 * smoothstep(.25, .85, n(vec2(w.x * .75 + .2, .52))) + .10 * n(vec2(w.x * 2.4, .18))), e = cloud(w * vec2(2.6, 1.5) + vec2(0., .2)) - .5, el = cloud(w * vec2(2.6, 1.5) + vec2(.03, .165)) - .5, heap = smoothstep(-6., 26., q.y - bank + e * 150.); // towering clouds standing on the horizon
   vec3 pile = mix(vec3(.70, .85, .97), vec3(1., .995, .97), smoothstep(-.09, .11, e - el + .02 + (sea - q.y) / size.y * .12)); c = mix(c, mix(pile, mix(low, vec3(.80, .88, .92), step(.9, wet)), smoothstep(-130., 0., q.y - sea) * .75), heap * .96 * step(.3, wet));
   if (q.y > sea && wet > .9) { // the sea: turquoise far off, deeper blue near, with glints that crawl
-    float z = (q.y - sea) / (size.y * .5), f = 1. / (z + .035), x = (q.x + cam * .03 - size.x * .5) * f / 900.; c = mix(vec3(.46, .70, .74), vec3(.12, .37, .52), smoothstep(0., .42, z));
+    float z = (q.y - sea) / (size.y * .5), f = 1. / (z + .035), x = (q.x + cam * .03 - size.x * .5) * f / 900.; c = mix(vec3(.30, .78, .80), vec3(.04, .36, .68), smoothstep(0., .42, z));
     float g1 = n(vec2(x * .22 + t * .006, f * .11 + t * .010)), g2 = n(vec2(x * .5 - t * .010, f * .23 - t * .016)); c += vec3(.40, .48, .48) * smoothstep(.54, .72, g1 * .6 + g2 * .5) * .55; c -= vec3(.05, .10, .06) * smoothstep(.5, .3, g1);
     float path = exp(-abs(q.x - sun.x) / 130.); c += glow * path * smoothstep(.45, .7, g2) * .22; c = mix(vec3(.86, .92, .94), c, smoothstep(0., .02, z));
   }
