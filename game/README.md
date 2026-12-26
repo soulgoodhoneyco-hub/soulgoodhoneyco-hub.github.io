@@ -1,0 +1,19 @@
+# The Honey Guardian
+
+A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canvas, no build step, no libraries, no network calls beyond its own files.
+
+- `js/stages.js`: the six stages, their missions and small label-colour touches. The first five stages each stand for one honey; the sixth is the Sorcerer’s temple. Distances are in world units; the Guardian is about 126 tall.
+- `js/world.js`, `js/bosses.js`: the rules. They have no drawing code, so they also run in Node for automated play.
+- `js/draw.js`, `js/art.js`: the picture. `js/audio.js`: synthesised sound and music. `js/input.js`: keys, touch and controllers.
+- `js/cards.js`, `js/sources.js`: the honeybee facts shown after each stage, with their sources.
+- `img/`: pre-rendered artwork, packed with `atlas.json`. Each stage loads its own scenery when opened.
+
+Progress is kept only in the player's browser (`localStorage`, `sgh-guardian-2d`). `data-open="all"` on `<html>` opens every stage, for previews.
+
+Before launch: remove `noindex` from `index.html`.
+
+## Living scenery
+
+- `js/bg.js` paints the sky, hills, mist, cloud shadows and sunbeams with WebGL2. Without WebGL2 the game falls back to still layers.
+- `js/life.js` holds the grass, flowers, butterflies and birds. Each plant is a small spring moved by wind, footsteps and landings.
+- The Guardian can pull himself up onto a block when he touches its side near the top (`moveX` in `js/world.js`).
