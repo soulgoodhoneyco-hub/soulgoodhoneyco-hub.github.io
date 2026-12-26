@@ -41,11 +41,14 @@ const skin = (name, o = {}) => { const map = K.leafTex(name + '_c'), glow = K.le
 const eyeGlow = (g, x, y, z, size, color = '255,130,20') => { const s = glowSprite(color, size); s.position.set(x, y, z); g.add(s); return s; };
 const ease = (b, k, x, y, z) => { b.rotation.x = lerp(b.rotation.x, x, k); b.rotation.y = lerp(b.rotation.y, y, k); b.rotation.z = lerp(b.rotation.z, z, k); };
 // ---------------------------------------------------------------- a real glass jar of honey with its printed label
-const glass = new THREE.MeshPhysicalMaterial({ color: 0xc96a08, emissive: 0x8a3a00, emissiveIntensity: 0.45, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02 }), capMat = new THREE.MeshPhysicalMaterial({ color: 0x15140f, roughness: 0.32, metalness: 0.5, clearcoat: 0.6 });
+// the honey in each jar, in the colour of that jar's own photo on the website
+const HONEY = { sidr: 0x8c4a0c, litchi: 0x8c4a0c, wild: 0x46190f, amla: 0x6a1f08, puttu: 0x46190f };
+const glassFor = n => new THREE.MeshPhysicalMaterial({ color: HONEY[n], emissive: HONEY[n], emissiveIntensity: 0.12, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 0.7 });
+const capMat = new THREE.MeshPhysicalMaterial({ color: 0x15140f, roughness: 0.32, metalness: 0.5, clearcoat: 0.6 });
 function jar(bone, at, top, bottom, rx, rz, z, prints) { // top and bottom are points in the figure's own space
   const a = V(top[0], top[1], z), b = V(bottom[0], bottom[1], z), L = a.distanceTo(b), g = new THREE.Group(); g.position.copy(b).sub(at); g.quaternion.setFromUnitVectors(V(0, 1, 0), a.clone().sub(b).normalize()); g.scale.set(rx, L, rz); bone.add(g);
   const ring = pts => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 40);
-  mesh(ring([[0, 0], [0.86, 0], [0.95, 0.02], [1, 0.06], [1, 0.72], [0.97, 0.77], [0.86, 0.81], [0.84, 0.88]]), glass, 0, 0, 0, g);
+  mesh(ring([[0, 0], [0.86, 0], [0.95, 0.02], [1, 0.06], [1, 0.72], [0.97, 0.77], [0.86, 0.81], [0.84, 0.88]]), glassFor(prints[0][0]), 0, 0, 0, g);
   const cap = [[0.8, 0.845], [0.93, 0.845]]; for (let i = 0; i < 5; i++) cap.push([0.95, 0.86 + i * 0.022], [0.925, 0.871 + i * 0.022]); cap.push([0.93, 0.985], [0.89, 1], [0, 1]); mesh(ring(cap), capMat, 0, 0, 0, g);
   for (const [name, from, arc, u0, u1] of prints) { const c = new THREE.CylinderGeometry(1.012, 1.012, 0.6, 40, 1, true, from, arc), uv = c.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, lerp(u0, u1, uv.getX(i))); const map = K.tex('lab_' + name, true, false); map.anisotropy = 8; mesh(c, new THREE.MeshPhysicalMaterial({ map, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25 }), 0, 0.385, 0, g); }
 }
