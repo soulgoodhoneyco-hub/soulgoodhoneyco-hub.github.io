@@ -1,6 +1,6 @@
 # The Honey Guardian
 
-A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canvas, no build step, no libraries, no network calls beyond its own files.
+A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canvas, no build step (three.js, kept in `vendor/`, only draws the title-screen Guardian), no network calls beyond its own files.
 
 - `js/stages.js`: the six stages, their missions and small label-colour touches. The first five stages each stand for one honey; the sixth is the Sorcerer’s temple. Distances are in world units; the Guardian is about 126 tall.
 - `js/world.js`, `js/bosses.js`: the rules. They have no drawing code, so they also run in Node for automated play.
@@ -9,8 +9,6 @@ A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canv
 - `img/`: pre-rendered artwork, packed with `atlas.json`. Each stage loads its own scenery when opened.
 
 Progress is kept only in the player's browser (`localStorage`, `sgh-guardian-2d`). `data-open="all"` on `<html>` opens every stage, for previews.
-
-Before launch: remove `noindex` from `index.html`.
 
 ## Living scenery
 
