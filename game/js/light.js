@@ -36,6 +36,8 @@ void main(){
     // relief: the light and dark of the picture stand in for a normal map, so bumps and folds catch the sun
     float e = 1.4 * unit.y;
     if (solid(p + vec2(e, 0.)) * solid(p - vec2(e, 0.)) * solid(p + vec2(0., e)) * solid(p - vec2(0., e)) > .5) nm = -vec2(tone(p + vec2(e, 0.)) - tone(p - vec2(e, 0.)), tone(p + vec2(0., e)) - tone(p - vec2(0., e))) * 1.7;
+    // richer colour where there is colour already (greys are left alone), warm light on the sunny side
+    add += max(own - vec3(dot(own, vec3(.3, .55, .15))), 0.) * .13;
     vec3 sunward = normalize(vec3(dir * .75, .66)); float relief = dot(normalize(vec3(nm, 1.)), sunward) - sunward.z;
     add += own * vec3(1., .97, .9) * max(relief, 0.) * .26 * (1. - shadow); dark += max(-relief, 0.) * .13;
     dark *= 1. - .85 * smoothstep(.58, .78, dot(own, vec3(.5, .4, .1))); // honey and other bright things stay clean
@@ -43,6 +45,9 @@ void main(){
     float hid = n > 0. ? blocked / n : 0.; dark = smoothstep(.05, .65, hid) * .13 * smoothstep(size.x * 1.1, size.x * .15, far);
     add += vec3(1., .97, .9) * (1. - smoothstep(0., .25, hid)) * exp(-far / (size.y * .42)) * .07;
   }
+  vec3 halo = vec3(0.); // bloom: very bright things spill a little light around them
+  for (int i = 0; i < 8; i++) { float an = (float(i) + jit) * .7854; vec4 m = textureLod(scene, (p + vec2(cos(an), sin(an)) * (3. + 4. * mod(float(i), 2.)) * unit.y) / size, 0.); halo += max(m.rgb - vec3(.72, .62, .42), 0.) * m.a; }
+  add += halo * .075;
   for (int i = 0; i < count; i++) { // coloured light from glowing things, stopped by what is in the way
     vec2 l = lamp[i].xy - p; float d = length(l), r = lamp[i].z; if (d >= r) continue;
     vec2 u = l / max(d, 1.); float seen = 1.; bool air = here < .5;

@@ -20,3 +20,5 @@ Before launch: remove `noindex` from `index.html`.
 - The Guardian can pull himself up onto a block when he touches its side near the top (`moveX` in `js/world.js`).
 
 The title screen shows a live 3D Guardian (`js/hero3d/`, three.js in `vendor/` under its MIT licence, model and textures in `img/3d/`). It loads after the title is ready and is skipped on devices without WebGL2 or with data saver on. The label pictures in `img/3d/` hold the front panel only. `js/art.js` also adds a sunlit rim to characters and moss to the ground as pictures load.
+
+Depth and colour touches in `js/draw.js` (soft foreground plants, drifting pollen and fireflies, a light on the Guardian) and `js/light.js` (bloom, richer colour). The honey in the jar pictures is taken from the website jar photos in `assets/img/jars/`; labels and lids are unchanged.

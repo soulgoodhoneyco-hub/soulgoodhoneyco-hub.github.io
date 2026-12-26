@@ -89,7 +89,7 @@ export class View {
     for (const g of w.gaps) if (g.x1 > L - 20 && g.x0 < R + 20) this.water(c, g, t, B, false);
     this.particles(c, dt, t); this.light(c, t);
     c.setTransform(this.k, 0, 0, this.k, 0, 0);
-    this.canopy(c, w, t); if (this.far.ok) this.rays.frame(this.cv, [0.24, Math.min(this.H / BACK * 0.2, 190) * BACK / this.H], this.lights(w, t), this.quality); this.ambient(c, dt, t); if (h.hurt > 0) { c.fillStyle = `rgba(255,30,30,${h.hurt * 0.7})`; c.fillRect(0, 0, this.W, this.H); }
+    this.foreground(c); this.canopy(c, w, t); if (this.far.ok) this.rays.frame(this.cv, [0.24, Math.min(this.H / BACK * 0.2, 190) * BACK / this.H], this.lights(w, t), this.quality); this.ambient(c, dt, t); if (h.hurt > 0) { c.fillStyle = `rgba(255,30,30,${h.hurt * 0.7})`; c.fillRect(0, 0, this.W, this.H); }
   }
   lights(w, t) { // the glowing things on screen, strongest first, for the rays
     const out = [], h = w.hero, rgb = s => s.split(',').map(v => v / 255), add = (x, y, r, s, col, rank = 1) => { const u = (x - this.L) / this.W, v = (y - this.T) / this.H; if (u > -0.15 && u < 1.15 && v > -0.2 && v < 1.2) out.push([u, v, r / this.H, s, rgb(col), rank - Math.abs(x - h.x) / 4000]); };
@@ -171,6 +171,7 @@ export class View {
     else if (h.atk > 0) k = n(['pa', 'pb', 'pc'][h.combo], Math.min(5, (0.29 - h.atk) / 0.29 * 6 | 0)); else if (h.throwT > 0) k = 'pa03'; else if (h.dash > 0) k = 'dash00'; else if (h.slam) { k = 'down00'; sy = 1.12; sx = 0.92; }
     else if (h.jet && !h.on) k = v > 170 ? n('fly', (t * 10 | 0) % 4) : n('hover', (t * 8 | 0) % 4); else if (!h.on) { k = h.thrust > 0.3 && h.vy >= 0 ? n('hover', (t * 10 | 0) % 4) : h.vy < 60 ? 'up00' : 'down00'; const q = Math.max(-0.08, Math.min(0.08, -h.vy / 9000)); sy = 1 + Math.abs(q); sx = 1 - Math.abs(q) * 0.7; }
     else if (v > 50) k = n('run', mod(h.dist / 13, 16) | 0); else k = n('idle', (t * 8 | 0) % 10); if (h.land > 0) { sy *= 1 - 0.13 * h.land; sx *= 1 + 0.1 * h.land; } rot = this.tilt;
+    glow(c, h.x, h.y - 70, 185, '255,232,180', 0.1); // a little light of its own, so the eye finds the Guardian
     this.shade(c, h.x, h.on ? h.y : this.below(w, h), h.on ? 62 : 46); if (h.thrust > 0.1 || (h.jet && !h.on)) { const f = h.thrust * (0.8 + Math.random() * 0.4) + 0.25; for (const o of [-13, 11]) { glow(c, h.x + o - h.face * 8, h.y + 2, 30 * f + 10, '120,220,255', 0.9); glow(c, h.x + o - h.face * 12, h.y + 24 * f, 24 * f, '255,190,70', 0.9); } if (Math.random() < 0.4) this.add({ k: 'puff', x: h.x - h.face * 10, y: h.y + 16, vx: -h.vx * 0.1, vy: 160, life: 0.35, r: 10, col: '255,250,230' }); }
     if (h.power) { const p = POWER[h.power]; glow(c, h.x, h.y - 66, 120, p[0], (h.powerT < 4 ? 0.25 + 0.25 * Math.sin(t * 16) : 0.5)); if (Math.random() < 0.35) this.add({ k: 'spark', x: h.x + rnd(-34, 34), y: h.y - rnd(0, 110), vy: -110, life: 0.5, r: 8, col: p[0] }); }
     if (h.on && v > 230 && k.startsWith('run')) for (const [back, a] of [[1, 0.3], [2, 0.14]]) sprite(c, 'hero', n('run', mod((h.dist / 13 | 0) - back, 16)) + '_' + flip, h.x - h.face * back * 7, h.y + 3, { rot, sx, sy, a, low: 0.3 }); // motion blur on the boots
@@ -242,7 +243,19 @@ export class View {
       } }
     this.parts = this.parts.filter(p => !p.gone);
   }
+  foreground(c) { // plants right in front of the eye, a little out of focus, passing faster than the ground: the cheapest kind of depth
+    const id = this.id, span = 2200, high = 190;
+    if (this.front?.id !== id) {
+      const q = document.createElement('canvas'); q.width = span; q.height = high; const d = q.getContext('2d'); if ('filter' in d) d.filter = 'blur(2.5px)'; // where there is no canvas blur they stay sharp
+      for (let i = 0; i < 6; i++) { const x = 180 + i * (span - 360) / 5 + (hash(i * 17) - 0.5) * 130; sprite(d, id, 'fern', x, high + 22, { s: 1.05 + hash(i) * 0.45, flip: hash(i * 3) < 0.5 }); for (let k = 0; k < 4; k++) sprite(d, id, (k === 3 ? 'flower' : 'tuft') + (hash(i * 7 + k) * 5 | 0), x + (hash(i * 11 + k) - 0.5) * 190, high + 8, { s: 1.2 + hash(i + k * 5) * 0.6 }); }
+      d.filter = 'none'; d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(8,26,18,.32)'; d.fillRect(0, 0, span, high); this.front = { id, q };
+    }
+    const k = this.H < 560 * BACK ? 0.6 : 0.85, w = span * k, y = this.H - high * k + 10;
+    for (let x = -mod(this.cam.x * 1.35, w); x < this.W; x += w) c.drawImage(this.front.q, x, y, w, high * k);
+  }
   ambient(c, dt, t) { // petals and lit pollen drifting past
+    const night = this.id === 'wild' || this.id === 'temple';
+    for (let i = 0; i < 16; i++) { const z = 0.4 + hash(i * 19), x = mod(hash(i * 29) * 2600 - this.cam.x * z * 0.5 + Math.sin(t * 0.5 + i) * 60, this.W + 60) - 30, y = this.H * (0.2 + hash(i * 31) * 0.62) + Math.sin(t * (0.7 + z * 0.5) + i * 2) * 34, a = night ? Math.max(0, Math.sin(t * 2.2 + i * 1.9)) * 0.85 : 0.22 + 0.18 * Math.sin(t * 1.7 + i); glow(c, x, y, (night ? 15 : 9) * z, night ? '200,255,120' : '255,244,190', a); }
     const P = this.th.petal, n = this.tall ? 7 : 12; for (let i = 0; i < n; i++) { const z = 0.5 + hash(i) * 0.9, x = mod(hash(i * 3) * 3000 - this.cam.x * z * 0.6 - t * 46 * z + Math.sin(t + i) * 30, this.W + 80) - 40, y = mod(hash(i * 7) * 1200 + t * 40 * z, this.H + 60) - 30; c.save(); c.translate(x, y); c.rotate(t * (0.6 + z) + i); c.scale(1, 0.3 + 0.6 * Math.abs(Math.sin(t * 1.4 + i))); c.globalAlpha = 0.85; c.fillStyle = P[i % 3]; c.beginPath(); c.ellipse(0, 0, 8 * z, 4.5 * z, 0, 0, TAU); c.fill(); c.restore(); }
     for (let i = 0; i < n * 2; i++) { const z = 0.4 + hash(i * 11) * 1.1, x = mod(hash(i * 13) * 2600 - this.cam.x * z * 0.5 + Math.sin(t * 0.5 + i) * 50, this.W + 40) - 20, y = mod(hash(i * 17) * 900 - t * 9 * z + Math.sin(t * 0.8 + i * 2) * 22, this.H * 0.95); glow(c, x, y, 5 + 7 * z, '255,244,180', 0.25 + 0.45 * Math.max(0, Math.sin(t * 1.3 + i * 1.9))); }
   }
