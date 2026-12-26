@@ -14,7 +14,7 @@ export const HONEYS = ['sidr', 'litchi', 'wild', 'amla', 'puttu'];
 export const LIST = [
   { id: 'sidr', goal: 'bee', need: 5, brief: 'Free the 5 trapped bees in the dry valley.', tip: 'Run and jump. Touch a bubble to free the bee.', card: 'thenu' },
   { id: 'litchi', goal: 'fruit', need: 15, brief: 'Gather 15 litchis for the bees. Watch out for fruit bats.', tip: 'Punch the hanging bunches: honey drops fall out.', card: 'pollination' },
-  { id: 'wild', goal: 'nest', need: 4, brief: 'Smash 4 dark nests in the deep forest, then face Big Jar.', tip: 'When a bear stands up it is about to charge. Jump!', card: 'comb' },
+  { id: 'wild', goal: 'nest', need: 4, brief: 'Smash the 4 spiked jar traps in the deep forest, then face Big Jar.', tip: 'When a bear stands up it is about to charge. Jump!', card: 'comb' },
   { id: 'amla', goal: 'ring', need: 9, brief: 'Fly through 9 golden rings above the amla trees.', tip: 'Pick up a green orb and hold jump to fly.', card: 'eyes' },
   { id: 'puttu', goal: 'lamp', need: 5, brief: 'Light the 5 lamps between the earth mounds and outrun the great ball of earth.', tip: 'When the ground shakes, run!', card: 'workers' },
   { id: 'temple', goal: 'boss', need: 1, brief: 'Cross the dark forest, reach the temple and break the Sorcerer’s spell.', tip: 'Punch his dark orbs back at him.', card: 'queen' }
@@ -69,7 +69,7 @@ const stages = {
   },
   wild() {
     const b = new Builder(); let x;
-    b.g(760); b.ent('jar', 520).b(420, 175, 'dod').say(150, 'Four dark nests keep making jars. Smash them all.');
+    b.g(760); b.ent('jar', 520).b(420, 175, 'dod').say(150, 'Four spiked jar traps keep making jars. Hit each one four times.');
     x = b.x; b.g(340, -130).g(620); b.ent('nest', x + 660).row(x + 40, 7).ent('jar', x + 480);
     x = b.x; b.gap(700); b.p(x + 120, 10, 'lift', { dx: 80, t: 2.8, log: 1 }).p(x + 350, 30, 'lift', { dy: 70, t: 2.4 }).p(x + 580, 10, 'lift', { dx: 70, t: 2.6 }).arc(x + 60, 580, b.y - 130, 60, 9); b.g(460); b.ent('check', x + 760).ent('wasp', x + 1000, 200);
     x = b.x; b.step(-110).g(230).step(-110).g(230).step(-110).g(520); b.b(x + 560, 175, 'd.d').ent('thorn', x + 330).ent('nest', x + 760).ent('jar', x + 620).ent('gem', x + 860, 260);
