@@ -26,12 +26,12 @@ export class Meadow {
     this.scare(h.x, 210);
   }
   draw(c, w, t, front) {
-    for (let i = this.a; i < this.b; i++) { const p = this.plants[i]; if (p.front !== front) continue; const g = this.gust(p.x, t), wind = (0.05 + g * 0.2 + Math.sin(t * (3.1 + g) + p.ph) * (0.035 + g * 0.045)) * p.soft, k = wind + p.b; sprite(c, this.v.id, p.k, p.x, p.y, { s: p.s, flip: p.flip, skew: -k, sy: 1 - Math.min(0.55, k * k * 0.42) }); }
+    for (let i = this.a; i < this.b; i++) { const p = this.plants[i]; if (p.front !== front) continue; const g = this.gust(p.x, t), wind = (0.05 + g * 0.2 + Math.sin(t * 2.6 + p.ph) * (0.035 + g * 0.045)) * p.soft, k = wind + p.b; sprite(c, this.v.id, p.k, p.x, p.y, { s: p.s, flip: p.flip, skew: -k, sy: 1 - Math.min(0.55, k * k * 0.42) }); }
     if (front) { this.butterflies(c, w, t); return; } this.flock(c, w, t);
   }
   butterflies(c, w, t) {
     const v = this.v, h = w.hero; for (const f of this.flies) { if (f.x < v.L - 200 || f.x > v.L + v.W + 200) continue; const d = Math.hypot(f.x - h.x, f.y - h.y + 60); if (d < 120) f.away = 1; f.away = Math.max(0, f.away - 0.006); const r = 34 + f.away * 90, tx = f.hx + Math.sin(t * 0.9 + f.ph) * r + Math.sin(t * 2.3 + f.ph * 2) * 14, ty = f.hy - f.away * 130 + Math.sin(t * 1.7 + f.ph * 3) * 20; const px = f.x; f.x += (tx - f.x) * 0.05; f.y += (ty - f.y) * 0.05;
-      const open = 0.25 + 0.75 * Math.abs(Math.sin(t * (10 + f.away * 9) + f.ph)), dir = f.x > px ? 1 : -1; c.save(); c.translate(f.x, f.y); c.scale(dir * 0.85, 0.85); c.rotate(-0.25 + Math.sin(t * 3 + f.ph) * 0.12);
+      const open = 0.25 + 0.75 * Math.abs(Math.sin((f.beat = (f.beat || f.ph) + 0.17 + f.away * 0.15))), dir = f.x > px ? 1 : -1; c.save(); c.translate(f.x, f.y); c.scale(dir * 0.85, 0.85); c.rotate(-0.25 + Math.sin(t * 3 + f.ph) * 0.12);
       for (const far of [true, false]) { c.save(); c.transform(1, 0, far ? 0.35 : -0.2, -open, 0, 0); c.beginPath(); c.moveTo(2, 0); c.bezierCurveTo(4, 12, 14, 24, 19, 19); c.bezierCurveTo(22, 12, 10, 3, 2, 0); c.moveTo(1, 0); c.bezierCurveTo(-14, 2, -19, 10, -13, 15); c.bezierCurveTo(-7, 19, -1, 9, 1, 0); c.fillStyle = f.col; c.fill(); if (far) { c.fillStyle = 'rgba(40,10,50,.35)'; c.fill(); } c.strokeStyle = '#2a1620'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(16, 17, 1.6, 0, TAU); c.arc(-12, 12, 1.4, 0, TAU); c.fill(); c.restore(); }
       c.strokeStyle = '#2a1a14'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-7, 1); c.lineTo(6, -1); c.stroke(); c.lineWidth = 0.8; c.beginPath(); c.moveTo(6, -1); c.lineTo(12, -7); c.moveTo(6, -1); c.lineTo(13, -4); c.stroke(); c.restore(); }
   }

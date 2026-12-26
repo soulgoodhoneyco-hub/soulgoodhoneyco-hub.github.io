@@ -1,16 +1,16 @@
 // Ray-traced light. Rays are marched on the graphics chip through the shapes already on screen: toward the sun for shadows, sunlit edges
-// and shafts in the sky, and toward glowing things for coloured light. It is drawn as a small, soft layer over the picture.
+// and a glow in the sky, and toward glowing things for coloured light. It is drawn as a small, soft layer over the picture.
 // Turned off without WebGL2, on slow devices, or from the pause menu.
 const MAX = 10;
 const VERT = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float; in vec2 v; out vec4 o;
-uniform sampler2D scene; uniform vec2 size, sun; uniform int count; uniform vec4 lamp[${MAX}]; uniform vec3 tint[${MAX}]; // sizes and places in pixels of this layer
+uniform sampler2D scene; uniform vec2 size, sun, cell; uniform int count; uniform vec4 lamp[${MAX}]; uniform vec3 tint[${MAX}]; // sizes and places in pixels of this layer
 float solid(vec2 p){ if (p.x < 0. || p.y < 0. || p.x > size.x || p.y > size.y) return 0.; return smoothstep(.45, .8, textureLod(scene, p / size, 0.).a); }
 float tone(vec2 p){ vec4 m = textureLod(scene, p / size, 0.); return dot(m.rgb, vec3(.3, .55, .15)) / max(m.a, .01); }
 void main(){
-  vec2 p = v * size; vec2 nm = vec2(0.); float here = solid(p), jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+  vec2 p = v * size; vec2 nm = vec2(0.); float here = solid(p), jit = fract(52.9829189 * fract(dot(floor(p) + cell, vec2(.06711056, .00583715))));
   vec2 to = sun - p; float far = length(to); vec2 dir = to / max(far, 1.), unit = vec2(size.y / 360.);
   // one ray to the sun: leave the thing this pixel belongs to, and see whether something else stands in the way
   float t = 1.5 + jit * 2., step = 2.2, shadow = 0., blocked = 0., n = 0.; bool out_ = here < .5; float reach = min(far, size.y * .62);
@@ -41,8 +41,8 @@ void main(){
     vec3 sunward = normalize(vec3(dir * .75, .66)); float relief = dot(normalize(vec3(nm, 1.)), sunward) - sunward.z;
     add += own * vec3(1., .97, .9) * max(relief, 0.) * .26 * (1. - shadow); dark += max(-relief, 0.) * .13;
     dark *= 1. - .85 * smoothstep(.58, .78, dot(own, vec3(.5, .4, .1))); // honey and other bright things stay clean
-  } else { // in open air: shafts of shade fall away from whatever hides the sun
-    float hid = n > 0. ? blocked / n : 0.; dark = smoothstep(.05, .65, hid) * .13 * smoothstep(size.x * 1.1, size.x * .15, far);
+  } else { // in open air: a soft brightness round the sun, broken by whatever hides it. No shade on the sky, so it stays clean and still
+    float hid = n > 0. ? blocked / n : 0.;
     add += vec3(1., .97, .9) * (1. - smoothstep(0., .25, hid)) * exp(-far / (size.y * .42)) * .07;
   }
   vec3 halo = vec3(0.); // bloom: very bright things spill a little light around them
@@ -62,18 +62,21 @@ export class Rays {
     const cv = this.cv = document.createElement('canvas'), g = this.g = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' }); this.ok = false; this.on = true; if (!g) return;
     const make = (k, s) => { const q = g.createShader(k); g.shaderSource(q, s); g.compileShader(q); return q; }, p = g.createProgram(); g.attachShader(p, make(g.VERTEX_SHADER, VERT)); g.attachShader(p, make(g.FRAGMENT_SHADER, FRAG)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return;
     g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const a = g.getAttribLocation(p, 'p'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    this.u = {}; for (const k of ['size', 'sun', 'count', 'lamp', 'tint']) this.u[k] = g.getUniformLocation(p, k === 'lamp' || k === 'tint' ? k + '[0]' : k);
+    this.u = {}; for (const k of ['size', 'sun', 'cell', 'count', 'lamp', 'tint']) this.u[k] = g.getUniformLocation(p, k === 'lamp' || k === 'tint' ? k + '[0]' : k);
     g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     this.small = document.createElement('canvas'); this.pen = this.small.getContext('2d'); this.ok = true;
     cv.id = 'rays'; cv.setAttribute('aria-hidden', 'true'); over.after(cv); cv.addEventListener('webglcontextlost', () => { this.ok = false; cv.remove(); });
   }
   // source: the picture with a see-through sky. lights: [x, y, radius, strength, [r, g, b]] as parts of the picture's width and height.
-  frame(source, sun, lights, quality) {
+  frame(source, sun, lights, quality, corner) { // corner: where the picture's top left is in the world, in its own pixels
     if (!this.ok) return; const live = this.on && quality > 0.6; this.cv.hidden = !live; if (!live) return;
-    const k = Math.min(1, (quality < 0.8 ? 420 : 640) / Math.max(source.width, source.height)), w = Math.max(2, Math.round(source.width * k)), h = Math.max(2, Math.round(source.height * k)), g = this.g;
-    if (this.small.width !== w || this.small.height !== h) { this.small.width = this.cv.width = w; this.small.height = this.cv.height = h; } this.pen.clearRect(0, 0, w, h); this.pen.drawImage(source, 0, 0, w, h);
+    const k = Math.min(1, (quality < 0.8 ? 420 : 640) / Math.max(source.width, source.height)), W = Math.max(2, Math.round(source.width * k)), H = Math.max(2, Math.round(source.height * k)), w = W + 2, h = H + 2, g = this.g;
+    // the coarse light grid is pinned to the world, not to the screen, so light on grass and rock does not shimmer as the camera moves
+    const ox = corner[0] * W / source.width, oy = corner[1] * H / source.height, cx = Math.floor(ox), cy = Math.floor(oy), fx = ox - cx, fy = oy - cy;
+    if (this.small.width !== w || this.small.height !== h) { this.small.width = this.cv.width = w; this.small.height = this.cv.height = h; this.cv.style.width = 100 * w / W + '%'; this.cv.style.height = 100 * h / H + '%'; this.pen.imageSmoothingQuality = 'high'; }
+    this.cv.style.transform = `translate(${-100 * fx / w}%,${-100 * fy / h}%)`; this.pen.clearRect(0, 0, w, h); this.pen.drawImage(source, fx, fy, W, H);
     g.viewport(0, 0, w, h); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, this.small);
-    const n = Math.min(MAX, lights.length), at = new Float32Array(MAX * 4), col = new Float32Array(MAX * 3); for (let i = 0; i < n; i++) { const [x, y, r, s, c] = lights[i]; at.set([x * w, y * h, r * h, s], i * 4); col.set(c, i * 3); }
-    g.uniform2f(this.u.size, w, h); g.uniform2f(this.u.sun, sun[0] * w, sun[1] * h); g.uniform1i(this.u.count, n); g.uniform4fv(this.u.lamp, at); g.uniform3fv(this.u.tint, col); g.drawArrays(g.TRIANGLES, 0, 3);
+    const n = Math.min(MAX, lights.length), at = new Float32Array(MAX * 4), col = new Float32Array(MAX * 3); for (let i = 0; i < n; i++) { const [x, y, r, s, c] = lights[i]; at.set([x * W + fx, y * H + fy, r * H, s], i * 4); col.set(c, i * 3); }
+    g.uniform2f(this.u.size, w, h); g.uniform2f(this.u.sun, sun[0] * W + fx, sun[1] * H + fy); g.uniform2f(this.u.cell, ((cx % 512) + 512) % 512, ((cy % 512) + 512) % 512); g.uniform1i(this.u.count, n); g.uniform4fv(this.u.lamp, at); g.uniform3fv(this.u.tint, col); g.drawArrays(g.TRIANGLES, 0, 3);
   }
 }

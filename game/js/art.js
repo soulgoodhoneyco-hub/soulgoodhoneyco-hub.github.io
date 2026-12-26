@@ -13,7 +13,11 @@ function finish(name, i) {
     r.drawImage(i, 0, 0); r.globalCompositeOperation = 'destination-out'; r.drawImage(i, 3, 4); r.clearRect(0, 0, i.width, 4); r.clearRect(0, 0, 3, i.height); r.globalCompositeOperation = 'source-in'; r.fillStyle = '#fff1cf'; r.fillRect(0, 0, i.width, i.height);
     d.drawImage(i, 0, 0); d.globalCompositeOperation = 'source-atop'; d.globalAlpha = RIM[name]; d.drawImage(rim, 0, 0); return q;
   }
-  const [id, part] = name.split('_'); if (part !== 'rock') return i;
+  const [id, part] = name.split('_');
+  if (part === 'set') { // trees sit a step darker than the things hanging in front of them
+    const [q, d] = blank(i.width, i.height); d.drawImage(i, 0, 0); d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(4,34,40,.2)'; for (const k of ['tree0', 'tree1']) { const m = META[id]?.[k]; if (m) d.fillRect(m[0], m[1], m[2], m[3]); } return q;
+  }
+  if (part !== 'rock') return i;
   const W = i.width, H = i.height, [q, d] = blank(W, H, { willReadFrequently: true }); d.drawImage(i, 0, 0); const img = d.getImageData(0, 0, W, H), a = img.data;
   let mean = 0; for (let p = 0; p < a.length; p += 4) mean += a[p] * 0.3 + a[p + 1] * 0.55 + a[p + 2] * 0.15; mean /= W * H;
   const wave = (n, at) => Float32Array.from({ length: n }, (_, k) => Math.sin(Math.PI * 2 * k / n * at)), x1 = wave(W, 3), x2 = wave(W, 7), y1 = wave(H, 2), y2 = wave(H, 5); // whole numbers of waves, so the tile still joins up
@@ -25,13 +29,23 @@ function finish(name, i) {
   d.putImageData(img, 0, 0); return q;
 }
 export async function loadAll(names, on) { META ||= await fetch(base + 'atlas.json').then(r => r.json()); let n = 0; await Promise.all(names.map(k => load(k).then(() => on?.(++n / names.length)))); }
-export const stageArt = id => ['set', 'turf', 'rock', 'far', 'mid', 'near'].map(k => `${id}_${k}`);
+export const stageArt = id => ['set', 'turf', 'rock', 'far', 'mid', 'deep', 'near', ...(id === 'wild' || id === 'amla' ? [] : ['peak'])].map(k => `${id}_${k}`);
 export const SHEET = { hero: 'hero', props: 'props', boss: 'boss' };
 
 // Draws one frame with its feet (or middle) at x, y. Sizes are in world units.
 export function sprite(c, sheet, key, x, y, { s = 1, flip = false, rot = 0, a = 1, sx = 1, sy = 1, skew = 0, low = 1 } = {}) {
   const m = META[sheet]?.[key], img = IMG[sheet === 'hero' || sheet === 'props' || sheet === 'boss' || sheet === 'beasts' ? sheet : sheet + '_set']; if (!m || !img) return;
   const [u, v, w, h, ax, ay, ppu] = m, k = s / ppu; c.save(); c.translate(x, y); if (rot) c.rotate(rot); if (skew) c.transform(1, 0, skew, 1, 0, 0); c.scale((flip ? -k : k) * sx, k * sy); if (a < 1) c.globalAlpha *= a; c.drawImage(img, u, v + h * (1 - low), w, h * low, -ax, -ay + h * (1 - low), w, h * low); c.restore();
+}
+// The same, for things the player should notice: a soft dark edge lifts them off whatever is behind, and fruit that is as green as its tree is ripened.
+const cuts = {}, RIPE = { amla: ['#f0d020', 0.5] };
+export function standout(c, sheet, key, x, y, { s = 1, sx = 1, sy = 1, skew = 0, a = 1 } = {}) {
+  const m = META[sheet]?.[key], img = IMG[sheet === 'props' ? sheet : sheet + '_set']; if (!m || !img) return; const [u, v, w, h, ax, ay, ppu] = m, P = 18;
+  const q = cuts[sheet + key] ||= (() => {
+    const [one, d] = blank(w, h), [out, o] = blank(w + P * 2, h + P * 2); d.drawImage(img, u, v, w, h, 0, 0, w, h);
+    if (key === 'bunch' && RIPE[sheet]) { d.globalCompositeOperation = 'color'; d.globalAlpha = RIPE[sheet][1]; d.fillStyle = RIPE[sheet][0]; d.fillRect(0, 0, w, h); d.globalAlpha = 1; d.globalCompositeOperation = 'destination-in'; d.drawImage(img, u, v, w, h, 0, 0, w, h); }
+    o.shadowColor = 'rgba(6,20,26,.9)'; for (const r of [14, 5]) { o.shadowBlur = r; o.drawImage(one, P, P); } o.shadowColor = 'transparent'; o.drawImage(one, P, P); return out;
+  })(), k = s / ppu; c.save(); c.translate(x, y); if (skew) c.transform(1, 0, skew, 1, 0, 0); c.scale(k * sx, k * sy); if (a < 1) c.globalAlpha *= a; c.drawImage(q, -ax - P, -ay - P); c.restore();
 }
 export const has = (sheet, key) => !!META[sheet]?.[key];
 

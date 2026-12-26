@@ -11,6 +11,7 @@ import { SOURCES } from './sources.js';
 const $ = id => document.getElementById(id), KEY = 'sgh-guardian-2d', OPEN = document.documentElement.dataset.open === 'all';
 let save = { done: {}, seen: {} }; try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* private window */ }
 if (save.done.nuts) { save.done.temple = save.done.puttu; save.done.puttu = save.done.nuts; delete save.done.nuts; if (!save.done.temple) delete save.done.temple; } // an earlier preview had another fifth stage
+const recall = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private window */ } };
 const view = new View($('view')); view.rays.on = save.rays !== false; let world = null, state = 'title', last = 0, toastT = 0;
 const TOUCHSAY = { 'Arrow keys or WASD to run, Space to jump. Jump again in the air!': 'Run with ◀ ▶ and jump with ▲. Tap ▲ again in the air!', 'J to punch, K to throw honey, Shift to dash.': '✊ punches, ✦ throws honey, » dashes.', 'Press down in the air to slam.': 'Press ▼ in the air to slam.', 'Endless boosters! Hold jump to rise, let go to sink.': 'Endless boosters! Hold ▲ to rise, let go to sink.', 'Boosters on! Hold jump and dodge the fountains.': 'Boosters on! Hold ▲ and dodge the fountains.' };
@@ -73,16 +74,24 @@ function pause() {
   panel(world.id, `<h2>Paused</h2><p>${world.info.brief}</p>${mode.touch ? '<div class="keys"><b>▲</b><span>Jump, twice in the air, hold to hover</span><b>✊</b><span>Punch, three in a row</span><b>✦</b><span>Throw honey</span><b>»</b><span>Dash</span><b>▼</b><span>Slam from the air</span></div>' : '<div class="keys"><b>← →</b><span>Run</span><b>Space</b><span>Jump, twice in the air, hold to hover</span><b>J</b><span>Punch, three in a row</span><b>K</b><span>Throw honey</span><b>Shift</b><span>Dash</span><b>↓</b><span>Slam from the air</span></div>'}`);
   buttons([['Carry on', pause], ['Map', openMap, 'plain'], ...(view.rays.ok ? [[view.rays.on ? 'Ray tracing: on' : 'Ray tracing: off', e => { view.rays.on = save.rays = !view.rays.on; keep(); e.target.textContent = view.rays.on ? 'Ray tracing: on' : 'Ray tracing: off'; view.draw(world, 0); }, 'plain']] : []), [isOn() ? 'Sound off' : 'Sound on', e => { e.target.textContent = toggle() ? 'Sound off' : 'Sound on'; }, 'plain']]);
 }
-const idle = { x: 0 }; let slow = 0, frames = 0, guardian3d = null;
-// The 3D Guardian is fetched after the title is ready, and skipped when the device asks to save data or cannot draw it.
+const idle = { x: 0 }; let slow = 0, frames = 0, span = 0, asked = false, guardian3d = null;
+// The 3D Guardian is fetched once the title has run smoothly for a second, and skipped on slow computers and when the device asks to save data or cannot draw it.
 function bringGuardian() { if (navigator.connection?.saveData) return; import('./hero3d/stage.js').then(m => m.showGuardian($('title'), () => view.line)).then(g => { guardian3d = g; }).catch(() => {}); }
+// Slow computers: the picture gets lighter within a couple of seconds, step by step, and the next visit starts one step above where this one ended.
+const PACE = KEY + '-pace';
+function pace(q) { view.quality = q; document.documentElement.classList.toggle('lite', q <= 0.5); view.size(); view.pen = null; }
+function tune(raw) {
+  if (raw > 1) return; frames++; span += raw; slow += raw > 0.024 ? 1 : 0; if (frames < 60 && span < 2) return;
+  if (slow > frames * 0.55 && view.quality > 0.3) { pace(view.quality * 0.7); try { localStorage.setItem(PACE, view.quality); } catch (e) { /* private window */ } } else if (state === 'title' && !asked && view.quality > 0.6) { asked = true; bringGuardian(); }
+  frames = slow = span = 0;
+}
 function step(dt, inp) { const n = Math.max(1, Math.ceil(dt * 90)); for (let i = 0; i < n; i++) world.step(dt / n, i ? { ...inp, jumpP: false, punchP: false, dashP: false, downP: false } : inp); }
 function loop(now) {
   requestAnimationFrame(loop); if (document.hidden) { last = 0; return; } const raw = last ? (now - last) / 1000 : 0.016, dt = Math.min(raw, 0.05); last = now; if (!world || state === 'map' || state === 'load') return;
-  if (state === 'play') { step(dt, read()); $('way').firstElementChild.style.width = `${Math.min(100, 100 * world.hero.x / world.gate)}%`; frames++; slow += (raw > 0.024 ? 1 : 0); if (frames === 150) { if (slow > 75 && view.quality > 0.4) { view.quality *= 0.7; view.size(); view.pen = null; } frames = slow = 0; } } else if (state === 'title') { world.t += dt; }
+  if (state === 'play') { step(dt, read()); $('way').firstElementChild.style.width = `${Math.min(100, 100 * world.hero.x / world.gate)}%`; tune(raw); } else if (state === 'title') { world.t += dt; tune(raw); }
   if (state !== 'pause') view.draw(world, dt, state === 'title' ? { x: world.hero.x - (view.tall ? 0 : view.W * 0.22), hideHero: guardian3d?.ready } : {});
 }
 addEventListener('resize', () => { view.size(); view.pen = null; if (state === 'map' && drawn !== drawing()) openMap(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 listen($('pads'), pause); $('pause').onclick = pause; $('play').onclick = () => { startAudio(); music('sidr'); openMap(); }; $('sound').onclick = () => { startAudio(); $('sound').textContent = toggle() ? '🔊' : '🔇'; };
-show('title'); loadAll([...stageArt('sidr'), 'hero', 'props'], f => { $('play').textContent = `Loading ${Math.round(f * 100)}%`; }).then(() => { world = new World('sidr'); world.hero.x = 3150; world.hero.y = world.ground(3150); world.hero.t = 0; view.zoom = 1.75; view.size(); view.enter(world); view.cam.x = world.hero.x - (view.tall ? 0 : view.W * 0.22); bringGuardian(); $('play').disabled = false; $('play').textContent = 'Play'; requestAnimationFrame(loop); }).catch(() => { $('play').textContent = 'Could not load. Reload the page.'; });
+show('title'); loadAll([...stageArt('sidr'), 'hero', 'props'], f => { $('play').textContent = `Loading ${Math.round(f * 100)}%`; }).then(() => { world = new World('sidr'); world.hero.x = 3150; world.hero.y = world.ground(3150); world.hero.t = 0; view.zoom = 1.75; let q = Math.min(1, (+recall(PACE) || 1) / 0.7); if (navigator.hardwareConcurrency <= 4 && navigator.deviceMemory <= 4) q = Math.min(q, 0.7); pace(q); view.enter(world); view.cam.x = world.hero.x - (view.tall ? 0 : view.W * 0.22); $('play').disabled = false; $('play').textContent = 'Play'; requestAnimationFrame(loop); }).catch(() => { $('play').textContent = 'Could not load. Reload the page.'; });
 if (location.hash === '#test') window.__guardian = { get world() { return world; }, view, begin, enter, step, openMap, cleared, get state() { return state; }, set state(s) { state = s; } };

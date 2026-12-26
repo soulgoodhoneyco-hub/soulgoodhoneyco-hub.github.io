@@ -10,6 +10,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 #far, #view, #rays { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; } #rays { pointer-events: none; }
 #grade { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 46% 46%, transparent 62%, rgba(18, 8, 30, .24) 100%); }
 #grain { position: absolute; inset: -128px; opacity: .045; animation: grain .5s steps(1) infinite; }
+.lite #grain { display: none; }
 @keyframes grain { 25% { transform: translate(37px, -53px); } 50% { transform: translate(-61px, 29px); } 75% { transform: translate(23px, 71px); } }
 @media (prefers-reduced-motion: reduce) { #grain { animation: none; } }
 h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; line-height: 1.05; margin: 0; text-wrap: balance; }

@@ -1,18 +1,22 @@
-// The far world, painted by the graphics chip in one pass: sky, drifting clouds, three hill layers whose leaves move in the wind, mist, cloud shadows and sunbeams.
+// The far world, painted by the graphics chip in one pass: sky, drifting clouds, five steady layers of land, mist, cloud shadows and sunbeams.
 // If the device has no WebGL2 the View paints a simpler, still picture instead.
 const VERT = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float; in vec2 v; out vec4 o;
-uniform vec2 size, sun; uniform float t, cam, rise, sea, wet; uniform sampler2D noise, l0, l1, l2; uniform vec4 lay[3]; // left edge, top, width, height
+uniform vec2 size, sun; uniform float t, cam, rise, sea, wet; uniform sampler2D noise, l0, l1, l2, l3, l4; uniform vec4 lay[5]; // left edge, top, width, height
 uniform vec3 top, mid, low, glow; uniform vec4 mood; // mist, sunbeams, clouds, warmth
 float n(vec2 q){ return texture(noise, q).r; }
 float cloud(vec2 q){ return n(q) * .55 + n(q * 2.3 + .31) * .28 + n(q * 5.1 + .73) * .17; }
-vec4 layer(sampler2D s, vec4 b, vec2 q, float sway, float soft){
-  vec2 u = vec2((q.x - b.x) / b.z, (q.y - b.y) / b.w); if (u.y < 0.) return vec4(0.); u.y = min(u.y, .995);
-  vec4 m = textureLod(s, u, 4.); float green = smoothstep(.02, .16, m.g - max(m.r, m.b)), gust = .55 + .9 * n(vec2(q.x * .0006 - t * .035, .37));
-  vec2 d = vec2(sin(t * 1.5 + q.x * .021) + .6 * sin(t * 3.9 + q.x * .083 + q.y * .06), .5 * sin(t * 3.1 + q.x * .07 - q.y * .05)) * green * gust * sway;
-  return texture(s, u + d / b.zw, soft); // soft: the further hills are a little out of focus
+vec4 layer(sampler2D s, vec4 b, vec2 q, float soft){ // the hills hold still; soft: the further ones are a little out of focus
+  vec2 u = vec2((q.x - b.x) / b.z, (q.y - b.y) / b.w); if (u.y < 0.) return vec4(0.); u.y = min(u.y, .995); return texture(s, u, soft);
+}
+// One layer of land: cloud shadow, a glow near the sun, and mist that thins as the layer comes nearer (z). Empty sky costs a single look-up.
+void land(sampler2D s, vec4 b, vec2 q, float r, float soft, float z, float far, float foot, vec3 fog, inout vec3 c, inout float dim){
+  vec4 a = layer(s, b, q, soft); if (a.a < .004) return; float y = (q.y - b.y) / b.w, x = q.x - b.x;
+  float shade = smoothstep(.46, .62, n(vec2(x / 2600. + t * .002, y * .22 + z * .3))); vec3 g = a.rgb * mix(.99, .66, shade * .9); g += a.rgb * glow * exp(-r / 480.) * .05; g = mix(g, g * vec3(1.06, 1., .90), mood.w);
+  float veil = mood.x * (1. - z * .24) * smoothstep(.12, .95, y) * (.35 + .9 * n(vec2(x / 1500., y * .5 + z * .37))); g = mix(g, fog * a.a, clamp(veil + smoothstep(.93, 1.02, y) * foot, 0., .94)); g = mix(g, fog * a.a, far);
+  c = c * (1. - a.a) + g; dim = max(dim, a.a * (.25 + z * .2));
 }
 void main(){
   vec2 q = vec2(v.x, 1. - v.y) * size; float h = q.y / size.y; vec2 s = q - sun; float r = length(s);
@@ -28,13 +32,7 @@ void main(){
   }
   c += glow * (.15 * exp(-r / 130.) + .04 * exp(-r / 420.)) + vec3(1., .99, .96) * smoothstep(46., 16., r) * .55 * step(q.y, sea);
   float dim = 0.; c = min(c, vec3(1.)); vec3 fog = mix(low, glow, .10 + mood.w * .2);
-  for (int i = 0; i < 3; i++) {
-    float z = float(i); vec4 a = i == 0 ? layer(l0, lay[0], q, 1.1, 1.3) : i == 1 ? layer(l1, lay[1], q, 2.4, .7) : layer(l2, lay[2], q, 4.2, 0.); float y = (q.y - lay[i].y) / lay[i].w, x = q.x - lay[i].x;
-    float shade = smoothstep(.46, .62, n(vec2(x / 2600. + t * .008, y * .22 + z * .3))); vec3 g = a.rgb * mix(.99, .66, shade * .9); g += a.rgb * glow * exp(-r / 480.) * .05; g = mix(g, g * vec3(1.06, 1., .90), mood.w);
-    float veil = mood.x * (1. - z * .24) * smoothstep(.12, .95, y) * (.35 + .9 * n(vec2(x / 1500. - t * .006 * (z + 1.), y * .5 + z * .37))); g = mix(g, fog * a.a, clamp(veil + smoothstep(.93, 1.02, y) * (i == 2 ? .75 : 0.), 0., .94));
-    g = mix(g, fog * a.a, i == 0 ? .10 : i == 1 ? .04 : 0.); // a touch of haze with distance
-    c = c * (1. - a.a) + g; dim = max(dim, a.a * (.25 + z * .2));
-  }
+  land(l0, lay[0], q, r, 1., -.6, .06, 0., fog, c, dim); land(l1, lay[1], q, r, 1.3, 0., .10, 0., fog, c, dim); land(l2, lay[2], q, r, .7, 1., .04, 0., fog, c, dim); land(l3, lay[3], q, r, .5, 1.5, .03, .4, fog, c, dim); land(l4, lay[4], q, r, 0., 2., 0., .75, fog, c, dim);
   float an = atan(s.x, s.y + 60.), ray = n(vec2(an * .55 + t * .004, .13)) * n(vec2(an * 1.7 - t * .007, .71)); ray = smoothstep(.20, .42, ray) * smoothstep(1250., 120., r) * smoothstep(-30., 160., s.y);
   c += glow * ray * mood.y * .45 * (1. - dim * .4); vec2 rim = v - .5; c *= 1. - dot(rim, rim) * .22; o = vec4(c, 1.);
 }`;
@@ -46,7 +44,7 @@ export class Backdrop {
     const cv = this.cv = document.createElement('canvas'), g = this.g = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' }); this.ok = false; if (!g) return;
     const make = (k, s) => { const q = g.createShader(k); g.shaderSource(q, s); g.compileShader(q); return q; }, p = g.createProgram(); g.attachShader(p, make(g.VERTEX_SHADER, VERT)); g.attachShader(p, make(g.FRAGMENT_SHADER, FRAG)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return;
     g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const a = g.getAttribLocation(p, 'p'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    this.u = new Proxy({}, { get: (o, k) => o[k] ||= g.getUniformLocation(p, k) }); this.tex = []; this.id = null; ['noise', 'l0', 'l1', 'l2'].forEach((n, i) => g.uniform1i(this.u[n], i)); this.grain(); this.ok = true;
+    this.u = new Proxy({}, { get: (o, k) => o[k] ||= g.getUniformLocation(p, k) }); this.tex = []; this.id = null; ['noise', 'l0', 'l1', 'l2', 'l3', 'l4'].forEach((n, i) => g.uniform1i(this.u[n], i)); this.grain(); this.ok = true;
     cv.id = 'far'; cv.setAttribute('aria-hidden', 'true'); under.before(cv); cv.addEventListener('webglcontextlost', () => { this.ok = false; cv.remove(); });
   }
   grain() { // soft noise that repeats without a seam
@@ -55,7 +53,7 @@ export class Backdrop {
   }
   enter(id, images, th) {
     if (!this.ok || this.id === id) return; const g = this.g; this.id = id; this.tex.forEach(x => g.deleteTexture(x)); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    this.tex = images.map((im, i) => { const x = g.createTexture(); g.activeTexture(g.TEXTURE1 + i); g.bindTexture(g.TEXTURE_2D, x); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); return x; });
+    this.tex = images.map((im, i) => { const x = g.createTexture(); g.activeTexture(g.TEXTURE1 + i); g.bindTexture(g.TEXTURE_2D, x); if (im) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); return x; });
     ['top', 'mid', 'low'].forEach((k, i) => g.uniform3fv(this.u[k], rgb(th.sky[i]))); g.uniform3fv(this.u.glow, th.sun.split(',').map(v => v / 255)); g.uniform4fv(this.u.mood, MOOD[id]); g.uniform1f(this.u.wet, th.wet);
   }
   draw(w, h, W, H, t, cam, rise, sea, sun, layers) {
