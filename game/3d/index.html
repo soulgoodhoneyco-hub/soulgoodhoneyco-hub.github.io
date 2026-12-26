@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <title>The Honey Guardian | Soul Good Honey</title>
+  <meta name="theme-color" content="#1cb9e3">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/ui.css">
+  <script src="js/main.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <canvas id="view" aria-label="Game world"></canvas>
+    <p id="loading">Powering up the Guardian…</p>
+    <section id="title" hidden>
+      <p class="eyebrow">Soul Good Honey</p>
+      <h1>The Honey Guardian</h1>
+      <p>The Corrupted Honey Sorcerer has trapped the bees. Cross the Honeycomb Isles and set them free.</p>
+      <button type="button" class="btn" id="play">Play</button>
+    </section>
+    <div id="hud" hidden>
+      <div class="bar"><span id="hearts"></span><span id="bees"></span><span class="drop"><i></i><b id="drops">0</b></span><span id="gems"></span><button type="button" id="sound" aria-label="Sound on or off">🔊</button></div>
+      <div id="boss" hidden><span>Corrupted Honey Sorcerer</span><div><i id="bossbar"></i></div></div>
+      <p id="toast" role="status"></p>
+      <div id="pads" hidden>
+        <div id="stick"></div><div id="base"><div id="knob"></div></div>
+        <button type="button" id="b-blast" aria-label="Honey blast">✦<small>Blast</small></button>
+        <button type="button" id="b-punch" aria-label="Punch, hold to spin">✊<small>Punch</small></button>
+        <button type="button" id="b-jump" aria-label="Jump, hold to hover">▲<small>Jump</small></button>
+      </div>
+    </div>
+    <div id="modal" role="dialog" aria-modal="true" hidden></div>
+  </main>
+  <noscript>This game needs JavaScript.</noscript>
+</body>
+</html>
