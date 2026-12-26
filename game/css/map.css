@@ -33,9 +33,9 @@
 .restart { position: absolute; transform: translate(-50%, -50%); min-height: 44px; padding: 8px 18px; border: 0; border-radius: 999px; background: rgba(255, 248, 225, .9); font: 600 16px/1.2 "Geist", system-ui, sans-serif; color: #4a2c10; cursor: pointer; white-space: nowrap; z-index: 2; }
 
 .hero { left: 0; top: 0; z-index: 3; }
-.hero__body { position: absolute; left: -42px; top: -42px; width: 84px; height: 84px; filter: drop-shadow(0 8px 4px rgba(0, 0, 0, .28)); }
-.hero__body canvas { position: absolute; inset: 0; animation: flap .16s steps(1) infinite; }
-.hero__body .hero__b { animation-delay: -.08s; }
+.hero__body { position: absolute; left: -53px; top: -86px; width: 106px; height: 112px; filter: drop-shadow(0 8px 4px rgba(0, 0, 0, .28)); }
+.hero__body img { width: 100%; height: 100%; object-fit: contain; animation: stomp .9s ease-in-out infinite; }
+@keyframes stomp { 50% { transform: translateY(-6px) rotate(3deg); } }
 
 /* gentle life all over the map; only transforms and opacity, so it stays light */
 .sun .rays { transform-origin: 100px 100px; animation: spin 40s linear infinite; }
@@ -66,4 +66,4 @@
 @keyframes fall { from { transform: translate(0, -60px) rotate(0); opacity: 0; } 15%, 80% { opacity: 1; } to { transform: translate(70px, 260px) rotate(320deg); opacity: 0; } }
 @keyframes smoke { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 25% { opacity: .9; } 100% { transform: translate(34px, -110px) scale(1.7); opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) { .world * { animation: none !important; } .hero__body .hero__b { display: none; } .ripple, .twinkle, .smoke, .petal { display: none; } }
+@media (prefers-reduced-motion: reduce) { .world * { animation: none !important; } .ripple, .twinkle, .smoke, .petal { display: none; } }

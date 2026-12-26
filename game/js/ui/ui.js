@@ -66,8 +66,8 @@ export const ui = {
     const started = save.data.introSeen;
     screen('title',
       el('p', { class: 'title__brand' }, 'Soul Good Honey'),
-      el('h1', {}, 'The Journey of a Honeybee'),
-      el('p', { class: 'title__tag' }, 'From a tiny flower to a golden wonder.'),
+      el('h1', {}, 'The Honey Guardian'),
+      el('p', { class: 'title__tag' }, 'Beat the Corrupted Honey Sorcerer. Save the hive.'),
       el('div', { class: 'title__actions' },
         button(started ? 'Continue' : 'Play', () => { if (started) nav.map(); else this.intro(); }, 'btn--big'),
         started ? button('How it starts', () => this.intro(), 'btn--ghost') : null,
@@ -76,13 +76,13 @@ export const ui = {
 
   intro(i = 0) {
     const panels = [
-      ['flower', 'A tiny flower', 'Somewhere in Kerala, a flower makes a few drops of sweet nectar.'],
-      ['bee', 'A busy colony', 'Nearby, thousands of Indian hive bees live together in the dark, each with work to do.'],
-      ['honey', 'Your journey', 'You are Thenu, a brand new worker. Follow the road from flower to hive to golden honey.']
+      ['sorcerer', 'A dark spell', 'The Corrupted Honey Sorcerer has trapped the bees in dark amber and stolen the golden knowledge gems.'],
+      ['guardian', 'The Guardian wakes', 'The Mecha Guardian, built from five honey jars, powers up to protect the hive.'],
+      ['honey', 'Your mission', 'Run, jump and blast. Free the bees, restore the garden, and learn how a colony lives as you go.']
     ];
     const [art, h, p] = panels[i];
     screen('intro',
-      el('div', { class: 'panel' }, el('div', { class: 'card__art' }, icon(art, 150)), el('h2', {}, h), el('p', {}, p),
+      el('div', { class: 'panel' }, el('div', { class: 'card__art' }, art === 'honey' ? icon(art, 150) : el('img', { src: `img/${art}.webp`, alt: '', height: 190 })), el('h2', {}, h), el('p', {}, p),
         el('p', { class: 'dots' }, `${i + 1} / ${panels.length}`),
         button(i < panels.length - 1 ? 'Next' : 'Begin', () => { if (i < panels.length - 1) this.intro(i + 1); else { save.set('introSeen', true); nav.map(); } }, 'btn--big')));
   },
@@ -141,12 +141,12 @@ export const ui = {
         el('span', { class: 'hud__gems', id: 'gems' }),
         el('div', { class: 'hud__bar', id: 'bar', role: 'progressbar', 'aria-label': 'Distance to the goal' }, el('i'), el('b', {}, '🍯')),
         el('span', { class: 'hud__jobs', id: 'jobs', role: 'status' })),
-      el('div', { class: 'pads' }, el('div', {}, hold('left', '◀', 'Fly left'), hold('right', '▶', 'Fly right')), hold('up', '▲ Fly', 'Fly up')),
-      el('p', { class: 'keys' }, 'Arrows or A D to move · hold Space or W to fly up'));
+      el('div', { class: 'pads' }, el('div', {}, hold('left', '◀', 'Run left'), hold('right', '▶', 'Run right')), el('div', {}, hold('blast', '✦ Blast', 'Fire a honey blast'), hold('up', '▲ Jump', 'Jump, tap twice for a jet jump'))),
+      el('p', { class: 'keys' }, 'Arrows or A D to run · Space to jump (twice for jets) · J to blast'));
   },
   status(s) {
     const set = (id, v) => { const n = document.getElementById(id); if (n && n.dataset.v !== v) { n.dataset.v = v; n.textContent = v; } };
-    set('hearts', '♥'.repeat(s.hearts) + '♡'.repeat(s.max - s.hearts));
+    set('hearts', '♥'.repeat(Math.max(0, s.hearts)) + '♡'.repeat(s.max - Math.max(0, s.hearts)));
     set('drops', String(s.drops));
     set('gems', '⬢'.repeat(s.gems) + '⬡'.repeat(s.total - s.gems));
     set('jobs', s.jobs);

@@ -2,7 +2,6 @@
 import * as A from './art.js';
 import { LEVELS, BUILT } from '../content/levels.js';
 import { save } from '../progress/save.js';
-import { icon } from '../art/textures.js';
 import { sfx } from '../audio/sfx.js';
 
 const W = 1600, H = 3200, L = 530; // world size, and where the 540 wide middle column starts
@@ -132,11 +131,11 @@ export function buildMap(layer, onPick, onReset) {
   reset.addEventListener('click', onReset);
   world.append(reset);
 
-  // Thenu waits at the next stop, and flies there along the trail after a level.
+  // The Guardian waits at the next stop, and marches there along the trail after a level.
   const bee = piece('hero', 0, 0, '');
   const body = document.createElement('div'); body.className = 'hero__body';
-  const a = icon('bee', 84), c = icon('bee', 84, 1); a.className = 'hero__a'; c.className = 'hero__b';
-  body.append(a, c); bee.append(body); world.append(bee);
+  const a = new Image(); a.src = 'img/guardian.webp'; a.alt = '';
+  body.append(a); bee.append(body); world.append(bee);
 
   sizer.append(world); scroller.append(sizer); layer.replaceChildren(scroller);
 
@@ -151,8 +150,8 @@ export function buildMap(layer, onPick, onReset) {
   fit();
 
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  const put = (x, y, angle) => { bee.style.transform = `translate(${x}px, ${y}px)`; body.style.transform = `rotate(${angle}deg)`; };
-  // Thenu hovers just above the stop, on the side away from its picture.
+  const put = (x, y, angle) => { bee.style.transform = `translate(${x}px, ${y}px)`; };
+  // The Guardian stands just above the stop, on the side away from its picture.
   const perch = i => [STOPS[i][0] + (STOPS[i][0] < L + 270 ? -62 : 62), STOPS[i][1] - 58];
   const centre = y => { scroller.scrollTop = y * scale - scroller.clientHeight * .55; };
   const from = Math.min(save.data.mapAt || 0, frontier);

@@ -1,7 +1,7 @@
 // Knowledge cards. text: 30 to 60 words. sources: IDs from sources.js.
 export const CARDS = {
   thenu: { level: 1, icon: 'bee', title: 'Meet the Indian hive bee', sources: ['S27', 'S33'],
-    text: 'Thenu is an Indian hive bee, a honeybee of this part of the world. In the wild it builds several combs side by side in dark hollows. People can also keep it in wooden hive boxes. Scientists are still refining how its family tree is named.',
+    text: 'The Indian hive bee is a honeybee of this part of the world. In the wild it builds several combs side by side in dark hollows. People can also keep it in wooden hive boxes. Scientists are still refining how its family tree is named.',
     fact: 'It is smaller than the western honeybee.',
     more: 'For many years it was called a subspecies, Apis cerana indica. A 2022 study from Kerala proposed treating Apis indica as a species of its own.' },
   queen: { level: 1, icon: 'queen', title: 'The queen', sources: ['S21', 'S24'],

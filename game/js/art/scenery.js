@@ -118,6 +118,11 @@ const SPEC = {
   frog0: [110, 76, g => frog(g, 0)], frog1: [110, 76, g => frog(g, 1)], ant0: [68, 44, g => ant(g, 0)], ant1: [68, 44, g => ant(g, 1)],
   moth0: [80, 108, g => moth(g, 0)], moth1: [80, 108, g => moth(g, 2)],
   honeydrop: [44, 50, honeyDrop], gem: [72, 72, gem],
+  bolt: [56, 36, g => { ell(g, 20, 18, 20, 8, 'rgba(255,170,20,.55)'); ell(g, 34, 18, 18, 14, '#ffb81c'); ell(g, 37, 18, 10, 8, '#fff6c2'); }],
+  dorb: [56, 56, g => { ell(g, 28, 28, 27, 27, 'rgba(110,30,70,.45)'); ell(g, 28, 28, 19, 19, '#5b1030'); ell(g, 28, 28, 12, 12, '#d25a0a'); ell(g, 23, 22, 5, 4, '#ffd36a'); }],
+  trap: [130, 130, g => { ell(g, 65, 65, 62, 62, 'rgba(150,60,20,.38)'); g.beginPath(); g.arc(65, 65, 60, 0, TAU); g.lineWidth = 5; g.strokeStyle = '#7a1f3a'; g.stroke(); ell(g, 42, 36, 14, 8, 'rgba(255,230,180,.7)', -0.6); }],
+  goo: [128, 34, g => { g.fillStyle = '#5b1030'; g.beginPath(); g.roundRect(0, 8, 128, 26, 12); g.fill(); ell(g, 64, 14, 62, 10, '#8a2440'); [[24, 10, 8], [70, 7, 6], [101, 11, 9]].forEach(([x, y, r]) => { ell(g, x, y, r, r, '#b8491c'); ell(g, x - 2, y - 3, 2.5, 2, '#ffc27a'); }); }],
+  flame: [30, 56, g => { poly(g, [2, 6, 28, 6, 15, 54], '#ff8a1c'); poly(g, [8, 6, 22, 6, 15, 36], '#ffe36b'); }],
   leaf: [30, 18, g => leaf(g, 1, 9, 28, 10, 0, '#8fd14a')], mote: [12, 12, g => ell(g, 6, 6, 5, 5, '#ffe58a')],
   flagpole: [60, 130, g => { line(g, [12, 126, 12, 8], 6, '#8a5f33'); poly(g, [15, 10, 56, 24, 15, 44], '#fff'); }],
   guard: [120, 120, g => drawBee(g)]

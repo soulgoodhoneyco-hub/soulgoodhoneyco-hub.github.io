@@ -6,6 +6,10 @@ import { save } from '../progress/save.js';
 export default class HomeScene extends Phaser.Scene {
   constructor() { super('home'); }
 
+  preload() {
+    for (const k of ['guardian', 'sorcerer']) if (!this.textures.exists(k)) this.load.image(k, `img/${k}.webp`);
+  }
+
   create() {
     makeTextures(this); makeScenery(this);
     const w = this.scale.width, h = this.scale.height, done = save.completedCount();
@@ -18,12 +22,13 @@ export default class HomeScene extends Phaser.Scene {
     this.add.tileSprite(0, shore - 250, w, 260, 'jungle').setOrigin(0);
     this.add.graphics().fillStyle(0x915146).fillRect(0, shore, w, h - shore);
     this.add.tileSprite(0, shore, w, Math.min(256, h - shore), 'ground').setOrigin(0);
-    // hanging branch and comb
-    this.add.graphics().lineStyle(16, 0x9a5f45).lineBetween(0, 70, w * 0.66, 112);
-    const cells = [[0, 0], [-1, 0.5], [1, 0.5], [0, 1], [-1, 1.5], [1, 1.5], [0, 2], [-2, 1], [2, 1], [-2, 2], [2, 2], [-1, 2.5], [1, 2.5], [0, 3], [-2, 0], [2, 0]];
-    const count = Math.min(cells.length, 6 + done * 3);
-    const states = ['honey', 'capped', 'larva', 'pollen', 'capped', 'empty'];
-    cells.slice(0, count).forEach(([cx, cy], i) => this.add.image(w * 0.42 + cx * 39, 140 + cy * 45, 'cell-' + states[i % states.length]).setScale(0.58));
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const foe = this.add.image(w * 0.76, h * 0.17, 'sorcerer').setScale(0.55);
+    const hero = this.add.image(w * 0.36, shore + 20, 'guardian').setOrigin(0.5, 1).setScale(Math.min(0.82, (shore - 40) / 420));
+    if (!still) {
+      this.tweens.add({ targets: foe, y: foe.y + 26, angle: 4, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: hero, scaleY: hero.scaleY * 1.025, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    }
     const kinds = ['flowerRed', 'flowerWhite', 'flowerPurple', 'puff'];
     for (let i = 0; i < 3 + done * 3; i++) this.add.image(30 + (i * 97) % (w - 60), h * 0.42 + (i * 41) % 50, kinds[i % 4]).setScale(0.34 + (i % 3) * 0.06);
     this.bees = [];

@@ -58,7 +58,8 @@ p { margin: 0 0 10px; }
 .pads { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px calc(18px + env(safe-area-inset-bottom)); }
 .pads div { display: flex; gap: 12px; }
 .pad { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; width: 74px; height: 74px; border: 3px solid var(--deep); border-radius: 50%; background: rgba(251, 246, 234, .88); font: 600 24px "Geist", system-ui, sans-serif; color: var(--ink); box-shadow: 0 4px 0 var(--deep); }
-.pad--up { width: 112px; height: 112px; background: var(--honey); font-size: 21px; }
+.pad--up { width: 104px; height: 104px; background: var(--honey); font-size: 19px; }
+.pad--blast { align-self: flex-end; width: 82px; height: 82px; background: #ff8a3d; font-size: 16px; }
 .pad.on { transform: translateY(3px); box-shadow: 0 1px 0 var(--deep); background: #ffd76a; }
 .keys { display: none; margin: 0 auto 8px; padding: 4px 12px; border-radius: 999px; background: rgba(251, 246, 234, .9); font-size: 13px; }
 @media (hover: hover) and (pointer: fine) { .pads { display: none; } .keys { display: block; margin-top: auto; } }

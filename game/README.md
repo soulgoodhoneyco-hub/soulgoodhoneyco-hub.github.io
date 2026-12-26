@@ -1,4 +1,4 @@
-# The Journey of a Honeybee
+# The Honey Guardian
 
 A free, static browser game served at `/game/`. No build step, backend, account or paid service.
 
@@ -8,4 +8,4 @@ A free, static browser game served at `/game/`. No build step, backend, account 
 - Progress is saved in the browser under `sgh-honeybee`.
 - `vendor/` holds Phaser 3.90.0 (MIT, see `vendor/PHASER-LICENSE.md`), served locally because of the page's security policy.
 - Every knowledge card lists source IDs; keep card text to 30 to 60 words and add a source for any new fact.
-- Enemies and facts come from real honeybee threats; see sources S35 and S36.
+- The hero and villain are the brand's own Mecha Guardian and Corrupted Honey Sorcerer (`img/`, cut from the character sheets). Creatures and facts come from real honeybee threats; see sources S35 and S36.

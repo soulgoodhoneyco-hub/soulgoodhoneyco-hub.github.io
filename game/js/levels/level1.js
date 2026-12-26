@@ -12,20 +12,24 @@ export default class Level1 extends SideScene {
   constructor() { super('level1'); }
 
   mission() {
+    const free = (x, alt, key, label, card, extra = {}) => ({ x, alt, key, label, card, trapped: true, bob: true, say: 'Free!', ...extra });
     return {
-      n: 1, theme: 'hive', length: 4200, jobName: 'Meet the colony', title: 'Welcome to the Hive',
-      brief: 'You have just hatched! Fly through the hive and meet the queen, a worker, a drone and a new egg. Golden gems hold secrets. Watch out for ants and wax moth grubs.',
-      drops: [...trail(330, 130, 5, 46, 60), ...trail(860, 290, 4), ...trail(1330, 110, 5, 46, 140), ...trail(2050, 250, 6, 46, 60), ...trail(2760, 120, 5), ...trail(3350, 170, 6, 46, 130)],
+      n: 1, theme: 'hive', length: 4600, jobName: 'Bees freed', title: 'Free the Colony',
+      brief: 'The Sorcerer has trapped the colony in dark amber. Run, jump and blast your way through. Free the queen, a worker, a drone and a new egg. Stomp or blast anything under his spell.',
+      drops: [...trail(330, 70, 5, 46, 60), ...trail(980, 230, 4), ...trail(1500, 90, 5, 50, 140), ...trail(2320, 300, 5), ...trail(2850, 90, 5, 46, 120), ...trail(3450, 250, 5, 50, 60)],
       jobs: [
-        { x: 720, alt: 200, key: 'queen', scale: 1.1, bob: true, label: 'Queen', card: 'queen' },
-        { x: 1720, alt: 150, key: 'bee0', scale: 0.9, bob: true, label: 'Worker', card: 'workers' },
-        { x: 2520, alt: 300, key: 'drone', scale: 1.05, bob: true, label: 'Drone', card: 'drones' },
-        { x: 3650, alt: 90, key: 'cell-egg', label: 'New egg', card: 'egg' }
+        free(760, 90, 'queen', 'Queen', 'queen', { scale: 1.1 }),
+        free(1760, 250, 'bee0', 'Worker', 'workers', { scale: 0.9 }),
+        free(2700, 100, 'drone', 'Drone', 'drones', { scale: 1.05 }),
+        free(3700, 80, 'cell-egg', 'New egg', 'egg')
       ],
-      gems: [{ x: 1180, alt: 340, card: 'thenu' }, { x: 2200, alt: 60, card: 'comb' }, { x: 3180, alt: 390, card: 'eyes' }],
-      blocks: [{ x: 1180, top: 230 }, { x: 2200, gap: 130, w: 110 }, { x: 2950, top: 190 }, { x: 3180, gap: 440 }],
-      foes: [{ type: 'ant', x: 960 }, { type: 'moth', x: 1500 }, { type: 'ant', x: 1980, range: 110 }, { type: 'moth', x: 2720, height: 170 }, { type: 'ant', x: 3420, range: 130 }],
-      flags: [1400, 2650]
+      gems: [{ x: 1180, alt: 320, card: 'thenu' }, { x: 2180, alt: 90, card: 'comb' }, { x: 3200, alt: 350, card: 'eyes' }],
+      blocks: [{ x: 1100, top: 110 }, { x: 2500, top: 130, w: 150 }, { x: 3050, top: 100 }],
+      ledges: [{ x: 1760, alt: 150, w: 200 }, { x: 2350, alt: 210 }, { x: 3200, alt: 190, w: 200 }],
+      pools: [{ x: 1400, w: 130 }, { x: 3420, w: 150 }],
+      foes: [{ type: 'ant', x: 970, range: 50 }, { type: 'moth', x: 1900 }, { type: 'ant', x: 2180, range: 100 }, { type: 'hornet', x: 2950, alt: 220 }, { type: 'ant', x: 3600, range: 60 }],
+      flags: [1550, 2820],
+      boss: { hp: 4, every: 2.2, taunt: 'So, a walking pile of jars! Take this!', beaten: 'This is not over, Guardian!' }
     };
   }
 
