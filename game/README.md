@@ -1,11 +1,13 @@
 # The Honey Guardian
 
-A free, static browser game served at `/game/`. No build step, backend, account or paid service.
+A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canvas, no build step, no libraries, no network calls beyond its own files.
 
-- Run locally from the repository root: `python3 -m http.server 8000`, then open `http://localhost:8000/game/`.
-- `js/levels/` one side-scrolling mission per file (positions, jobs, foes), loaded when played. The engine is `js/core/side-scene.js`. `js/content/` cards, sources and the level list.
-- `js/map/` the illustrated adventure map (SVG and CSS animation). `js/core/` start-up, living hive and the mission engine. `js/ui/` menus and cards. `js/art/` all drawing.
-- Progress is saved in the browser under `sgh-honeybee`.
-- `vendor/` holds Phaser 3.90.0 (MIT, see `vendor/PHASER-LICENSE.md`), served locally because of the page's security policy.
-- Every knowledge card lists source IDs; keep card text to 30 to 60 words and add a source for any new fact.
-- The hero and villain are the brand's own Mecha Guardian and Corrupted Honey Sorcerer (`img/`, cut from the character sheets). Creatures and facts come from real honeybee threats; see sources S35 and S36.
+- `js/stages.js`: the six stages, their missions and colours. Distances are in world units; the Guardian is about 126 tall.
+- `js/world.js`, `js/bosses.js`: the rules. They have no drawing code, so they also run in Node for automated play.
+- `js/draw.js`, `js/art.js`: the picture. `js/audio.js`: synthesised sound and music. `js/input.js`: keys, touch and controllers.
+- `js/cards.js`, `js/sources.js`: the honeybee facts shown after each stage, with their sources.
+- `img/`: pre-rendered artwork, packed with `atlas.json`. Each stage loads its own scenery when opened.
+
+Progress is kept only in the player's browser (`localStorage`, `sgh-guardian-2d`). `data-open="all"` on `<html>` opens every stage, for previews.
+
+Before launch: remove `noindex` from `index.html`. The Blue Canyon uses the Nuts Honey label, which is not on sale yet.

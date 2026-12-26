@@ -4,25 +4,45 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <!-- Remove noindex when the game is approved for launch. -->
   <meta name="robots" content="noindex">
   <title>The Honey Guardian | Soul Good Honey</title>
-  <meta name="description" content="A free browser game: the Mecha Guardian against the Corrupted Honey Sorcerer, with real facts about honeybees. No download and no account.">
-  <meta name="theme-color" content="#0f4825">
+  <meta name="description" content="A free browser game: run, jump, punch and fly through six honey worlds to break the Corrupted Honey Sorcerer’s spell. No download and no account.">
+  <meta name="theme-color" content="#1f8df0">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/game.css">
-  <link rel="stylesheet" href="css/map.css">
-  <script src="vendor/phaser-arcade-physics.min.js" defer></script>
-  <script src="js/core/main.js" type="module"></script>
+  <script src="js/main.js" type="module"></script>
 </head>
 <body>
-  <main>
-    <div id="stage" aria-hidden="true"></div>
-    <div id="map"></div>
-    <div id="ui"></div>
-    <p id="loading">Waking the hive…</p>
+  <main id="game">
+    <canvas id="view" aria-label="Game world"></canvas>
+    <div id="hud" hidden>
+      <div class="bar">
+        <span id="hearts" aria-label="Hearts"></span><span id="goal"></span><span id="drops"></span><span id="gems" aria-label="Gold gems"></span>
+        <button type="button" id="pause" aria-label="Pause">❚❚</button>
+      </div>
+      <div id="boss" hidden><b></b><div><i></i></div></div>
+      <p id="toast" role="status"></p>
+      <div id="pads" hidden>
+        <div class="left"><button type="button" data-k="l" aria-label="Left">◀</button><button type="button" data-k="d" class="mini" aria-label="Down or slam">▼</button><button type="button" data-k="r" aria-label="Right">▶</button></div>
+        <div class="right"><button type="button" data-k="s" class="mini" aria-label="Dash">»</button><button type="button" data-k="b" class="honey" aria-label="Throw honey">✦</button><button type="button" data-k="p" class="fist" aria-label="Punch">✊</button><button type="button" data-k="j" class="jump" aria-label="Jump, hold to hover or fly">▲</button></div>
+      </div>
+    </div>
+    <section id="title" class="sheet" hidden>
+      <div class="words">
+        <p class="eyebrow">Soul Good Honey</p>
+        <h1>The Honey Guardian</h1>
+        <p>The Corrupted Honey Sorcerer has stolen six jars and trapped the bees. Bring them home.</p>
+        <button type="button" class="btn" id="play" disabled>Loading…</button>
+      </div>
+    </section>
+    <section id="map" class="sheet" hidden>
+      <header><h2>Six worlds, six jars</h2><button type="button" class="round" id="sound" aria-label="Sound on or off"></button></header>
+      <ol id="stages"></ol>
+    </section>
+    <section id="card" class="sheet" hidden><div class="panel" id="panel"></div></section>
   </main>
-  <noscript><p class="noscript">This game needs JavaScript. <a href="../">Back to Soul Good Honey</a></p></noscript>
+  <noscript><p>This game needs JavaScript.</p></noscript>
 </body>
 </html>
