@@ -92,7 +92,7 @@ export const ui = {
     const d = save.data, total = Object.keys(CARDS).length;
     screen('map',
       el('header', { class: 'map__top' },
-        el('p', {}, el('strong', {}, rank(d.xp)), ` · ${d.xp} XP · ${save.totalStars()} ★`),
+        el('p', {}, el('strong', {}, rank(d.xp)), ` · ${d.xp} XP · ${save.totalStars()} ★ · ${d.drops || 0} drops`),
         el('div', {},
           button(`Cards ${d.cards.length}/${total}`, () => this.collection(), 'btn--small'),
           button(d.sound ? 'Sound on' : 'Sound off', () => { save.set('sound', !save.data.sound); this.map(); }, 'btn--small'))));
@@ -123,24 +123,35 @@ export const ui = {
         : el('p', { class: 'locked' }, `Locked: play level ${c.level} to find this card`))));
   },
 
-  // In-level display
-  hud() {
+  // In-level display: hearts, honey drops, golden gems, progress and the flight buttons.
+  hud(touch) {
+    const hold = (dir, label, name) => {
+      const b = el('button', { type: 'button', class: 'pad pad--' + dir, 'aria-label': name }, label);
+      const set = on => { touch[dir] = on; b.classList.toggle('on', on); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } set(true); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => set(false));
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      return b;
+    };
     screen('hud',
       el('header', { class: 'hud__top' },
-        el('button', { type: 'button', class: 'btn btn--small hud__home', on: { click: () => { sfx.tap(); nav.map(); } } }, 'Map'),
-        el('div', { class: 'hud__status', role: 'status' }, el('strong', { id: 'st1' }), el('span', { id: 'st2' })),
-        el('div', { class: 'hud__meters', id: 'meters' })),
-      el('div', { class: 'hud__actions', id: 'actions' }));
+        el('button', { type: 'button', class: 'btn btn--small', on: { click: () => { sfx.tap(); nav.map(); } } }, 'Map'),
+        el('span', { class: 'hud__hearts', id: 'hearts' }),
+        el('span', { class: 'hud__drops' }, el('i', { class: 'drop-dot' }), el('strong', { id: 'drops' }, '0')),
+        el('span', { class: 'hud__gems', id: 'gems' }),
+        el('div', { class: 'hud__bar', id: 'bar', role: 'progressbar', 'aria-label': 'Distance to the goal' }, el('i'), el('b', {}, '🍯')),
+        el('span', { class: 'hud__jobs', id: 'jobs', role: 'status' })),
+      el('div', { class: 'pads' }, el('div', {}, hold('left', '◀', 'Fly left'), hold('right', '▶', 'Fly right')), hold('up', '▲ Fly', 'Fly up')),
+      el('p', { class: 'keys' }, 'Arrows or A D to move · hold Space or W to fly up'));
   },
-  status(a, b) { const x = document.getElementById('st1'), y = document.getElementById('st2'); if (x) x.textContent = a; if (y) y.textContent = b; },
-  meters(list) {
-    const box = document.getElementById('meters'); if (!box) return;
-    if (box.childElementCount !== list.length) box.replaceChildren(...list.map(m => el('label', { class: 'meter meter--' + m.id }, m.label, el('progress', { max: 100 }))));
-    list.forEach((m, i) => { const p = box.children[i].lastChild; p.value = Math.round(m.value); box.children[i].classList.toggle('low', m.value < 30); });
-  },
-  actions(list) {
-    const box = document.getElementById('actions'); if (!box) return;
-    box.replaceChildren(...(list || []).map(a => button(a.label, a.run, 'btn--big')));
+  status(s) {
+    const set = (id, v) => { const n = document.getElementById(id); if (n && n.dataset.v !== v) { n.dataset.v = v; n.textContent = v; } };
+    set('hearts', '♥'.repeat(s.hearts) + '♡'.repeat(s.max - s.hearts));
+    set('drops', String(s.drops));
+    set('gems', '⬢'.repeat(s.gems) + '⬡'.repeat(s.total - s.gems));
+    set('jobs', s.jobs);
+    const bar = document.getElementById('bar');
+    if (bar) { const v = Math.round(s.progress * 100); bar.firstChild.style.width = v + '%'; bar.setAttribute('aria-valuenow', v); }
   },
 
   story(title, text) {

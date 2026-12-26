@@ -1,84 +1,33 @@
-import { LevelScene } from '../core/level-scene.js';
+import { SideScene, trail } from '../core/side-scene.js';
 import { ui } from '../ui/ui.js';
-import { sfx } from '../audio/sfx.js';
 
-const W = 1080, H = 1700;
+const QUIZ = [
+  { q: 'Who lays the eggs in a colony?', options: ['Drone', 'Queen', 'Worker'], answer: 1 },
+  { q: 'Who builds comb, feeds the young and forages?', options: ['Worker', 'Queen', 'Drone'], answer: 0 },
+  { q: 'Who has very large eyes and flies out to mate?', options: ['Queen', 'Worker', 'Drone'], answer: 2 },
+  { q: 'Where do bees store honey and raise young?', options: ['In comb cells', 'In mud nests', 'In leaves'], answer: 0 }
+];
 
-export default class Level1 extends LevelScene {
+export default class Level1 extends SideScene {
   constructor() { super('level1'); }
 
-  create() {
-    this.setup(W, H, 540, 1450);
-    this.add.tileSprite(0, 0, W, H, 'comb').setOrigin(0).setDepth(0);
-    this.cluster(540, 250, ['capped', 'honey', 'capped', 'honey', 'capped', 'honey', 'capped']);
-    this.cluster(190, 560, ['pollen', 'pollen', 'pollen', 'pollen', 'empty', 'pollen', 'pollen']);
-    this.cluster(850, 1080, ['larva', 'larva', 'capped', 'larva', 'capped', 'larva', 'larva']);
-    this.cluster(330, 830, ['empty', 'larva', 'empty', 'empty', 'larva', 'empty', 'empty']);
-    this.targets = [
-      this.target(780, 620, 'queen', 1.25, 'the queen', ['queen']),
-      this.target(300, 1270, 'bee0', 0.9, 'a worker', ['workers']),
-      this.target(880, 360, 'drone', 1, 'a drone', ['drones']),
-      this.target(850, 1080, null, 1, 'the nursery', ['comb']),
-      this.target(540, 250, null, 1, 'the honey store', [])
-    ];
-    // Attendants face the queen.
-    [[700, 560], [860, 570], [720, 700], [868, 690]].forEach(([x, y]) => this.add.image(x, y, 'bee0').setScale(0.55).setRotation(Math.atan2(620 - y, 780 - x)).setDepth(8));
-    // The freshly laid egg hides among empty cells.
-    const eggAt = Phaser.Utils.Array.GetRandom([[120, 1050], [960, 790], [560, 1580], [130, 200]]);
-    this.egg = this.add.image(eggAt[0], eggAt[1], 'cell-egg').setDepth(3);
-    this.foundEgg = false; this.met = 0; this.phase = 'explore';
-    this.status();
-    ui.story('Welcome to the hive', 'You are Thenu, a worker bee who has just come out of her cell. Hold or drag to move, or use the arrow keys. Visit the five glowing circles. Keep an eye out for one tiny, freshly laid egg.')
-      .then(() => this.card('thenu'));
+  mission() {
+    return {
+      n: 1, theme: 'hive', length: 4200, jobName: 'Meet the colony', title: 'Welcome to the Hive',
+      brief: 'You have just hatched! Fly through the hive and meet the queen, a worker, a drone and a new egg. Golden gems hold secrets. Watch out for ants and wax moth grubs.',
+      drops: [...trail(330, 130, 5, 46, 60), ...trail(860, 290, 4), ...trail(1330, 110, 5, 46, 140), ...trail(2050, 250, 6, 46, 60), ...trail(2760, 120, 5), ...trail(3350, 170, 6, 46, 130)],
+      jobs: [
+        { x: 720, alt: 200, key: 'queen', scale: 1.1, bob: true, label: 'Queen', card: 'queen' },
+        { x: 1720, alt: 150, key: 'bee0', scale: 0.9, bob: true, label: 'Worker', card: 'workers' },
+        { x: 2520, alt: 300, key: 'drone', scale: 1.05, bob: true, label: 'Drone', card: 'drones' },
+        { x: 3650, alt: 90, key: 'cell-egg', label: 'New egg', card: 'egg' }
+      ],
+      gems: [{ x: 1180, alt: 340, card: 'thenu' }, { x: 2200, alt: 60, card: 'comb' }, { x: 3180, alt: 390, card: 'eyes' }],
+      blocks: [{ x: 1180, top: 230 }, { x: 2200, gap: 130, w: 110 }, { x: 2950, top: 190 }, { x: 3180, gap: 440 }],
+      foes: [{ type: 'ant', x: 960 }, { type: 'moth', x: 1500 }, { type: 'ant', x: 1980, range: 110 }, { type: 'moth', x: 2720, height: 170 }, { type: 'ant', x: 3420, range: 130 }],
+      flags: [1400, 2650]
+    };
   }
 
-  cluster(x, y, states) {
-    const at = [[0, 0], [0, -77], [66, -38], [66, 38], [0, 77], [-66, 38], [-66, -38]];
-    at.forEach((p, i) => this.add.image(x + p[0], y + p[1], 'cell-' + states[i]).setDepth(2));
-  }
-
-  target(x, y, key, scale, name, cards) {
-    const ring = this.marker(x, y);
-    if (key) this.add.image(x, y, key).setScale(scale).setDepth(9).setRotation(Phaser.Math.FloatBetween(-0.6, 0.6));
-    return { x, y, name, cards, ring, done: false };
-  }
-
-  status() {
-    ui.status(`Met ${this.met} of 5`, this.foundEgg ? 'Egg found ★' : 'Egg: not found');
-  }
-
-  tick() {
-    if (this.phase !== 'explore') return;
-    const t = this.targets.find(o => !o.done && this.near(o, 90));
-    if (!this.foundEgg && this.near(this.egg, 62)) {
-      this.offer([{ label: 'Look in this cell', run: () => this.findEgg() }]);
-    } else if (t) {
-      this.offer([{ label: `Meet ${t.name}`, run: () => this.meet(t) }]);
-    } else this.offer(null);
-  }
-
-  findEgg() {
-    this.foundEgg = true; sfx.good(); this.offer(null); this.status();
-    this.marker(this.egg.x, this.egg.y).setTint(0x8cffb0);
-    this.card('egg');
-  }
-
-  async meet(t) {
-    t.done = true; t.ring.setTint(0x8cffb0).setAlpha(0.6); this.met++; this.offer(null); this.status(); sfx.good();
-    if (!t.cards.length) this.pop(t.x, t.y - 90, 'Honey: the colony’s food store');
-    for (const c of t.cards) await this.card(c);
-    if (this.met === 5) this.startQuiz();
-  }
-
-  async startQuiz() {
-    this.phase = 'quiz'; this.offer(null);
-    await ui.story('Who does what?', 'You have met everyone. Now match each job to the right bee or place.');
-    const mistakes = await ui.quiz([
-      { q: 'Who lays the eggs?', options: ['Queen', 'Worker', 'Drone'], answer: 0 },
-      { q: 'Who gathers nectar from flowers?', options: ['Drone', 'Worker', 'Queen'], answer: 1 },
-      { q: 'Who flies out to mate with queens from other colonies?', options: ['Worker', 'Queen', 'Drone'], answer: 2 },
-      { q: 'Where do eggs and larvae grow?', options: ['In comb cells', 'In pollen baskets', 'Inside flowers'], answer: 0 }
-    ]);
-    this.finish(1, [true, mistakes <= 1, this.foundEgg], `${mistakes} wrong answer${mistakes === 1 ? '' : 's'}. ${this.foundEgg ? 'You found the egg.' : 'The egg is still hiding.'}`);
-  }
+  finale() { return ui.quiz(QUIZ); }
 }

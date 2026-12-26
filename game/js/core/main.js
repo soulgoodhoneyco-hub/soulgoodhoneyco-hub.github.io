@@ -4,6 +4,7 @@ import HomeScene from './home-scene.js';
 
 const WIDTH = 540;
 const height = () => Math.round(Phaser.Math.Clamp(WIDTH * window.innerHeight / window.innerWidth, 800, 1170));
+const inMission = game => game.scene.getScenes(true).some(s => s.scene.key.startsWith('level'));
 const loaders = { 1: () => import('../levels/level1.js'), 2: () => import('../levels/level2.js'), 3: () => import('../levels/level3.js') };
 
 function fitOverlay(game) {
@@ -21,7 +22,8 @@ async function boot() {
     scene: [HomeScene]
   });
 
-  const stopAll = () => game.scene.getScenes(true).forEach(s => game.scene.stop(s.scene.key));
+  // Menus are laid out for the portrait size; missions choose their own.
+  const stopAll = () => { game.scene.getScenes(true).forEach(s => game.scene.stop(s.scene.key)); game.scale.setGameSize(WIDTH, height()); game.scale.refresh(); fitOverlay(game); };
   const nav = {
     home() { stopAll(); game.scene.start('home'); },
     map() { stopAll(); ui.map(); }, // the map is its own HTML layer, so the game canvas can rest
@@ -39,7 +41,8 @@ async function boot() {
   game.events.once('ready', () => {
     fitOverlay(game);
     game.scale.on('resize', () => requestAnimationFrame(() => fitOverlay(game)));
-    window.addEventListener('resize', () => { game.scale.setGameSize(WIDTH, height()); game.scale.refresh(); fitOverlay(game); });
+    window.addEventListener('resize', () => { if (!inMission(game)) game.scale.setGameSize(WIDTH, height()); game.scale.refresh(); fitOverlay(game); });
+    game.events.on('fit', () => requestAnimationFrame(() => fitOverlay(game)));
     document.getElementById('loading').remove();
     ui.title();
     if (new URLSearchParams(location.search).has('test')) window.__sgh = { game, save, nav };
