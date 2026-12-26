@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="robots" content="noindex">
   <title>The Honey Guardian | Soul Good Honey</title>
-  <meta name="theme-color" content="#1cb9e3">
+  <meta name="theme-color" content="#f08a4b">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/ui.css">
   <script src="js/main.js" type="module"></script>
@@ -19,18 +19,23 @@
     <section id="title" hidden>
       <p class="eyebrow">Soul Good Honey</p>
       <h1>The Honey Guardian</h1>
-      <p>The Corrupted Honey Sorcerer has trapped the bees. Cross the island, climb the mountain, go through the honey cave and set them free.</p>
+      <p>The Corrupted Honey Sorcerer has trapped the bees. Fly through the painted cave, set eight bees free, then take him on at the hive temple.</p>
       <button type="button" class="btn" id="play">Play</button>
     </section>
     <div id="hud" hidden>
       <div class="bar"><span id="hearts"></span><span id="bees"></span><span class="drop"><i></i><b id="drops">0</b></span><span id="gems"></span><button type="button" id="sound" aria-label="Sound on or off">🔊</button></div>
+      <p id="next"></p>
       <div id="boss" hidden><span>Corrupted Honey Sorcerer</span><div><i id="bossbar"></i></div></div>
+      <div id="hurt"></div>
       <p id="toast" role="status"></p>
       <div id="pads" hidden>
         <div id="stick"></div><div id="base"><div id="knob"></div></div>
         <button type="button" id="b-blast" aria-label="Honey blast">✦<small>Blast</small></button>
         <button type="button" id="b-punch" aria-label="Punch, hold to spin">✊<small>Punch</small></button>
-        <button type="button" id="b-jump" aria-label="Jump, hold to hover">▲<small>Jump</small></button>
+        <button type="button" id="b-dash" aria-label="Dash">»<small>Dash</small></button>
+        <button type="button" id="b-fly" aria-label="Fly mode on or off">✈<small>Fly</small></button>
+        <button type="button" id="b-down" aria-label="Fly down">▼<small>Down</small></button>
+        <button type="button" id="b-jump" aria-label="Jump, hold to rise">▲<small>Jump</small></button>
       </div>
     </div>
     <div id="modal" role="dialog" aria-modal="true" hidden></div>
