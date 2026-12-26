@@ -24,7 +24,7 @@ async function boot() {
   const stopAll = () => game.scene.getScenes(true).forEach(s => game.scene.stop(s.scene.key));
   const nav = {
     home() { stopAll(); game.scene.start('home'); },
-    map() { nav.home(); ui.map(); },
+    map() { stopAll(); ui.map(); }, // the map is its own HTML layer, so the game canvas can rest
     async play(n) {
       let Level;
       try { Level = (await loaders[n]()).default; }

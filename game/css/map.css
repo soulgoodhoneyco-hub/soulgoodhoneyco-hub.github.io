@@ -1,0 +1,69 @@
+/* The adventure map fills the whole window. */
+#map { position: fixed; inset: 0; }
+#map:empty { display: none; }
+.world { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; outline: none; }
+.world::-webkit-scrollbar { display: none; }
+.world__size { position: relative; overflow: hidden; }
+.world__art { position: absolute; left: 0; top: 0; width: 1600px; height: 3200px; transform-origin: 0 0; }
+.mp { position: absolute; pointer-events: none; }
+.mp svg { display: block; }
+.map { z-index: 1; }
+.map .map__top { background: rgba(251, 246, 234, .95); box-shadow: 0 4px 0 rgba(74, 44, 16, .25); width: min(520px, 100% - 16px); margin: max(8px, env(safe-area-inset-top)) auto 0; }
+
+.sign { transform: translate(-50%, -50%); }
+.sign h3 { margin: 0; white-space: nowrap; font: 700 25px/1 "Playfair Display", Georgia, serif; color: #fff5d6; background: #8a5a2b; border: 4px solid #4a2c10; border-radius: 12px; padding: 12px 22px; box-shadow: inset 0 0 0 3px #b98346, 0 7px 0 rgba(0, 0, 0, .2); animation: sway 5s ease-in-out infinite alternate; }
+
+.stop { position: absolute; width: 106px; height: 114px; margin: -57px 0 0 -53px; padding: 0; border: 0; background: none; cursor: pointer; font-family: "Geist", system-ui, sans-serif; z-index: 2; }
+.stop__gem { position: absolute; left: 7px; top: 7px; width: 92px; height: 100px; display: grid; place-items: center; font: 800 38px/1 "Playfair Display", Georgia, serif; color: #4a2c10; background: linear-gradient(160deg, #ffe58a, #f0a81c 60%, #d98e04); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.stop::before { content: ""; position: absolute; left: 0; top: 0; width: 106px; height: 114px; background: #fff8e1; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .25)); }
+.stop--shut { cursor: default; }
+.stop--shut .stop__gem { background: linear-gradient(160deg, #eee7d6, #c3b8a0); color: #6f6754; }
+.stop--next::after { content: ""; position: absolute; left: -17px; top: -13px; width: 140px; height: 140px; border-radius: 50%; z-index: -1; border: 7px solid #fff6c2; animation: halo 1.6s ease-out infinite; pointer-events: none; }
+.stop--next .stop__gem { animation: bounce 1.6s ease-in-out infinite; }
+.stop:not(:disabled):hover .stop__gem { filter: brightness(1.08); }
+.stop:not(:disabled):active .stop__gem { transform: scale(.93); }
+.stop:focus-visible { outline: none; }
+.stop:focus-visible .stop__gem { background: #fff; }
+.stop__stars { position: absolute; left: -7px; top: -30px; width: 120px; font-size: 30px; color: #ffcf1f; text-shadow: 0 2px 0 #8a5a2b, 0 0 8px rgba(255, 255, 255, .8); z-index: 1; }
+.stop__stars i { font-style: normal; color: #e6ddc6; }
+.stop__name { position: absolute; top: 113px; left: 53px; transform: translateX(-50%); width: max-content; max-width: 230px; padding: 7px 14px; border-radius: 14px; background: #fff8e1; border: 3px solid #8a5a2b; color: #17160f; font-size: 18px; font-weight: 600; line-height: 1.15; }
+.stop__name small { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: #8a5607; }
+.stop--shut .stop__name { background: rgba(255, 248, 225, .85); border-color: #b3a688; color: #5f594a; }
+
+.restart { position: absolute; transform: translate(-50%, -50%); min-height: 44px; padding: 8px 18px; border: 0; border-radius: 999px; background: rgba(255, 248, 225, .9); font: 600 16px/1.2 "Geist", system-ui, sans-serif; color: #4a2c10; cursor: pointer; white-space: nowrap; z-index: 2; }
+
+.hero { left: 0; top: 0; z-index: 3; }
+.hero__body { position: absolute; left: -42px; top: -42px; width: 84px; height: 84px; filter: drop-shadow(0 8px 4px rgba(0, 0, 0, .28)); }
+.hero__body canvas { position: absolute; inset: 0; animation: flap .16s steps(1) infinite; }
+.hero__body .hero__b { animation-delay: -.08s; }
+
+/* gentle life all over the map; only transforms and opacity, so it stays light */
+.sun .rays { transform-origin: 100px 100px; animation: spin 40s linear infinite; }
+.cloud { animation: drift var(--s) linear var(--d) infinite alternate; }
+.palm { transform-origin: 50% 100%; animation: sway 4.5s ease-in-out var(--d) infinite alternate; }
+.swing { transform-origin: 50% 8%; animation: sway 3.6s ease-in-out infinite alternate; }
+.flit { animation: flit var(--s) ease-in-out var(--d) infinite; }
+.flit .wing { transform-origin: 22px 18px; animation: wing .3s ease-in-out infinite alternate; }
+.buzz { animation: buzz var(--s) linear var(--d) infinite; }
+.buzz .flap { transform-origin: 17px 10px; animation: wing .14s linear infinite alternate; }
+.ripple { opacity: 0; animation: ripple 3s ease-out var(--d) infinite; }
+.twinkle { animation: twinkle 2.4s ease-in-out var(--d) infinite; }
+.petal { animation: fall var(--s) linear var(--d) infinite; }
+.smoke { opacity: 0; animation: smoke 4s ease-out var(--d) infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drift { from { transform: translateX(-90px); } to { transform: translateX(160px); } }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.sign h3 { transform-origin: 50% 0; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+@keyframes halo { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes flap { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes wing { from { transform: scaleX(1); } to { transform: scaleX(.45); } }
+@keyframes flit { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(55px, -38px) rotate(12deg); } 50% { transform: translate(95px, 14px) rotate(-8deg); } 75% { transform: translate(34px, 42px) rotate(6deg); } }
+@keyframes buzz { 0% { transform: translate(0, 0); } 25% { transform: translate(34px, -20px); } 50% { transform: translate(70px, 0) scaleX(-1); } 75% { transform: translate(34px, 20px) scaleX(-1); } 100% { transform: translate(0, 0); } }
+@keyframes ripple { 0% { transform: scale(.3); opacity: 0; } 30% { opacity: .9; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes twinkle { 0%, 100% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes fall { from { transform: translate(0, -60px) rotate(0); opacity: 0; } 15%, 80% { opacity: 1; } to { transform: translate(70px, 260px) rotate(320deg); opacity: 0; } }
+@keyframes smoke { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 25% { opacity: .9; } 100% { transform: translate(34px, -110px) scale(1.7); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { .world * { animation: none !important; } .hero__body .hero__b { display: none; } .ripple, .twinkle, .smoke, .petal { display: none; } }

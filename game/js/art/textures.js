@@ -110,9 +110,9 @@ export function makeTextures(scene) {
 }
 
 // A small canvas for HTML cards and lists.
-export function icon(name, size = 96) {
+export function icon(name, size = 96, flap = 0) {
   const map = { bee: 'bee0', queen: 'queen', drone: 'drone', comb: 'cell-capped', egg: 'cell-egg', larva: 'cell-larva', wax: 'wax', flower: 'flowerRed', pollen: 'puff', drop: 'drop', resin: 'log', honey: 'cell-honey' };
-  const [w, h, draw] = SPEC[map[name] || 'bee0'];
+  const [w, h, draw] = SPEC[flap ? 'bee1' : map[name] || 'bee0'];
   const c = document.createElement('canvas'), k = size / Math.max(w, h), dpr = Math.min(window.devicePixelRatio || 1, 2);
   c.width = w * k * dpr; c.height = h * k * dpr; c.style.width = w * k + 'px'; c.style.height = h * k + 'px';
   const g = c.getContext('2d'); g.scale(k * dpr, k * dpr); draw(g, w, h); c.setAttribute('aria-hidden', 'true');

@@ -5,6 +5,7 @@ import { LEVELS, BUILT } from '../content/levels.js';
 import { save, rank } from '../progress/save.js';
 import { icon } from '../art/textures.js';
 import { sfx } from '../audio/sfx.js';
+import { buildMap } from '../map/map.js';
 
 const root = () => document.getElementById('ui');
 let modals = 0, nav = {};
@@ -21,8 +22,11 @@ function el(tag, attrs = {}, ...kids) {
 const button = (label, run, cls = '') => el('button', { type: 'button', class: 'btn ' + cls, on: { click: () => { sfx.tap(); run(); } } }, label);
 const starRow = n => el('span', { class: 'stars', 'aria-label': `${n} of 3 stars` }, '★'.repeat(n), el('span', { class: 'stars__off' }, '★'.repeat(3 - n)));
 
+const mapLayer = () => document.getElementById('map');
+
 function screen(cls, ...kids) {
   modals = 0;
+  mapLayer().replaceChildren();
   const s = el('section', { class: 'screen ' + cls }, ...kids);
   root().replaceChildren(s);
   return s;
@@ -83,27 +87,16 @@ export const ui = {
         button(i < panels.length - 1 ? 'Next' : 'Begin', () => { if (i < panels.length - 1) this.intro(i + 1); else { save.set('introSeen', true); nav.map(); } }, 'btn--big')));
   },
 
+  // A full-window illustrated map, with a small floating header over it.
   map() {
-    const d = save.data;
-    let chapter = '';
-    const items = [];
-    for (const l of LEVELS) {
-      if (l.chapter !== chapter) { chapter = l.chapter; items.push(el('h3', {}, chapter)); }
-      const built = l.n <= BUILT, open = built && save.unlocked(l.n);
-      items.push(el('button', { type: 'button', class: 'level', disabled: !open, 'data-level': l.n, on: { click: () => this.brief(l) } },
-        el('span', { class: 'level__n' }, String(l.n)),
-        el('span', { class: 'level__t' }, l.title, el('small', {}, !built ? 'Coming soon' : !open ? `Finish level ${l.n - 1} to open` : save.done(l.n) ? 'Play again' : 'Ready')),
-        save.done(l.n) ? starRow(save.stars(l.n)) : null));
-    }
-    const total = Object.keys(CARDS).length;
+    const d = save.data, total = Object.keys(CARDS).length;
     screen('map',
       el('header', { class: 'map__top' },
         el('p', {}, el('strong', {}, rank(d.xp)), ` · ${d.xp} XP · ${save.totalStars()} ★`),
         el('div', {},
           button(`Cards ${d.cards.length}/${total}`, () => this.collection(), 'btn--small'),
-          button(d.sound ? 'Sound on' : 'Sound off', () => { save.set('sound', !save.data.sound); this.map(); }, 'btn--small'))),
-      el('div', { class: 'map__list' }, items,
-        el('button', { type: 'button', class: 'quiet', on: { click: () => this.confirmReset() } }, 'Start again from the beginning')));
+          button(d.sound ? 'Sound on' : 'Sound off', () => { save.set('sound', !save.data.sound); this.map(); }, 'btn--small'))));
+    buildMap(mapLayer(), l => this.brief(l), () => this.confirmReset());
   },
 
   async brief(l) {
