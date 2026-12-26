@@ -1,20 +1,25 @@
 // The living hive behind the menus: more comb, bees and flowers appear as levels are finished.
 import { makeTextures } from '../art/textures.js';
+import { makeScenery } from '../art/scenery.js';
 import { save } from '../progress/save.js';
 
 export default class HomeScene extends Phaser.Scene {
   constructor() { super('home'); }
 
   create() {
-    makeTextures(this);
+    makeTextures(this); makeScenery(this);
     const w = this.scale.width, h = this.scale.height, done = save.completedCount();
-    const g = this.add.graphics();
-    g.fillGradientStyle(0x7db9ea, 0x7db9ea, 0xfdeeb8, 0xfdeeb8, 1).fillRect(0, 0, w, h);
-    g.fillStyle(0xfff3b0, 0.9).fillCircle(w - 90, 110, 46);
-    g.fillStyle(0x2f7d38).fillEllipse(w * 0.2, h * 0.46, w * 1.1, 190).fillEllipse(w * 0.85, h * 0.47, w, 160);
-    g.fillStyle(0x0f4825).fillRect(0, h * 0.47, w, h * 0.53);
+    const g = this.add.graphics(), shore = h * 0.47;
+    g.fillGradientStyle(0x2fd6ee, 0x2fd6ee, 0xd7f3ff, 0xd7f3ff, 1).fillRect(0, 0, w, shore);
+    g.fillStyle(0xfff2a6).fillCircle(w - 90, 110, 46);
+    for (let x = 0, i = 0; x < w + 100; x += 115, i++) this.add.image(x, shore - 150 - (i % 3) * 18, 'cloud').setScale(0.8 + (i % 2) * 0.25);
+    const sea = this.add.graphics();
+    [[0x8bf6f3, 110], [0x4bf2fc, 98], [0x32d6f6, 72], [0x29bdf2, 40]].forEach(([col, up]) => sea.fillStyle(col).fillRect(0, shore - up, w, up));
+    this.add.tileSprite(0, shore - 250, w, 260, 'jungle').setOrigin(0);
+    this.add.graphics().fillStyle(0x915146).fillRect(0, shore, w, h - shore);
+    this.add.tileSprite(0, shore, w, Math.min(256, h - shore), 'ground').setOrigin(0);
     // hanging branch and comb
-    g.lineStyle(16, 0x5a3a12).lineBetween(0, 70, w * 0.66, 112);
+    this.add.graphics().lineStyle(16, 0x9a5f45).lineBetween(0, 70, w * 0.66, 112);
     const cells = [[0, 0], [-1, 0.5], [1, 0.5], [0, 1], [-1, 1.5], [1, 1.5], [0, 2], [-2, 1], [2, 1], [-2, 2], [2, 2], [-1, 2.5], [1, 2.5], [0, 3], [-2, 0], [2, 0]];
     const count = Math.min(cells.length, 6 + done * 3);
     const states = ['honey', 'capped', 'larva', 'pollen', 'capped', 'empty'];

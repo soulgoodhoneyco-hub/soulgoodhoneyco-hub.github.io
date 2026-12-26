@@ -11,18 +11,18 @@ function crown(g) { // coconut palm head, pivot at the centre
   const c = 130;
   [-3.05, -2.5, -1.9, -1.25, -0.6, -0.05, 0.55, 2.6].forEach((a, i) => {
     const ex = c + Math.cos(a) * 122, ey = c + Math.sin(a) * 90 + 34, mx = c + Math.cos(a) * 68, my = c + Math.sin(a) * 80 - 20;
-    g.beginPath(); g.moveTo(c, c); g.quadraticCurveTo(mx, my, ex, ey); g.lineWidth = 4; g.strokeStyle = '#1d5b2a'; g.stroke();
+    g.beginPath(); g.moveTo(c, c); g.quadraticCurveTo(mx, my, ex, ey); g.lineWidth = 4; g.strokeStyle = '#1f5a4a'; g.stroke();
     for (let k = 1; k < 13; k++) {
       const t = k / 13, u = 1 - t, x = u * u * c + 2 * u * t * mx + t * t * ex, y = u * u * c + 2 * u * t * my + t * t * ey;
       const dir = Math.atan2(2 * u * (my - c) + 2 * t * (ey - my), 2 * u * (mx - c) + 2 * t * (ex - mx));
-      [-1, 1].forEach(s => leaf(g, x, y, 34 * (1 - t * 0.55), 6, dir + s * 1.05, i % 2 ? '#2e8b3c' : '#3fa34a'));
+      [-1, 1].forEach(s => leaf(g, x, y, 34 * (1 - t * 0.55), 6, dir + s * 1.05, i % 2 ? '#2f8a62' : '#48ad6e'));
     }
   });
   [[-12, 6], [8, 12], [2, -2]].forEach(([x, y]) => ell(g, c + x, c + y, 11, 12, '#8a6a22'));
 }
-function trunk(g, w, h) { poly(g, [14, h, 26, 0, 38, 0, 52, h], '#8a5f33'); for (let y = 14; y < h; y += 22) line(g, [18, y, 46, y + 4], 3, '#6a4522'); }
+function trunk(g, w, h) { poly(g, [14, h, 26, 0, 38, 0, 52, h], '#9a5f45'); for (let y = 14; y < h; y += 22) line(g, [18, y, 46, y + 4], 3, '#6e3f33'); }
 function bush(g) {
-  for (let i = 0; i < 46; i++) { const a = i * 2.399, d = 8 + (i % 9) * 7; leaf(g, 90 + Math.cos(a) * d, 70 + Math.sin(a) * d * 0.6, 30, 11, a, ['#2f8a3b', '#47a945', '#236f33'][i % 3]); }
+  for (let i = 0; i < 46; i++) { const a = i * 2.399, d = 8 + (i % 9) * 7; leaf(g, 90 + Math.cos(a) * d, 70 + Math.sin(a) * d * 0.6, 30, 11, a, ['#4f9a2c', '#8cc63f', '#2f7d33'][i % 3]); }
 }
 function vine(g, w) {
   g.beginPath(); g.moveTo(w / 2, 0); g.bezierCurveTo(w / 2 - 20, 60, w / 2 + 22, 120, w / 2, 190); g.lineWidth = 4; g.strokeStyle = '#3d6a24'; g.stroke();
@@ -30,24 +30,37 @@ function vine(g, w) {
 }
 function tuft(g) { for (let i = 0; i < 11; i++) line(g, [40 + (i - 5) * 3, 46, 40 + (i - 5) * 7, 8 + Math.abs(i - 5) * 4], 4, i % 2 ? '#5fb63c' : '#3f9a32'); }
 function cloud(g) { [[60, 70, 42], [105, 52, 48], [160, 62, 40], [200, 78, 28], [30, 84, 26]].forEach(p => ell(g, p[0], p[1], p[2], p[2] * 0.8, '#fff')); g.fillStyle = '#fff'; g.fillRect(30, 76, 172, 34); ell(g, 115, 108, 100, 8, '#e3f4ff'); }
-function hills(g, w, h) {
-  const band = (base, amp, k, col) => { g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) g.lineTo(x, base + Math.sin(x / w * TAU * k) * amp + Math.sin(x / w * TAU * (k * 3 + 1)) * amp * 0.3); g.lineTo(w, h); g.fillStyle = col; g.fill(); };
-  band(90, 36, 2, '#7fc6b4'); band(150, 30, 3, '#4f9f86');
-  for (let i = 0; i < 34; i++) { const x = (i * 97) % w, y = 146 + Math.sin(x / w * TAU * 3) * 30; ell(g, x, y, 20 + i % 3 * 8, 16 + i % 2 * 8, '#458f79'); }
+// Teal jungle mounds with palm silhouettes, tileable, with gaps where the sea shows through.
+function jungle(g, w, h) {
+  const at = fn => [-w, 0, w].forEach(o => fn(o));
+  const mound = (cx, top, rx, base, leafA, leafB) => at(o => {
+    for (let y = top; y < h; y += 13) {
+      const half = rx * Math.min(1, 0.35 + (y - top) / (h - top));
+      for (let x = -half; x <= half; x += 15) { const j = Math.abs(Math.round(x * 7 + y * 3 + cx)); ell(g, cx + o + x + j % 9 - 4, y + j % 11, 13, 11, j % 4 ? base : j % 8 ? leafA : leafB); }
+    }
+  });
+  const palm = (x, y, col) => at(o => {
+    line(g, [x + o - 8, y + 80, x + o, y], 7, col);
+    [-2.9, -2.3, -1.2, -0.3, 0.35, 2.7].forEach(a => leaf(g, x + o, y, 44, 9, a, col));
+  });
+  palm(96, 62, '#3f7f7c'); palm(372, 92, '#3f7f7c');
+  mound(60, 100, 92, '#4f9a94', '#62b0a4', '#3f8a86'); mound(350, 130, 104, '#4f9a94', '#62b0a4', '#3f8a86');
+  palm(208, 104, '#2c4c57');
+  mound(170, 168, 100, '#36716b', '#4eb09e', '#2c4c57'); mound(468, 160, 82, '#36716b', '#4eb09e', '#2c4c57');
+  mound(276, 232, 90, '#2c4c57', '#36716b', '#314e5c'); mound(40, 236, 80, '#2c4c57', '#36716b', '#314e5c');
 }
-function ground(g, w, h) { // laterite earth with a grass lip
-  g.fillStyle = '#a5542f'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 70; i++) ell(g, (i * 73) % w, 30 + (i * 131) % (h - 34), 3 + i % 4, 2 + i % 3, i % 2 ? '#8c4426' : '#bd6a3c');
-  g.fillStyle = '#4ea52f'; g.fillRect(0, 0, w, 20); g.fillStyle = '#86cf45'; g.fillRect(0, 0, w, 8);
-  for (let x = 0; x < w; x += 20) poly(g, [x, 18, x + 10, 32, x + 20, 18], '#4ea52f');
+function ground(g, w, h) { // warm terracotta earth with a bright grass lip
+  g.fillStyle = '#b46b52'; g.fillRect(0, 0, w, h);
+  for (let y = 46; y < h; y += 16) { g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x / w * TAU * 8 + y) * 2.5); g.lineWidth = 3; g.strokeStyle = y > 150 ? '#915146' : '#aa644f'; g.stroke(); }
+  for (let i = 0; i < 26; i++) ell(g, (i * 73) % w, 46 + (i * 131) % (h - 52), 3 + i % 3, 2 + i % 2, i % 2 ? '#915146' : '#c98064');
+  grassCap(g, w);
 }
-function waxFloor(g, w, h) {
-  g.fillStyle = '#c98a17'; g.fillRect(0, 0, w, h);
-  for (let j = 0; j < 8; j++) for (let i = 0; i <= 8; i++) { const x = i * 32 + (j % 2) * 16, y = 22 + j * 28; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + TAU / 12; g.lineTo(x + Math.cos(a) * 17, y + Math.sin(a) * 17); } g.closePath(); g.fillStyle = (i + j) % 3 ? '#b87a10' : '#a66b0a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#e3ab33'; g.stroke(); }
-  g.fillStyle = '#f2c75c'; g.fillRect(0, 0, w, 10);
+function grassCap(g, w) {
+  g.fillStyle = '#76a21f'; g.fillRect(0, 0, w, 24);
+  for (let x = 0; x < w; x += 16) { ell(g, x + 8, 23, 9, 9, '#76a21f'); g.beginPath(); g.arc(x + 8, 24, 9, 0, Math.PI); g.lineWidth = 3; g.strokeStyle = '#23720f'; g.stroke(); }
+  g.fillStyle = '#a8d63a'; g.fillRect(0, 0, w, 8); g.fillStyle = '#d3f26a'; for (let x = 4; x < w; x += 24) g.fillRect(x, 2, 10, 3);
 }
 function stump(g, w, h) { g.fillStyle = '#7a5130'; g.fillRect(8, 16, w - 16, h - 16); for (let x = 18; x < w - 12; x += 16) line(g, [x, 24, x + 3, h], 3, '#5d3b20'); ell(g, w / 2, 16, w / 2 - 8, 14, '#c99a5b'); ell(g, w / 2, 16, w / 4, 7, '#a97c42'); }
-function waxWall(g, w, h) { waxFloor(g, w, h); g.strokeStyle = '#f2c75c'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); }
 
 function hornet(g, f) { // head faces left
   [-1, 1].forEach(s => ell(g, 62 + s * 10, 22 + f * 12, 26, 10, 'rgba(235,245,255,.75)', s * 0.5));
@@ -99,7 +112,7 @@ function gem(g) {
 
 const SPEC = {
   crown: [260, 260, crown], trunk: [66, 260, trunk], bush: [180, 140, bush], vine: [80, 200, vine], tuft: [80, 48, tuft], cloud: [230, 120, cloud],
-  hills: [512, 260, hills], ground: [256, 256, ground], waxfloor: [256, 256, waxFloor], stump: [90, 300, stump], wall: [90, 600, waxWall],
+  jungle: [512, 300, jungle], ground: [256, 256, ground], stump: [90, 300, stump], earth: [96, 256, (g, w, h) => ground(g, w, h)], cap: [96, 36, (g, w) => grassCap(g, w)],
   hornet0: [124, 84, g => hornet(g, 0)], hornet1: [124, 84, g => hornet(g, 1)], eater0: [160, 90, g => beeEater(g, 0)], eater1: [160, 90, g => beeEater(g, 1)],
   dfly0: [140, 70, g => dragonfly(g, 0)], dfly1: [140, 70, g => dragonfly(g, 1)], mantis0: [124, 100, g => mantis(g, 0)], mantis1: [124, 100, g => mantis(g, 1)],
   frog0: [110, 76, g => frog(g, 0)], frog1: [110, 76, g => frog(g, 1)], ant0: [68, 44, g => ant(g, 0)], ant1: [68, 44, g => ant(g, 1)],

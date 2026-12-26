@@ -46,7 +46,7 @@ export class SideScene extends Phaser.Scene {
     this.foes = (m.foes || []).map(f => this.foe(f));
     this.flags = (m.flags || []).map(x => ({ x, img: this.add.image(x, this.ground - 60, 'flagpole').setDepth(5).setTint(0x999999) }));
     this.goalX = m.length - 190;
-    this.drawGoal(m.theme);
+    this.drawGoal();
 
     this.bee = this.add.image(140, this.y(150), 'bee0').setDepth(20).setScale(0.75);
     this.cameras.main.startFollow(this.bee, true, still ? 1 : 0.14, 1, -Math.round(s.w * 0.16), 0);
@@ -68,51 +68,53 @@ export class SideScene extends Phaser.Scene {
   backdrop(theme) {
     const w = this.scale.width, h = this.scale.height, L = this.m.length, gy = this.ground;
     const hive = theme === 'hive';
+    // One bright daylight world: turquoise sky, sea, teal jungle and warm earth.
     const sky = this.add.graphics().setScrollFactor(0).setDepth(-10);
-    if (hive) sky.fillGradientStyle(0x2a1604, 0x2a1604, 0x8a560f, 0x8a560f, 1).fillRect(0, 0, w, h);
-    else sky.fillGradientStyle(0x49c6f2, 0x49c6f2, 0xd9f6ff, 0xd9f6ff, 1).fillRect(0, 0, w, h);
+    sky.fillGradientStyle(0x2fd6ee, 0x2fd6ee, 0xd7f3ff, 0xd7f3ff, 1).fillRect(0, 0, w, gy - 160);
+    this.add.circle(w - 80, 190, 52, 0xfff2a6).setScrollFactor(0).setDepth(-9.5);
     this.drift = [];
+    this.clouds = [0, 1, 2, 3].map(i => ({ img: this.add.image((i * 260) % (w + 200), 170 + (i * 83) % 190, 'cloud').setScrollFactor(0).setDepth(-9).setScale(0.6 + (i % 3) * 0.25).setAlpha(0.95), speed: 7 + i * 4 }));
+    // a bank of cloud resting on the horizon
+    for (let x = 0, i = 0; x < w + 120; x += 120, i++) this.add.image(x, gy - 195 - (i % 3) * 16, 'cloud').setScrollFactor(0).setDepth(-8.8).setScale(0.8 + (i % 2) * 0.25).setAlpha(0.85);
+    [[0x8bf6f3, 170], [0x4bf2fc, 156], [0x32d6f6, 126], [0x29bdf2, 84]].forEach(([col, up]) => this.add.rectangle(0, gy - up, w, up, col).setOrigin(0).setScrollFactor(0).setDepth(-8.5));
+    for (let i = 0; i < 24; i++) { const s = this.add.rectangle((i * 137) % w, gy - 162 + (i * 29) % 120, 24 + i % 3 * 10, 3, 0xe9fbff).setScrollFactor(0).setDepth(-8.4); if (!still) this.tweens.add({ targets: s, alpha: 0.1, x: s.x + 22, duration: 900 + i * 70, yoyo: true, repeat: -1 }); }
+    this.far = this.add.tileSprite(0, gy - 290, w, 300, 'jungle').setOrigin(0).setScrollFactor(0).setDepth(-8);
+    for (let x = 90, i = 0; x < L; x += 400 + (i % 3) * 90, i++) {
+      const tall = 200 + (i * 53) % 130, sf = 0.75;
+      this.add.image(x, gy, 'trunk').setOrigin(0.5, 1).setDisplaySize(48, tall).setScrollFactor(sf, 1).setDepth(-6);
+      this.sway(this.add.image(x, gy - tall, 'crown').setScrollFactor(sf, 1).setDepth(-5.5), 4, 1700 + (i % 4) * 260, i * 130);
+    }
     if (hive) {
-      this.far = this.add.tileSprite(0, 0, w, h, 'comb').setOrigin(0).setScrollFactor(0).setDepth(-9).setAlpha(0.3);
-      for (let x = 120, i = 0; x < L; x += 250, i++) {
-        const c = this.add.container(x, -10).setDepth(-6).setScrollFactor(0.7, 1);
+      // Home: open comb hanging in the sun, with sisters busy around it.
+      for (let x = 220, i = 0; x < L; x += 430, i++) {
+        const c = this.add.container(x, 110).setDepth(-4).setScrollFactor(0.8, 1);
         const n = 2 + i % 3;
-        for (let k = 0; k < n * 3; k++) c.add(this.add.image((k % 3 - 1) * 46, 30 + Math.floor(k / 3) * 54 + (k % 3 === 1 ? 27 : 0), 'cell-' + ['honey', 'capped', 'pollen', 'empty', 'larva'][(k + i) % 5]).setScale(0.6));
+        c.add(this.add.rectangle(0, 8, 190, 20, 0x9a5f45));
+        for (let k = 0; k < n * 3; k++) c.add(this.add.image((k % 3 - 1) * 46, 40 + Math.floor(k / 3) * 54 + (k % 3 === 1 ? 27 : 0), 'cell-' + ['honey', 'capped', 'pollen', 'empty', 'larva'][(k + i) % 5]).setScale(0.6));
         this.sway(c, 2.5, 2200 + (i % 3) * 300, i * 120);
       }
-      // sisters busy in the background
-      for (let x = 200, i = 0; x < L * 0.8; x += 170, i++) this.drift.push({ img: this.add.image(x, gy - 90 - (i * 71) % 300, 'bee0').setScale(0.3).setAlpha(0.65).setScrollFactor(0.8, 1).setDepth(-5), x, y: gy - 90 - (i * 71) % 300, a: i });
-    } else {
-      this.add.circle(w - 80, 190, 52, 0xfff2a6).setScrollFactor(0).setDepth(-9.5);
-      this.clouds = [0, 1, 2, 3].map(i => ({ img: this.add.image((i * 260) % (w + 200), 170 + (i * 83) % 190, 'cloud').setScrollFactor(0).setDepth(-9).setScale(0.6 + (i % 3) * 0.25).setAlpha(0.95), speed: 7 + i * 4 }));
-      this.add.rectangle(0, gy - 130, w, 140, 0x2fb3d9).setOrigin(0).setScrollFactor(0).setDepth(-8.5);
-      for (let i = 0; i < 16; i++) { const g = this.add.rectangle((i * 137) % w, gy - 120 + (i * 29) % 100, 26, 3, 0xe9fbff).setScrollFactor(0).setDepth(-8.4); if (!still) this.tweens.add({ targets: g, alpha: 0.1, x: g.x + 20, duration: 900 + i * 90, yoyo: true, repeat: -1 }); }
-      this.far = this.add.tileSprite(0, gy - 250, w, 260, 'hills').setOrigin(0).setScrollFactor(0).setDepth(-8);
-      for (let x = 90, i = 0; x < L; x += 260 + (i % 3) * 70, i++) {
-        const tall = 190 + (i * 53) % 130, sf = 0.75;
-        this.add.image(x, gy, 'trunk').setOrigin(0.5, 1).setDisplaySize(52, tall).setScrollFactor(sf, 1).setDepth(-6);
-        this.sway(this.add.image(x, gy - tall, 'crown').setScrollFactor(sf, 1).setDepth(-5.5), 4, 1700 + (i % 4) * 260, i * 130);
-      }
+      for (let x = 200, i = 0; x < L * 0.85; x += 260, i++) this.drift.push({ img: this.add.image(x, gy - 90 - (i * 71) % 300, 'bee0').setScale(0.3).setScrollFactor(0.85, 1).setDepth(-3.5), x, y: gy - 90 - (i * 71) % 300, a: i });
     }
     for (let x = 40, i = 0; x < L; x += 210 + (i % 4) * 40, i++) {
-      if (!hive) this.sway(this.add.image(x, gy + 6, 'bush').setOrigin(0.5, 0.95).setDepth(-3).setScale(0.6 + (i % 3) * 0.2), 2.5, 1300 + (i % 5) * 180, i * 90);
-      this.sway(this.add.image(x + 90, -14, 'vine').setOrigin(0.5, 0).setDepth(14).setScale(0.8 + (i % 3) * 0.3).setAlpha(hive ? 0.55 : 1), 7, 1500 + (i % 4) * 230, i * 110);
+      this.sway(this.add.image(x, gy + 6, 'bush').setOrigin(0.5, 0.95).setDepth(-3).setScale(0.6 + (i % 3) * 0.2), 2.5, 1300 + (i % 5) * 180, i * 90);
+      this.sway(this.add.image(x + 90, -14, 'vine').setOrigin(0.5, 0).setDepth(14).setScale(0.8 + (i % 3) * 0.3), 7, 1500 + (i % 4) * 230, i * 110);
     }
-    this.add.tileSprite(0, gy - 6, L, h - gy + 6, hive ? 'waxfloor' : 'ground').setOrigin(0).setDepth(2);
-    if (!hive) for (let x = 20, i = 0; x < L; x += 64 + (i % 5) * 17, i++) this.sway(this.add.image(x, gy, 'tuft').setOrigin(0.5, 0.95).setDepth(12).setScale(0.55 + (i % 3) * 0.2), 9, 800 + (i % 6) * 110, i * 40);
-    // falling leaves or drifting wax light
+    this.add.tileSprite(0, gy - 6, L, h - gy + 6, 'ground').setOrigin(0).setDepth(2);
+    for (let x = 20, i = 0; x < L; x += 64 + (i % 5) * 17, i++) this.sway(this.add.image(x, gy, 'tuft').setOrigin(0.5, 0.95).setDepth(12).setScale(0.55 + (i % 3) * 0.2), 9, 800 + (i % 6) * 110, i * 40);
+    // falling leaves
     this.motes = [];
-    for (let i = 0; i < (still ? 0 : 16); i++) this.motes.push({ img: this.add.image((i * 137) % w, (i * 211) % h, hive ? 'mote' : 'leaf').setScrollFactor(0).setDepth(15).setAlpha(hive ? 0.6 : 0.95).setScale(0.6 + (i % 3) * 0.3), a: i, v: hive ? -16 - i % 5 * 5 : 30 + i % 5 * 11 });
+    for (let i = 0; i < (still ? 0 : 16); i++) this.motes.push({ img: this.add.image((i * 137) % w, (i * 211) % h, 'leaf').setScrollFactor(0).setDepth(15).setAlpha(0.95).setScale(0.6 + (i % 3) * 0.3), a: i, v: 30 + i % 5 * 11 });
   }
 
   // Obstacles: a stump or comb wall from the ground (top = its height) or hanging from above (gap = clearance under it).
   block(b) {
-    const hive = this.m.theme === 'hive', w = b.w || 80;
+    const w = b.w || 80;
     const r = b.gap !== undefined
       ? new Phaser.Geom.Rectangle(b.x - w / 2, -40, w, this.y(b.gap) + 40)
       : new Phaser.Geom.Rectangle(b.x - w / 2, this.y(b.top), w, b.top * this.k + 10);
-    this.add.tileSprite(r.x, r.y, w, r.height, hive ? 'wall' : 'stump').setOrigin(0).setDepth(4);
-    if (b.gap !== undefined) this.sway(this.add.image(b.x, r.bottom - 8, hive ? 'cell-honey' : 'bush').setDepth(5).setScale(hive ? 0.9 : 0.75), 3, 1400);
+    this.add.tileSprite(r.x, r.y, w, r.height, b.gap !== undefined ? 'stump' : 'earth').setOrigin(0).setDepth(4);
+    if (b.gap === undefined) this.add.tileSprite(r.x - 5, r.y - 4, w + 10, 36, 'cap').setOrigin(0).setDepth(4.2);
+    if (b.gap !== undefined) this.sway(this.add.image(b.x, r.bottom - 8, 'bush').setDepth(5).setScale(0.75), 3, 1400);
     return r;
   }
 
@@ -162,17 +164,12 @@ export class SideScene extends Phaser.Scene {
   }
   place(img, key, x, y, hx, hy, r) { img.setTexture(key).setPosition(x, y); return { x: hx, y: hy, r }; }
 
-  drawGoal(theme) {
+  drawGoal() {
     const x = this.goalX + 40;
-    if (theme === 'hive') {
-      this.add.ellipse(x + 30, this.y(170), 210, 340, 0xfff0b0, 0.55).setDepth(3);
-      this.add.ellipse(x + 30, this.y(170), 150, 280, 0xbfe9ff, 0.9).setDepth(3.1);
-    } else {
-      this.add.image(x + 90, this.ground, 'trunk').setOrigin(0.5, 1).setDisplaySize(150, this.ground).setDepth(3);
-      this.add.ellipse(x + 70, this.y(190), 90, 140, 0x2a1604).setDepth(4);
-    }
+    this.add.image(x + 90, this.ground, 'trunk').setOrigin(0.5, 1).setDisplaySize(150, this.ground).setDepth(3);
+    this.add.ellipse(x + 70, this.y(190), 90, 140, 0x2a1604).setDepth(4);
     this.guards = [0, 1, 2, 3, 4].map(i => ({ img: this.add.image(x + 30, this.y(170), 'guard').setDepth(12).setScale(0.34), a: i * 1.26 }));
-    this.add.text(x + 30, this.y(380), theme === 'hive' ? 'Way out' : 'Home hive', { fontFamily: 'Playfair Display, serif', fontSize: '34px', color: '#fff', stroke: '#17160f', strokeThickness: 6 }).setOrigin(0.5).setDepth(9);
+    this.add.text(x + 30, this.y(380), 'Home hive', { fontFamily: 'Playfair Display, serif', fontSize: '34px', color: '#fff', stroke: '#17160f', strokeThickness: 6 }).setOrigin(0.5).setDepth(9);
   }
 
   status() {

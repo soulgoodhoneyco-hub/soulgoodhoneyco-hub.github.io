@@ -30,22 +30,22 @@ function hill(y, col, edge, amp, phase) {
 
 function background() {
   const r = rng(77), out = [];
-  out.push(`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db6ee"/><stop offset=".6" stop-color="#cdeaf6"/><stop offset="1" stop-color="#ffe9b0"/></linearGradient></defs>`);
+  out.push(`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fd6ee"/><stop offset=".6" stop-color="#8bf6f3"/><stop offset="1" stop-color="#d7f3ff"/></linearGradient></defs>`);
   out.push(`<rect width="${W}" height="${H}" fill="url(#sky)"/>`);
   // far mountains, then the four lands from top to bottom
-  out.push('<path d="M0 520L190 300L330 430L560 190L760 420L930 270L1130 450L1360 240L1600 470V700H0Z" fill="#8fc3b4"/><path d="M0 560L240 400L450 520L700 350L980 540L1240 390L1600 560V700H0Z" fill="#6fae8c"/>');
-  out.push(hill(560, '#8fcf6a', '#6fb14f', 46, 0));
-  out.push(hill(1120, '#f3c35a', '#d99f2e', 70, 260));
-  out.push(hill(1780, '#69bd55', '#4a9a3d', 56, 90));
-  out.push(hill(2470, '#3f8f45', '#2b7436', 74, 400));
+  out.push('<path d="M0 520L190 300L330 430L560 190L760 420L930 270L1130 450L1360 240L1600 470V700H0Z" fill="#4eb09e"/><path d="M0 560L240 400L450 520L700 350L980 540L1240 390L1600 560V700H0Z" fill="#36716b"/>');
+  out.push(hill(560, '#a8d63a', '#76a21f', 46, 0));
+  out.push(hill(1120, '#ffc94a', '#e0962a', 70, 260));
+  out.push(hill(1780, '#8cc63f', '#5f9a22', 56, 90));
+  out.push(hill(2470, '#5cab34', '#23720f', 74, 400));
   // honeycomb patterns on the golden hills
   for (let i = 0; i < 60; i++) {
     const cx = r() * W, cy = 1180 + r() * 520, s = 16 + r() * 18;
     out.push(`<path d="M${cx + s} ${cy}L${cx + s / 2} ${cy + s * .87}L${cx - s / 2} ${cy + s * .87}L${cx - s} ${cy}L${cx - s / 2} ${cy - s * .87}L${cx + s / 2} ${cy - s * .87}Z" fill="${r() > .5 ? '#f8d273' : '#e9b03f'}" stroke="#d99f2e" stroke-width="3"/>`);
   }
   // water: a garden pond and a village backwater with a canoe
-  out.push('<path d="M560 2185q70-58 190-30q70 30 10 70q-90 40-190 8q-50-22-10-48z" fill="#59b7e8" stroke="#e8d9a8" stroke-width="12"/>');
-  out.push('<path d="M-20 850q260-90 470 10q120 80 80 190q-60 80-280 40q-160-30-270 10z" fill="#4aa9de" stroke="#e8d9a8" stroke-width="14"/><path d="M1200 660q190-40 420 30v180q-200-70-360-20q-120-70-60-190z" fill="#4aa9de" stroke="#e8d9a8" stroke-width="14"/>');
+  out.push('<path d="M560 2185q70-58 190-30q70 30 10 70q-90 40-190 8q-50-22-10-48z" fill="#32d6f6" stroke="#c98064" stroke-width="12"/>');
+  out.push('<path d="M-20 850q260-90 470 10q120 80 80 190q-60 80-280 40q-160-30-270 10z" fill="#29bdf2" stroke="#c98064" stroke-width="14"/><path d="M1200 660q190-40 420 30v180q-200-70-360-20q-120-70-60-190z" fill="#29bdf2" stroke="#c98064" stroke-width="14"/>');
   out.push('<path d="M300 960q70 38 190 0q-12 40-92 42q-74 0-98-42z" fill="#8a5a2b" stroke="#4a2c10" stroke-width="4"/>');
   // grass, flowers, bushes and rocks everywhere the trail is not
   const colours = ['#e0344a', '#ff8a3d', '#fff', '#9a5bd0', '#ff5a9a'];
