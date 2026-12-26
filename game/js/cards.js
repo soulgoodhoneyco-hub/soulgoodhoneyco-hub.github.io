@@ -85,3 +85,12 @@ export const CARDS = {
     fact: 'Bees are not the only pollinators.',
     more: 'Wind, birds, bats, butterflies and many other insects also carry pollen.' }
 };
+// One short fact for each gold gem, three to a stage. All are taken from the sourced cards above.
+export const GEM_FACTS = {
+  sidr: ['The Indian hive bee is smaller than the western honeybee.', 'If the queen’s scent disappears, workers start raising a new queen.', 'Every honeybee you see gathering at a flower is a female.'],
+  litchi: ['Stored pollen is often called bee bread.', 'Nectar sweetness varies a lot from plant to plant.', 'Bees are not the only pollinators.'],
+  wild: ['Bees make the wax for their comb themselves.', 'A bee grows in four stages: egg, larva, pupa, adult.', 'Bees groom themselves and each other.'],
+  amla: ['A bee’s three small eyes are called ocelli.', 'Big eyes help a male bee, a drone, spot a queen in flight.', 'Asian hive bees fan with their heads pointing away from the entrance.'],
+  nuts: ['Every worker bee does different jobs as she grows older.', 'In southern Kerala, hive bees collect pollen from coconut palms and thottavadi.', 'Indian hive bees may leave their nest if food runs out.'],
+  puttu: ['Stingless bees store honey in little pots, not flat combs.', 'Bee-eaters are birds named after their favourite kind of meal.', 'Asian hive bees can trap a hornet in a ball of bees that heats up to about 46 degrees Celsius.']
+};

@@ -5,7 +5,7 @@ import { LIST, THEMES } from './stages.js';
 import { loadAll, stageArt, META, IMG } from './art.js';
 import { listen, read, release, mode } from './input.js';
 import { sfx, start as startAudio, music, toggle, isOn } from './audio.js';
-import { CARDS } from './cards.js';
+import { CARDS, GEM_FACTS } from './cards.js';
 import { SOURCES } from './sources.js';
 
 const $ = id => document.getElementById(id), KEY = 'sgh-guardian-2d', OPEN = document.documentElement.dataset.open === 'all';
@@ -15,7 +15,8 @@ const view = new View($('view')); let world = null, state = 'title', last = 0, t
 const TOUCHSAY = { 'Arrow keys or WASD to run, Space to jump. Jump again in the air!': 'Run with ◀ ▶ and jump with ▲. Tap ▲ again in the air!', 'J to punch, K to throw honey, Shift to dash.': '✊ punches, ✦ throws honey, » dashes.', 'Press down in the air to slam.': 'Press ▼ in the air to slam.', 'Endless boosters! Hold jump to rise, let go to sink.': 'Endless boosters! Hold ▲ to rise, let go to sink.', 'Boosters on! Hold jump and dodge the fountains.': 'Boosters on! Hold ▲ and dodge the fountains.' };
 const NOUN = { bee: ['bee', 'bees'], fruit: ['litchi', 'litchis'], nest: ['nest', 'nests'], ring: ['ring', 'rings'], lamp: ['lamp', 'lamps'], boss: ['Sorcerer', 'Sorcerer'] };
 
-function say(text) { const t = $('toast'); t.textContent = mode.touch ? TOUCHSAY[text] || text : text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1900 + text.length * 38); }
+let factEnd = 0, waiting = 0;
+function say(text, fact) { const now = performance.now(); clearTimeout(waiting); if (!fact && now < factEnd) { waiting = setTimeout(() => state === 'play' && say(text), factEnd - now); return; } if (fact) factEnd = now + 3600; const t = $('toast'); t.classList.toggle('beefact', !!fact); t.textContent = mode.touch ? TOUCHSAY[text] || text : text; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1900 + text.length * 38); }
 function hexes(n) { return [0, 1, 2].map(i => `<i class="${i < n ? '' : 'off'}"></i>`).join(''); }
 function pop(id) { const e = $(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 function hud(what) {
@@ -24,9 +25,9 @@ function hud(what) {
   if (!what || what === 'drops') $('drops').innerHTML = `<i class="dr"></i>${w.count}`; if (!what || what === 'gem') $('gems').innerHTML = hexes(w.gems); if (what) pop({ hp: 'hearts', goal: 'goal', drops: 'drops', gem: 'gems' }[what]);
 }
 const hooks = {
-  sfx: n => sfx[n]?.(), fx: (...a) => view.fx(...a), say,
+  sfx: n => sfx[n]?.(), fx: (...a) => view.fx(...a), say: text => say(text),
   on(k, v) {
-    if (['hp', 'goal', 'drops', 'gem'].includes(k)) hud(k); else if (k === 'jump') view.jump(); else if (k === 'power' && v) say({ fire: 'Triple honey!', jet: mode.touch ? 'Boosters! Hold ▲ to fly.' : 'Boosters! Hold jump to fly.', shield: 'Honey shield!' }[v]);
+    if (['hp', 'goal', 'drops', 'gem'].includes(k)) { hud(k); if (k === 'gem') say(GEM_FACTS[world.id][(v - 1) % 3], true); } else if (k === 'jump') view.jump(); else if (k === 'power' && v) say({ fire: 'Triple honey!', jet: mode.touch ? 'Boosters! Hold ▲ to fly.' : 'Boosters! Hold jump to fly.', shield: 'Honey shield!' }[v]);
     else if (k === 'missing') say(`${v} ${NOUN[world.info.goal][v > 1 ? 1 : 0]} still to find. A bee will carry you back.`); else if (k === 'down') { hud(); say('Back to the lamp. You can do this!'); }
     else if (k === 'boss') { $('boss').hidden = !v; music(world.id, !!v); if (v) { $('boss').firstElementChild.textContent = v.name; $('boss').querySelector('i').style.width = 100 * v.hp / v.max + '%'; say(v.name + '!'); } }
     else if (k === 'bosshp') $('boss').querySelector('i').style.width = 100 * Math.max(0, v.hp) / v.max + '%'; else if (k === 'clear') setTimeout(cleared, 2300);
@@ -53,7 +54,7 @@ async function enter(id) {
   try { await loadAll([...stageArt(id), 'hero', 'props', ...(id === 'puttu' ? ['boss'] : [])], f => { const w = document.querySelector('.wait'); if (w) w.textContent = `Loading ${Math.round(f * 100)}%`; }); } catch (e) { panel(id, `<h2>${T.name}</h2><p>The pictures did not load. Check your connection.</p>`); return buttons([['Try again', () => enter(id)], ['Back to the map', openMap, 'plain']]); }
   document.querySelector('.wait')?.remove(); buttons([['Go!', () => begin(id)]]);
 }
-function begin(id) { view.zoom = 1; view.size(); world = new World(id, hooks); view.enter(world); music(id); state = 'play'; show(''); $('hud').hidden = false; $('boss').hidden = true; $('pads').hidden = !mode.touch; hud(); $('view').focus?.(); last = 0; }
+function begin(id) { view.zoom = 1; view.size(); world = new World(id, hooks); view.enter(world); music(id); state = 'play'; show(''); $('hud').hidden = false; $('boss').hidden = true; $('pads').hidden = !mode.touch; factEnd = 0; hud(); $('view').focus?.(); last = 0; }
 function panel(id, html, jar) { const p = $('panel'); p.style.setProperty('--c', THEMES[id].ink); p.innerHTML = html; if (jar) p.prepend(jarPic(jar, 'jar')); p.scrollTop = 0; }
 function buttons(list) { const r = document.createElement('div'); r.className = 'row'; for (const [t, f, c] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = t; b.onclick = f; r.append(b); } $('panel').append(r); r.firstChild.focus({ preventScroll: true }); }
 function cleared() {
@@ -71,7 +72,7 @@ const idle = { x: 0 }; let slow = 0, frames = 0;
 function step(dt, inp) { const n = Math.max(1, Math.ceil(dt * 90)); for (let i = 0; i < n; i++) world.step(dt / n, i ? { ...inp, jumpP: false, punchP: false, dashP: false, downP: false } : inp); }
 function loop(now) {
   requestAnimationFrame(loop); if (document.hidden) { last = 0; return; } const raw = last ? (now - last) / 1000 : 0.016, dt = Math.min(raw, 0.05); last = now; if (!world || state === 'map' || state === 'load') return;
-  if (state === 'play') { step(dt, read()); frames++; slow += (raw > 0.024 ? 1 : 0); if (frames === 150) { if (slow > 75 && view.quality > 0.4) { view.quality *= 0.7; view.size(); view.pen = null; } frames = slow = 0; } } else if (state === 'title') { world.t += dt; }
+  if (state === 'play') { step(dt, read()); $('way').firstElementChild.style.width = `${Math.min(100, 100 * world.hero.x / world.gate)}%`; frames++; slow += (raw > 0.024 ? 1 : 0); if (frames === 150) { if (slow > 75 && view.quality > 0.4) { view.quality *= 0.7; view.size(); view.pen = null; } frames = slow = 0; } } else if (state === 'title') { world.t += dt; }
   if (state !== 'pause') view.draw(world, dt, state === 'title' ? { x: world.hero.x - (view.tall ? 0 : view.W * 0.22) } : {});
 }
 addEventListener('resize', () => { view.size(); view.pen = null; if (state === 'map' && drawn !== drawing()) openMap(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
