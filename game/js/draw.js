@@ -12,7 +12,7 @@ export class View {
   }
   enter(w) { this.w = w; this.th = THEMES[w.id]; this.id = w.id; this.parts = []; const h = w.hero; this.cam = { x: h.x + 200, y: h.y, look: 0 }; this.scenery(w); const p = this.c.createPattern(IMG[w.id + '_rock'], 'repeat'); p.setTransform(new DOMMatrix().scale(0.62)); this.rock = p; this.pen = null; this.tilt = 0; }
   scenery(w) { // trees along the way, always in the same place
-    const t = []; for (const s of w.segs) for (let x = s.x0 + 90; x < s.x1 - 70; x += 210 + hash(x) * 420) { if (Math.abs(x - w.gate) < 330 || (w.arena && x > w.arena[0] && x < w.arena[1])) continue; t.push({ x, k: hash(x * 3) < 0.55 ? 'tree0' : 'tree1', s: 0.95 + hash(x * 7) * 0.65, flip: hash(x * 5) < 0.5, ph: hash(x) * 6 }); } this.trees = t.sort((a, b) => a.s - b.s);
+    const t = []; for (const s of w.segs) for (let x = s.x0 + 90; x < s.x1 - 70; x += 210 + hash(x) * 420) { if (Math.abs(x - w.gate) < 330 || (w.arena && x > w.arena[0] && x < w.arena[1])) continue; t.push({ x, k: hash(x * 3) < 0.55 ? 'tree0' : 'tree1', s: 0.95 + hash(x * 7) * 0.65, flip: hash(x * 5) < 0.5, ph: hash(x) * 6 }); } this.trees = t.sort((a, b) => a.s - b.s); this.flags = []; for (let x = 620; x < w.W - 200; x += 1500) { const s = w.seg(x); if (s && x - s.x0 > 40 && s.x1 - x > 40 && Math.abs(x - w.gate) > 300) this.flags.push(x); }
   }
   // --- particles
   add(p) { if (this.parts.length < 420) this.parts.push({ vx: 0, vy: 0, g: 0, life: 0.6, age: 0, r: 5, rot: rnd(0, 6), vr: 0, drag: 0, ...p }); }
@@ -27,13 +27,13 @@ export class View {
       case 'ringpuff': this.add({ k: 'ring', x, y, life: 0.35, r: 80, col: '255,235,150' }); this.burst(7, x, y, 190, { k: 'puff', col: '255,250,225', life: 0.4, r: 14 }); break;
       case 'trail': { const h = this.w.hero; this.add({ k: 'ghost', x, y, life: 0.26, r: 1, face: h.face }); break; }
       case 'trail2': this.add({ k: 'puff', x, y: y - rnd(20, 160), life: 0.5, r: 34, col: '90,20,40' }); break;
-      case 'slam': this.add({ k: 'ring', x, y, life: 0.45, r: 230, flat: true, col: '255,225,120' }); this.fx('dust', x, y, 16); this.burst(12, x, y - 10, 560, { k: 'shard', col: this.th.ink, g: 1500, life: 0.8, r: 10 }); break;
+      case 'slam': this.add({ k: 'ring', x, y, life: 0.45, r: 230, flat: true, col: '255,225,120' }); this.fx('dust', x, y, 16); this.burst(12, x, y - 10, 560, { k: 'shard', col: this.th.soil, g: 1500, life: 0.8, r: 10 }); break;
       case 'splat': this.burst(8, x, y, 300, { k: 'blob', col: '#ffb400', g: 1100, life: 0.5, r: 8 }); break;
       case 'splash': this.burst(20, x, y, 620, { k: 'blob', col: this.th.water[0], g: 1700, life: 0.9, r: 12 }); this.add({ k: 'ring', x, y, life: 0.5, r: 130, flat: true, col: '255,255,255' }); break;
       case 'glass': this.burst(13, x, y, 560, { k: 'shard', col: '#ff9a4a', g: 1500, life: 0.8, r: 12, vr: 9 }); this.burst(10, x, y, 380, { k: 'blob', col: '#ff5a1a', g: 1300, life: 0.7, r: 12 }); this.add({ k: 'ring', x, y, life: 0.3, r: 100, col: '255,190,90' }); break;
       case 'pop': this.burst(9, x, y, 380, { k: 'shard', col: '#d51f2d', g: 1200, life: 0.6, r: 8, vr: 9 }); this.burst(6, x, y, 160, { k: 'puff', col: '255,230,230', r: 18 }); break;
       case 'wood': this.burst(12, x, y, 480, { k: 'shard', col: '#b0622a', g: 1500, life: 0.8, r: 14, vr: 9 }); this.fx('puff', x, y, 5); break;
-      case 'rubble': this.burst(12, x, y, 260, { k: 'shard', col: this.th.ink, g: 1500, life: 0.9, r: 15, vr: 6 }); break;
+      case 'rubble': this.burst(12, x, y, 260, { k: 'shard', col: this.th.soil, g: 1500, life: 0.9, r: 15, vr: 6 }); break;
       case 'dark': this.burst(12, x, y, 260, { k: 'puff', col: '70,10,50', life: 0.6, r: 24 }); this.burst(6, x, y, 330, { k: 'spark', col: '255,60,120', r: 9 }); break;
       case 'boom': this.add({ k: 'flash', x, y, life: 0.35, r: 260, col: '255,200,90' }); this.fx('glass', x, y); this.fx('dust', x, y, 10); break;
       case 'warp': case 'bubble': this.add({ k: 'ring', x, y, life: 0.4, r: 110, col: '190,240,255' }); this.burst(12, x, y, 300, { k: 'spark', col: '170,235,255', life: 0.5, r: 9 }); break;
@@ -54,6 +54,7 @@ export class View {
     for (const g of w.gaps) if (g.x1 > L - 20 && g.x0 < R + 20) this.water(c, g, t, B, true);
     if (w.temple) sprite(c, 'boss', 'temple', w.temple, w.ground(w.temple) + 8, { s: 1.35 });
     for (const q of this.trees) if (see(q.x, 420)) { const y = w.ground(q.x); sprite(c, this.id, q.k, q.x, y + 14, { s: q.s, flip: q.flip, skew: Math.sin(t * 1.1 + q.ph) * 0.022 + Math.sin(t * 2.7 + q.ph) * 0.007 }); }
+    for (const x of this.flags) if (see(x)) this.flag(c, x, w.ground(x), t);
     this.gate(c, w, t, false);
     for (const s of w.segs) if (s.x1 > L - 20 && s.x0 < R + 20) this.land(c, w, s, L, R, B);
     for (const p of w.plats) if (see(p.x) && !p.gone) this.plat(c, p, t);
@@ -78,9 +79,9 @@ export class View {
   }
   jump() { const h = this.w.hero; if (Math.abs(this.cam.x - h.x) > this.W * 0.8) { this.cam.x = h.x; this.cam.y = h.y; } }
   sky(c, t) {
-    const { W, H, th, id } = this, cx = this.cam.x, base = H * this.line + (th.cloudsea ? 120 : 0), rise = Math.max(-90, Math.min(140, -this.cam.y * 0.05)); if (!this.pen || this.pen.H !== H) { const g = c.createLinearGradient(0, 0, 0, base + 40); g.addColorStop(0, th.sky[0]); g.addColorStop(0.55, th.sky[1]); g.addColorStop(1, th.sky[2]); this.pen = { H, g }; }
+    const { W, H, th, id } = this, cx = this.cam.x, base = H * this.line + (th.high ? 110 : 0), rise = Math.max(-90, Math.min(140, -this.cam.y * 0.05)); if (!this.pen || this.pen.H !== H) { const g = c.createLinearGradient(0, 0, 0, base + 40); g.addColorStop(0, th.sky[0]); g.addColorStop(0.55, th.sky[1]); g.addColorStop(1, th.sky[2]); this.pen = { H, g }; }
     c.fillStyle = this.pen.g; c.fillRect(0, 0, W, H); const sunx = W * 0.76, suny = Math.min(H * 0.2, 190); glow(c, sunx, suny, 420, th.sun, 0.75); glow(c, sunx, suny, 120, '255,255,240', 0.9);
-    for (let i = 0; i < 6; i++) { const f = 0.05 + (i % 3) * 0.03, sp = W + 700, x = mod(i * 397 - cx * f - t * (6 + i * 2), sp) - 350; sprite(c, 'props', 'cloud' + i % 3, x, 80 + (i * 97 % 5) * 36 + rise * 0.3 + (this.tall ? 90 : 0), { s: 0.55 + (i % 3) * 0.3, a: id === 'puttu' ? 0.35 : id === 'nuts' ? 0.6 : 0.95 }); }
+    for (let i = 0; i < 6; i++) { const f = 0.05 + (i % 3) * 0.03, sp = W + 700, x = mod(i * 397 - cx * f - t * (6 + i * 2), sp) - 350; sprite(c, 'props', 'cloud' + i % 3, x, 80 + (i * 97 % 5) * 36 + rise * 0.3 + (this.tall ? 90 : 0), { s: 0.55 + (i % 3) * 0.3, a: 0.95 }); }
     const strip = (name, f, w, y, lift) => { const im = IMG[id + name], hh = im.height * w / im.width, yy = Math.round(y - hh + rise * lift); for (let x = -mod(cx * f, w); x < W; x += w) c.drawImage(im, x, yy, w + 1, hh); return yy + hh; };
     strip('_far', 0.08, 2050, base + 60, 0.35); strip('_mid', 0.2, 2048, base + 90, 0.7); const b = strip('_near', 0.42, 2100, base + 150, 1.15); if (b < H) { const g = c.createLinearGradient(0, b - 60, 0, H); g.addColorStop(0, th.sky[2] + '00'); g.addColorStop(0.3, th.sky[2]); g.addColorStop(1, th.sky[1]); c.fillStyle = g; c.fillRect(0, b - 60, W, H - b + 60); }
     c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const a = 0.05 + 0.03 * Math.sin(t * 0.6 + i * 2); c.fillStyle = `rgba(${th.sun},${a})`; const x = sunx - i * 60, d = 240 + i * 150; c.beginPath(); c.moveTo(x, suny); c.lineTo(x - d - 90, H); c.lineTo(x - d + 60 + i * 20, H); c.fill(); } c.globalCompositeOperation = 'source-over';
@@ -95,13 +96,12 @@ export class View {
   plat(c, p, t) { const j = p.shakeT ? rnd(-3, 3) : 0; if (p.kind === 'lift') { sprite(c, 'props', 'p_lift', p.x, p.y + 24 + p.dip); glow(c, p.x, p.y + 52 + p.dip, 90, '255,190,60', 0.3 + 0.08 * Math.sin(t * 6)); } else sprite(c, this.id, p.kind === 'big' ? 'plat_big' : 'plat_small', p.x + j, p.y + 6 + p.dip + (p.t ? 0 : Math.sin(t * 1.3 + p.x) * 2), { a: p.shakeT ? 0.95 : 1 }); }
   water(c, g, t, B, back) {
     const th = this.th, y0 = g.y, L = Math.max(g.x0 - 4, this.L - 20), R = Math.min(g.x1 + 4, this.L + this.W + 20), wy = (x, o) => y0 + Math.sin(x * 0.018 + t * 2.2 + o) * 6 + Math.sin(x * 0.041 - t * 1.7 + o) * 3; if (y0 > B) return;
-    if (th.cloudsea) { for (let x = Math.floor((L - 200) / 230) * 230, i = 0; x < R + 200; x += 230, i++) { const n = Math.round(x / 230); if (x < g.x0 + 60 || x > g.x1 - 60) continue; sprite(c, 'props', 'cloud' + mod(n, 3), x + Math.sin(t * 0.5 + n) * 24, y0 + (back ? 50 : 118) + Math.sin(t + n) * 7, { s: back ? 1.0 : 1.35, a: back ? 0.95 : 0.9 }); } if (!back) { const q = c.createLinearGradient(0, y0 + 130, 0, y0 + 330); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, '#fff'); c.fillStyle = q; c.fillRect(L, y0 + 130, R - L, Math.max(0, B - y0 - 130)); } return; }
-    const o = back ? 0 : 2; c.beginPath(); c.moveTo(L, wy(L, o)); for (let x = L; x < R; x += 14) c.lineTo(x, wy(x, o)); c.lineTo(R, wy(R, o)); c.lineTo(R, B); c.lineTo(L, B); c.closePath(); const q = c.createLinearGradient(0, y0 - 10, 0, y0 + 240); q.addColorStop(0, th.water[0]); q.addColorStop(1, th.water[1]); c.globalAlpha = back ? 1 : 0.62; c.fillStyle = q; c.fill(); c.globalAlpha = 1; if (!back) { c.beginPath(); for (let x = L; x < R; x += 14) c.lineTo(x, wy(x, o)); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 4; c.stroke(); for (let i = 0; i < (R - L) / 90; i++) { const x = L + i * 90 + 30, a = mod(t * 0.4 + hash(i + g.x0), 1); c.fillStyle = `rgba(255,255,255,${0.35 * (1 - a)})`; c.beginPath(); c.arc(x, y0 + 90 - a * 80, 4 + a * 5, 0, TAU); c.fill(); } if (th.embers) glow(c, (L + R) / 2, y0, (R - L) / 2 + 60, '255,130,20', 0.35); }
+    const o = back ? 0 : 2; c.beginPath(); c.moveTo(L, wy(L, o)); for (let x = L; x < R; x += 14) c.lineTo(x, wy(x, o)); c.lineTo(R, wy(R, o)); c.lineTo(R, B); c.lineTo(L, B); c.closePath(); const q = c.createLinearGradient(0, y0 - 10, 0, y0 + 240); q.addColorStop(0, th.water[0]); q.addColorStop(1, th.water[1]); c.globalAlpha = back ? 1 : 0.62; c.fillStyle = q; c.fill(); c.globalAlpha = 1; if (!back) { c.beginPath(); for (let x = L; x < R; x += 14) c.lineTo(x, wy(x, o)); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 4; c.stroke(); for (let i = 0; i < (R - L) / 90; i++) { const x = L + i * 90 + 30, a = mod(t * 0.4 + hash(i + g.x0), 1); c.fillStyle = `rgba(255,255,255,${0.35 * (1 - a)})`; c.beginPath(); c.arc(x, y0 + 90 - a * 80, 4 + a * 5, 0, TAU); c.fill(); } }
   }
   shade(c, x, y, r, a = 0.35) { if (!isFinite(y)) return; c.save(); c.translate(x, y + 2); c.scale(1, 0.17); const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(30,5,20,${a})`); g.addColorStop(1, 'rgba(30,5,20,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.restore(); }
   gate(c, w, t, front) {
     const x = w.gate, y = w.ground(x); if (x < this.L - 300 || x > this.L + this.W + 300) return; const open = w.got >= w.info.need; if (front) { return; }
-    sprite(c, 'props', 'p_gate', x, y + 10, { s: 1.2 }); glow(c, x, y - 140, 190, open ? '255,215,90' : '120,90,140', open ? 0.75 + 0.15 * Math.sin(t * 4) : 0.35); if (!w.done) sprite(c, 'props', 'jar_' + w.id, x, y - 150 + Math.sin(t * 2) * 8, { s: 1.15, a: open ? 1 : 0.55 }); if (open) for (let i = 0; i < 6; i++) { const a = t * 1.5 + i * TAU / 6; glow(c, x + Math.cos(a) * 95, y - 150 + Math.sin(a) * 95, 22, '255,240,170', 0.9); }
+    sprite(c, 'props', 'p_gate', x, y + 10, { s: 1.2 }); this.flag(c, x - 205, y, t, 250, 1.1); this.flag(c, x + 190, y, t, 250, 1.1); glow(c, x, y - 140, 190, open ? '255,215,90' : '120,90,140', open ? 0.75 + 0.15 * Math.sin(t * 4) : 0.35); if (!w.done) sprite(c, 'props', 'jar_' + w.id, x, y - 150 + Math.sin(t * 2) * 8, { s: 1.15, a: open ? 1 : 0.55 }); if (open) for (let i = 0; i < 6; i++) { const a = t * 1.5 + i * TAU / 6; glow(c, x + Math.cos(a) * 95, y - 150 + Math.sin(a) * 95, 22, '255,240,170', 0.9); }
   }
   hero(c, w, h, t, dt) {
     let k, flip = h.face > 0 ? 'r' : 'l', rot = 0, sx = 1, sy = 1; const n = (a, i) => a + String(i).padStart(2, '0'), v = Math.abs(h.vx); this.tilt += ((h.jet && !h.on ? h.vx * 0.00022 : 0) - this.tilt) * Math.min(1, dt * 8);
@@ -167,7 +167,12 @@ export class View {
       } }
     this.parts = this.parts.filter(p => !p.gone);
   }
-  ambient(c, dt, t) { // petals, seeds or embers drifting past
-    const P = this.th.petal, n = this.tall ? 14 : 24, em = this.th.embers; for (let i = 0; i < n; i++) { const z = 0.5 + hash(i) * 0.9, x = mod(hash(i * 3) * 3000 - this.cam.x * z * 0.6 + t * (em ? 20 : -46) * z + Math.sin(t + i) * 30, this.W + 80) - 40, y = em ? this.H - mod(hash(i * 7) * 1200 + t * 60 * z, this.H + 60) : mod(hash(i * 7) * 1200 + t * 40 * z, this.H + 60) - 30; if (em) { glow(c, x, y, 12 * z, '255,150,40', 0.7 + 0.3 * Math.sin(t * 5 + i)); continue; } c.save(); c.translate(x, y); c.rotate(t * (0.6 + z) + i); c.scale(1, 0.3 + 0.6 * Math.abs(Math.sin(t * 1.4 + i))); c.globalAlpha = 0.85; c.fillStyle = P[i % 3]; c.beginPath(); c.ellipse(0, 0, 9 * z, 5 * z, 0, 0, TAU); c.fill(); c.restore(); }
+  ambient(c, dt, t) { // petals drifting past
+    const P = this.th.petal, n = this.tall ? 10 : 18; for (let i = 0; i < n; i++) { const z = 0.5 + hash(i) * 0.9, x = mod(hash(i * 3) * 3000 - this.cam.x * z * 0.6 - t * 46 * z + Math.sin(t + i) * 30, this.W + 80) - 40, y = mod(hash(i * 7) * 1200 + t * 40 * z, this.H + 60) - 30; c.save(); c.translate(x, y); c.rotate(t * (0.6 + z) + i); c.scale(1, 0.3 + 0.6 * Math.abs(Math.sin(t * 1.4 + i))); c.globalAlpha = 0.85; c.fillStyle = P[i % 3]; c.beginPath(); c.ellipse(0, 0, 9 * z, 5 * z, 0, 0, TAU); c.fill(); c.restore(); }
+  }
+  flag(c, x, y, t, h = 210, s = 1) { // a pennant in the honey label's colours
+    const [a, b] = this.th.flag, top = y - h, w = 74 * s, d = 40 * s; c.lineCap = 'round'; c.strokeStyle = '#6b4526'; c.lineWidth = 8 * s; c.beginPath(); c.moveTo(x, y + 14); c.lineTo(x, top); c.stroke(); c.strokeStyle = '#a5743f'; c.lineWidth = 3 * s; c.stroke();
+    const wv = u => Math.sin(t * 4.2 - u * 3.4 + x) * 6 * u * s; c.beginPath(); c.moveTo(x, top + 4); for (let u = 0; u <= 1.001; u += 0.125) c.lineTo(x + u * w, top + 4 + wv(u) + u * 5 * s); c.lineTo(x + w * 0.8, top + 4 + d / 2 + wv(0.8)); for (let u = 1; u >= -0.001; u -= 0.125) c.lineTo(x + u * w, top + 4 + d + wv(u) - u * 5 * s); c.closePath(); c.fillStyle = a; c.fill(); c.strokeStyle = 'rgba(60,30,10,.35)'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = b; c.beginPath(); for (let i = 0; i < 6; i++) { const q = i * TAU / 6 + Math.PI / 6; c.lineTo(x + w * 0.4 + Math.cos(q) * 11 * s, top + 4 + d / 2 + wv(0.4) + Math.sin(q) * 11 * s); } c.fill(); c.fillStyle = '#f0c04a'; c.beginPath(); c.arc(x, top - 2, 6 * s, 0, TAU); c.fill();
   }
 }

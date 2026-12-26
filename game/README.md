@@ -2,7 +2,7 @@
 
 A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canvas, no build step, no libraries, no network calls beyond its own files.
 
-- `js/stages.js`: the six stages, their missions and colours. Distances are in world units; the Guardian is about 126 tall.
+- `js/stages.js`: the six stages, their missions and small label-colour touches. Distances are in world units; the Guardian is about 126 tall.
 - `js/world.js`, `js/bosses.js`: the rules. They have no drawing code, so they also run in Node for automated play.
 - `js/draw.js`, `js/art.js`: the picture. `js/audio.js`: synthesised sound and music. `js/input.js`: keys, touch and controllers.
 - `js/cards.js`, `js/sources.js`: the honeybee facts shown after each stage, with their sources.
@@ -10,4 +10,4 @@ A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canv
 
 Progress is kept only in the player's browser (`localStorage`, `sgh-guardian-2d`). `data-open="all"` on `<html>` opens every stage, for previews.
 
-Before launch: remove `noindex` from `index.html`. The Blue Canyon uses the Nuts Honey label, which is not on sale yet.
+Before launch: remove `noindex` from `index.html`. The River Canyon uses the Nuts Honey label, which is not on sale yet.

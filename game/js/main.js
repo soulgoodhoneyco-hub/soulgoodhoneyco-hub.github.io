@@ -34,11 +34,19 @@ const hooks = {
 };
 function show(id) { for (const s of ['title', 'map', 'card']) $(s).hidden = s !== id; $('hud').hidden = id === 'title' || id === 'map'; release(); }
 
-function jarPic(id, cls = '') { const m = META.props['jar_' + id], c = document.createElement('canvas'); c.width = m[2]; c.height = m[3]; c.className = cls; c.setAttribute('role', 'img'); c.setAttribute('aria-label', THEMES[id].jar + ' jar'); if (IMG.props) c.getContext('2d').drawImage(IMG.props, m[0], m[1], m[2], m[3], 0, 0, m[2], m[3]); return c; }
-function openMap() {
-  state = 'map'; show('map'); $('sound').textContent = isOn() ? '🔊' : '🔇'; const ol = $('stages'); ol.textContent = ''; let next = LIST.findIndex(s => !save.done[s.id]);
-  LIST.forEach((s, i) => { const T = THEMES[s.id], li = document.createElement('li'), b = document.createElement('button'), open = OPEN || i === 0 || save.done[LIST[i - 1].id]; b.type = 'button'; b.disabled = !open; b.style.cssText = `--c:${{ amla: '#fffaf0', puttu: '#15100c', sidr: '#f5dd06' }[s.id] || T.ink};--t:${s.id === 'amla' || s.id === 'sidr' ? '#1b1208' : '#fff'};--d:${-i * 0.4}s`; if (i === next) b.className = 'now';
-    b.innerHTML = `<span class="pic"></span><span class="txt"><span class="num">${i + 1}</span><span><b>${T.name}</b><small>${open ? s.brief : '🔒 Finish world ' + i + ' to open'}</small></span></span>${save.done[s.id] ? `<span class="gems">${hexes(save.done[s.id].gems)}</span>` : ''}`; b.querySelector('.pic').style.backgroundImage = `url(${new URL('../img/' + s.id + '_card.webp', import.meta.url).href})`; b.append(jarPic(s.id)); b.onclick = () => { startAudio(); enter(s.id); }; li.append(b); ol.append(li); });
+function spritePic(sheet, key, cls) { const m = META[sheet][key], c = document.createElement('canvas'); c.width = m[2]; c.height = m[3]; c.className = cls; c.setAttribute('aria-hidden', 'true'); if (IMG[sheet]) c.getContext('2d').drawImage(IMG[sheet], m[0], m[1], m[2], m[3], 0, 0, m[2], m[3]); return c; }
+function jarPic(id, cls = 'jar') { const c = spritePic('props', 'jar_' + id, cls); c.removeAttribute('aria-hidden'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', THEMES[id].jar + ' jar'); return c; }
+// One world, two drawings of it: wide for desktop, tall for phones. Stops are places on the drawing, in percent.
+const STOPS = { wide: [[12.5, 72], [29.4, 44], [45, 71.5], [63.1, 42], [76.3, 71], [88.1, 34.5]], tall: [[25.6, 85.5], [73.3, 73.5], [27.8, 59], [72.2, 44.5], [27.8, 31.5], [67.8, 17.5]] };
+const drawing = () => innerWidth / innerHeight > 1.15 ? 'wide' : 'tall'; let drawn = '';
+async function openMap() {
+  state = 'map'; await loadAll(['map_' + drawing()]).catch(() => {}); if (state !== 'map') return; show('map'); $('sound').textContent = isOn() ? '🔊' : '🔇'; drawn = drawing(); const w = $('world'), left = LIST.findIndex(s => !save.done[s.id]), next = left < 0 ? LIST.length - 1 : left;
+  w.className = drawn; w.style.backgroundImage = `url(${new URL('../img/map_' + drawn + '.webp', import.meta.url).href})`; w.textContent = '';
+  for (let i = 0; i < 3; i++) { const c = spritePic('props', 'cloud' + i, 'cloud'); c.style.cssText = `top:${[4, 38, 74][i]}%;animation-duration:${[70, 95, 82][i]}s;animation-delay:${[-20, -60, -44][i]}s`; w.append(c); }
+  LIST.forEach((s, i) => { const T = THEMES[s.id], b = document.createElement('button'), open = OPEN || i === 0 || save.done[LIST[i - 1].id], [x, y] = STOPS[drawn][i]; b.type = 'button'; b.disabled = !open; b.className = 'stop' + (i === next ? ' now' : ''); b.style.cssText = `left:${x}%;top:${y}%;--c:${T.flag[0]};--d:${-i * 0.4}s`;
+    b.innerHTML = `<span class="name"><i>${open ? i + 1 : '🔒'}</i>${T.name}</span>${save.done[s.id] ? `<span class="gems">${hexes(save.done[s.id].gems)}</span>` : ''}`; b.prepend(jarPic(s.id)); b.onclick = () => { startAudio(); enter(s.id); }; w.append(b); });
+  const [hx, hy] = STOPS[drawn][next], hero = spritePic('hero', 'idle00_r', 'hero'); hero.style.cssText = `left:${hx}%;top:${hy}%`; w.append(hero); for (let i = 0; i < 4; i++) { const bee = spritePic('props', 'bee0' + i, 'bee'); bee.style.cssText = `left:${[20, 52, 70, 36][i]}%;top:${[58, 30, 60, 24][i]}%;animation-delay:${-i * 1.7}s`; w.append(bee); }
+  const m = $('map'); m.classList.toggle('fixed', drawn === 'tall'); m.scrollLeft = drawn === 'tall' ? 0 : w.offsetWidth * hx / 100 - innerWidth / 2; m.scrollTop = w.offsetHeight * hy / 100 - innerHeight / 2;
 }
 async function enter(id) {
   const T = THEMES[id], s = LIST.find(q => q.id === id); state = 'load'; show('card'); $('hud').hidden = true; panel(id, `<h2>${T.name}</h2><p><b>${s.brief}</b></p><p>${s.tip}</p><p class="wait">Loading…</p>`, id);
@@ -66,7 +74,7 @@ function loop(now) {
   if (state === 'play') { step(dt, read()); frames++; slow += (raw > 0.024 ? 1 : 0); if (frames === 150) { if (slow > 75 && view.quality > 0.4) { view.quality *= 0.7; view.size(); view.pen = null; } frames = slow = 0; } } else if (state === 'title') { world.t += dt; }
   if (state !== 'pause') view.draw(world, dt, state === 'title' ? { x: world.hero.x - (view.tall ? 0 : view.W * 0.22) } : {});
 }
-addEventListener('resize', () => { view.size(); view.pen = null; }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
+addEventListener('resize', () => { view.size(); view.pen = null; if (state === 'map' && drawn !== drawing()) openMap(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 listen($('pads'), pause); $('pause').onclick = pause; $('play').onclick = () => { startAudio(); music('sidr'); openMap(); }; $('sound').onclick = () => { startAudio(); $('sound').textContent = toggle() ? '🔊' : '🔇'; };
 show('title'); loadAll([...stageArt('sidr'), 'hero', 'props'], f => { $('play').textContent = `Loading ${Math.round(f * 100)}%`; }).then(() => { world = new World('sidr'); world.hero.x = 3150; world.hero.y = world.ground(3150); world.hero.t = 0; view.zoom = 1.75; view.size(); view.enter(world); view.cam.x = world.hero.x - (view.tall ? 0 : view.W * 0.22); $('play').disabled = false; $('play').textContent = 'Play'; requestAnimationFrame(loop); }).catch(() => { $('play').textContent = 'Could not load. Reload the page.'; });
 if (location.hash === '#test') window.__guardian = { get world() { return world; }, view, begin, enter, step, openMap, cleared, get state() { return state; }, set state(s) { state = s; } };

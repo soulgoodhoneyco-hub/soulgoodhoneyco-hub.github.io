@@ -1,12 +1,15 @@
 // Six stages, one for each honey label colour. Distances are in world units; the Guardian is about 150 tall.
+const DAY = ['#1f8cf0', '#74c8ff', '#dff4ff'], RIVER = ['#4fc4ff', '#0f78dc'], SUN = '255,246,205';
+// One natural world. Each stage only borrows its honey label's colours for small things: flags, petals and flowers.
 export const THEMES = {
-  sidr: { name: 'Sidr Grove', sky: ['#1f8df0', '#7fd0ff', '#fff0a0'], water: ['#ffd21a', '#f08a00'], petal: ['#ffd400', '#ffffff', '#ff9a00'], sun: '255,240,170', jar: 'Sidr Honey', ink: '#f5dd06' },
-  litchi: { name: 'Litchi Orchard', sky: ['#18a0f0', '#9fe2ff', '#ffe0c0'], water: ['#4fd8ff', '#0a78d0'], petal: ['#ff2a3a', '#ffffff', '#ff9ab0'], sun: '255,235,200', jar: 'Litchi Honey', ink: '#d51f2d' },
-  wild: { name: 'Wild Forest', sky: ['#1488ea', '#8fe6ff', '#e0ffd8'], water: ['#48e0e8', '#0880b8'], petal: ['#6fe03a', '#ffe83a', '#ffffff'], sun: '240,255,200', jar: 'Wild Honey', ink: '#15803a' },
-  amla: { name: 'White Cliffs', sky: ['#0a78e8', '#5cc0ff', '#f4fbff'], water: ['#ffffff', '#a8dcff'], petal: ['#ffffff', '#ffe28a', '#c8e84a'], sun: '255,250,225', jar: 'Amla Honey', ink: '#d9a520', cloudsea: true },
-  nuts: { name: 'Blue Canyon', sky: ['#0a1f8a', '#1f6cff', '#8fe0ff'], water: ['#34c8ff', '#0a2ac0'], petal: ['#7fe8ff', '#ffd23a', '#ffffff'], sun: '170,220,255', jar: 'Nuts Honey', ink: '#1550d0' },
-  puttu: { name: 'Black Gold Temple', sky: ['#c81420', '#ff6a1a', '#ffd84a'], water: ['#ffd23a', '#ff4a0a'], petal: ['#ffd23a', '#ff6a1a', '#ff2a1a'], sun: '255,220,120', jar: 'Puttu Honey', ink: '#d9a520', embers: true }
+  sidr: { name: 'Sidr Grove', jar: 'Sidr Honey', ink: '#f5dd06', flag: ['#f5dd06', '#d51f2d'], soil: '#c98f52', petal: ['#ffd400', '#ffffff', '#ffb0c8'] },
+  litchi: { name: 'Litchi Orchard', jar: 'Litchi Honey', ink: '#d51f2d', flag: ['#d51f2d', '#ffffff'], soil: '#b86a42', petal: ['#e8283a', '#ffffff', '#ffd23a'] },
+  wild: { name: 'Wild Forest', jar: 'Wild Honey', ink: '#15803a', flag: ['#0f4925', '#ffffff'], soil: '#9c6a3c', petal: ['#8fdc4a', '#ffd23a', '#c9a0ff'] },
+  amla: { name: 'White Cliffs', jar: 'Amla Honey', ink: '#d9a520', flag: ['#ffffff', '#d9a520'], soil: '#d8cdb4', petal: ['#ffffff', '#ffe28a', '#c8e84a'], high: true },
+  nuts: { name: 'River Canyon', jar: 'Nuts Honey', ink: '#1550d0', flag: ['#032368', '#f0c04a'], soil: '#9a8878', petal: ['#4f8cff', '#ffffff', '#ffd23a'] },
+  puttu: { name: 'Black Gold Temple', jar: 'Puttu Honey', ink: '#d9a520', flag: ['#15100c', '#f0c04a'], soil: '#6a5c60', petal: ['#ffd23a', '#ff8a3a', '#ffffff'] }
 };
+for (const t of Object.values(THEMES)) Object.assign(t, { sky: DAY, water: RIVER, sun: SUN });
 export const LIST = [
   { id: 'sidr', goal: 'bee', need: 5, brief: 'Free the 5 trapped bees.', tip: 'Run and jump. Touch a bubble to free the bee.', card: 'thenu' },
   { id: 'litchi', goal: 'fruit', need: 15, brief: 'Gather 15 golden litchis for the bees.', tip: 'Hit the gold blocks from below. Orbs give you powers.', card: 'pollination' },
@@ -108,7 +111,7 @@ const stages = {
   },
   puttu() {
     const b = new Builder(); let x;
-    b.g(700); b.ent('jar', 480).ent('jar', 580).b(400, 175, 'dod').say(120, 'The temple is close. Do not touch the burning honey!');
+    b.g(700); b.ent('jar', 480).ent('jar', 580).b(400, 175, 'dod').say(120, 'The temple is close. Watch out for the hot honey fountains!');
     x = b.x; b.gap(520); b.p(x + 130, 50, 'crumble').p(x + 300, 110, 'crumble').p(x + 440, 50, 'crumble').arc(x + 90, 380, b.y - 130, 70, 7); b.g(480); b.ent('geyser', x + 300, 0, { y: b.y + 70, ph: 0.4 }).ent('thorn', x + 700).ent('cannon', x + 900);
     x = b.x; b.step(-100).g(240).step(-100).g(240).step(-100).g(420); b.ent('check', x + 180).ent('saw', x + 360, 60, { dx: 80, per: 2 }).ent('jar', x + 120).ent('crush', x + 700, 420).row(x + 520, 7).ent('gem', x + 860, 260);
     b.hills(['thorn', 'cannon']); x = b.x; b.ent('check', x + 60); b.g(260); b.gap(900); b.p(x + 420, 40, 'lift', { dx: 110, t: 2.6 }).p(x + 740, 130, 'big').p(x + 1010, 60, 'lift', { dy: 110, t: 2.4 }).ent('geyser', x + 580, 0, { y: b.y + 70 }).ent('geyser', x + 880, 0, { y: b.y + 70, ph: 0.5 }).ent('wasp', x + 740, 0, { y: b.y - 280 }).air(x + 690, b.y - 190, 3); b.g(520); b.b(x + 1300, 175, 'dhd').ent('cannon', x + 1560).ent('thorn', x + 1420);
