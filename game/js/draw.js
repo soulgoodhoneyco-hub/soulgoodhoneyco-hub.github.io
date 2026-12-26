@@ -3,12 +3,13 @@ import { sprite, glow, ball, IMG } from './art.js';
 import { THEMES, HONEYS } from './stages.js';
 import { Backdrop } from './bg.js';
 import { Meadow } from './life.js';
+import { Rays } from './light.js';
 const TAU = Math.PI * 2, mod = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const BACK = 1.13; // the camera stands this much further back from the action; the scenery behind is scaled up by the same amount, so only the characters and objects look smaller
 const POWER = { fire: ['255,170,20', '#ffd23a', '#ff7a00'], jet: ['110,240,90', '#b8ff6a', '#1f9a2a'], shield: ['80,170,255', '#9fdcff', '#1550d0'], heart: ['255,60,70', '#ff8a90', '#d51f2d'] };
 
 export class View {
-  constructor(canvas) { this.cv = canvas; this.far = new Backdrop(canvas); this.c = canvas.getContext('2d', { alpha: this.far.ok }); this.life = new Meadow(this); this.parts = []; this.cam = { x: 0, y: 0, look: 0 }; this.time = 0; this.slow = 0; this.quality = 1; this.size(); }
+  constructor(canvas) { this.cv = canvas; this.far = new Backdrop(canvas); this.c = canvas.getContext('2d', { alpha: this.far.ok }); this.rays = new Rays(canvas); this.life = new Meadow(this); this.parts = []; this.cam = { x: 0, y: 0, look: 0 }; this.time = 0; this.slow = 0; this.quality = 1; this.size(); }
   size() {
     const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), cap = Math.sqrt(2.3e6 * this.quality / (w * h)), r = Math.min(dpr, Math.max(0.6, cap)); this.cv.width = Math.round(w * r); this.cv.height = Math.round(h * r);
     this.tall = h > w; let units = BACK * (this.tall ? 600 / this.cv.width : (h < 520 ? 540 : 620) / this.cv.height); units /= this.zoom || 1; this.k = 1 / units; this.W = this.cv.width * units; this.H = this.cv.height * units; this.line = this.tall ? 0.56 : h < 520 ? 0.72 : 0.755;
@@ -79,7 +80,20 @@ export class View {
     for (const g of w.gaps) if (g.x1 > L - 20 && g.x0 < R + 20) this.water(c, g, t, B, false);
     this.particles(c, dt, t); this.light(c, t);
     c.setTransform(this.k, 0, 0, this.k, 0, 0);
-    this.canopy(c, w, t); this.ambient(c, dt, t); if (h.hurt > 0) { c.fillStyle = `rgba(255,30,30,${h.hurt * 0.7})`; c.fillRect(0, 0, this.W, this.H); }
+    this.canopy(c, w, t); if (this.far.ok) this.rays.frame(this.cv, [0.76, Math.min(this.H / BACK * 0.2, 190) * BACK / this.H], this.lights(w, t), this.quality); this.ambient(c, dt, t); if (h.hurt > 0) { c.fillStyle = `rgba(255,30,30,${h.hurt * 0.7})`; c.fillRect(0, 0, this.W, this.H); }
+  }
+  lights(w, t) { // the glowing things on screen, strongest first, for the rays
+    const out = [], h = w.hero, rgb = s => s.split(',').map(v => v / 255), add = (x, y, r, s, col, rank = 1) => { const u = (x - this.L) / this.W, v = (y - this.T) / this.H; if (u > -0.15 && u < 1.15 && v > -0.2 && v < 1.2) out.push([u, v, r / this.H, s, rgb(col), rank - Math.abs(x - h.x) / 4000]); };
+    if (h.power) add(h.x, h.y - 66, 300, 0.42, POWER[h.power][0], 4); if (h.thrust > 0.1 || (h.jet && !h.on)) add(h.x, h.y + 10, 230, 0.4, '255,180,80', 4);
+    for (const s of w.shots) add(s.x, s.y, 210, 0.4, s.kind === 'honey' || s.own ? '255,190,60' : s.kind === 'wave' ? '255,150,50' : '200,70,255', 3);
+    for (const e of w.ents) {
+      if (e.kind === 'lamp' || e.kind === 'check') { if (e.lit || e.on) add(e.x, e.y - (e.kind === 'lamp' ? 216 : 170), 330, 0.45, e.kind === 'lamp' ? '130,215,255' : '255,200,90', 3); }
+      else if (e.kind === 'geyser') { if (e.up > 0 || e.warn) add(e.x, e.up > 0 ? e.top + 40 : e.y, 300, 0.45, '255,140,30', 3); }
+      else if (e.kind === 'orb' || e.kind === 'heart') add(e.x, e.y, 210, 0.42, POWER[e.power || 'heart'][0], 2); else if (e.kind === 'gem') add(e.x, e.y, 200, 0.3, '255,210,90', 2);
+      else if (e.kind === 'nest' && !e.dead) add(e.x, e.y - 62, 240, 0.4, '160,40,210', 2); else if (e.kind === 'cannon' && !e.dead) add(e.x, e.y - 66, 170, 0.3, '180,50,255', 1.5);
+    }
+    for (const d of w.drops) add(d.x, d.y, 90, 0.2, '255,190,50', 0);
+    return out.sort((a, b) => b[5] - a[5]);
   }
   follow(w, dt, o) {
     const m = this.cam, h = w.hero, s = Math.min(1, dt * 60); m.look += ((h.face * 90 + h.vx * 0.22) * (this.tall ? 0.55 : 1) - m.look) * 0.035 * s; let tx = h.x + m.look, ty = m.y; const lo = this.W / 2, hi = w.W - this.W / 2;

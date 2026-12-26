@@ -15,5 +15,6 @@ Before launch: remove `noindex` from `index.html`.
 ## Living scenery
 
 - `js/bg.js` paints the sky, hills, mist, cloud shadows and sunbeams with WebGL2. Without WebGL2 the game falls back to still layers.
+- `js/light.js` marches rays through the shapes on screen for sun shadows, sunlit edges, shafts in the sky and coloured light from glowing things. It switches off on slow devices and from the pause menu.
 - `js/life.js` holds the grass, flowers, butterflies and birds. Each plant is a small spring moved by wind, footsteps and landings.
 - The Guardian can pull himself up onto a block when he touches its side near the top (`moveX` in `js/world.js`).

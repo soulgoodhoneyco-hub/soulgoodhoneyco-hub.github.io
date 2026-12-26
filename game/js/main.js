@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id), KEY = 'sgh-guardian-2d', OPEN = doc
 let save = { done: {}, seen: {} }; try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* private window */ }
 if (save.done.nuts) { save.done.temple = save.done.puttu; save.done.puttu = save.done.nuts; delete save.done.nuts; if (!save.done.temple) delete save.done.temple; } // an earlier preview had another fifth stage
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private window */ } };
-const view = new View($('view')); let world = null, state = 'title', last = 0, toastT = 0;
+const view = new View($('view')); view.rays.on = save.rays !== false; let world = null, state = 'title', last = 0, toastT = 0;
 const TOUCHSAY = { 'Arrow keys or WASD to run, Space to jump. Jump again in the air!': 'Run with ◀ ▶ and jump with ▲. Tap ▲ again in the air!', 'J to punch, K to throw honey, Shift to dash.': '✊ punches, ✦ throws honey, » dashes.', 'Press down in the air to slam.': 'Press ▼ in the air to slam.', 'Endless boosters! Hold jump to rise, let go to sink.': 'Endless boosters! Hold ▲ to rise, let go to sink.', 'Boosters on! Hold jump and dodge the fountains.': 'Boosters on! Hold ▲ and dodge the fountains.' };
 const NOUN = { bee: ['bee', 'bees'], fruit: ['litchi', 'litchis'], nest: ['nest', 'nests'], ring: ['ring', 'rings'], lamp: ['lamp', 'lamps'], boss: ['Sorcerer', 'Sorcerer'] };
 
@@ -70,7 +70,7 @@ function cleared() {
 function pause() {
   if (state === 'pause') { state = 'play'; show(''); $('hud').hidden = false; return; } if (state !== 'play' || world.done) return; state = 'pause'; show('card');
   panel(world.id, `<h2>Paused</h2><p>${world.info.brief}</p>${mode.touch ? '<div class="keys"><b>▲</b><span>Jump, twice in the air, hold to hover</span><b>✊</b><span>Punch, three in a row</span><b>✦</b><span>Throw honey</span><b>»</b><span>Dash</span><b>▼</b><span>Slam from the air</span></div>' : '<div class="keys"><b>← →</b><span>Run</span><b>Space</b><span>Jump, twice in the air, hold to hover</span><b>J</b><span>Punch, three in a row</span><b>K</b><span>Throw honey</span><b>Shift</b><span>Dash</span><b>↓</b><span>Slam from the air</span></div>'}`);
-  buttons([['Carry on', pause], ['Map', openMap, 'plain'], [isOn() ? 'Sound off' : 'Sound on', e => { e.target.textContent = toggle() ? 'Sound off' : 'Sound on'; }, 'plain']]);
+  buttons([['Carry on', pause], ['Map', openMap, 'plain'], ...(view.rays.ok ? [[view.rays.on ? 'Ray tracing: on' : 'Ray tracing: off', e => { view.rays.on = save.rays = !view.rays.on; keep(); e.target.textContent = view.rays.on ? 'Ray tracing: on' : 'Ray tracing: off'; view.draw(world, 0); }, 'plain']] : []), [isOn() ? 'Sound off' : 'Sound on', e => { e.target.textContent = toggle() ? 'Sound off' : 'Sound on'; }, 'plain']]);
 }
 const idle = { x: 0 }; let slow = 0, frames = 0;
 function step(dt, inp) { const n = Math.max(1, Math.ceil(dt * 90)); for (let i = 0; i < n; i++) world.step(dt / n, i ? { ...inp, jumpP: false, punchP: false, dashP: false, downP: false } : inp); }
