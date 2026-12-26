@@ -11,3 +11,9 @@ A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canv
 Progress is kept only in the player's browser (`localStorage`, `sgh-guardian-2d`). `data-open="all"` on `<html>` opens every stage, for previews.
 
 Before launch: remove `noindex` from `index.html`. The River Canyon uses the Nuts Honey label, which is not on sale yet.
+
+## Living scenery
+
+- `js/bg.js` paints the sky, hills, mist, cloud shadows and sunbeams with WebGL2. Without WebGL2 the game falls back to still layers.
+- `js/life.js` holds the grass, flowers, butterflies and birds. Each plant is a small spring moved by wind, footsteps and landings.
+- The Guardian can pull himself up onto a block when he touches its side near the top (`moveX` in `js/world.js`).

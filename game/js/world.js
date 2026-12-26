@@ -49,7 +49,7 @@ export class World {
 
   // --- the Guardian
   stepHero(dt, inp) {
-    const h = this.hero; let ix = inp.x || 0; h.t = this.t; h.inv = Math.max(0, h.inv - dt); h.hurt = Math.max(0, h.hurt - dt); h.cd -= dt; h.dashCd -= dt; h.comboT -= dt; h.buf -= dt; h.coy -= dt; h.land = Math.max(0, h.land - dt * 5);
+    const h = this.hero; let ix = inp.x || 0; h.t = this.t; h.inv = Math.max(0, h.inv - dt); h.hurt = Math.max(0, h.hurt - dt); h.cd -= dt; h.dashCd -= dt; h.comboT -= dt; h.buf -= dt; h.coy -= dt; h.land = Math.max(0, h.land - dt * 5); h.climb = Math.max(0, (h.climb || 0) - dt);
     if (h.powerT > 0 && (h.powerT -= dt) <= 0) { h.power = null; this.hooks.on('power'); }
     const zone = this.jetAt(h.x); h.jet = zone || h.power === 'jet'; if (h.hurt > 0) ix = 0; if (inp.jumpP) h.buf = 0.12;
     if (ix) { h.face = Math.sign(ix); h.still = 0; } else h.still += dt;
@@ -58,7 +58,7 @@ export class World {
     else { const max = RUN * (h.jet && !h.on ? 1.1 : 1), a = ix ? (h.on ? 3300 : 2500) : (h.on ? 3600 : 1300); if (h.atk > 0 && h.on) h.vx = near(h.vx, ix * 190, a * dt); else h.vx = near(h.vx, ix * max, a * dt); }
     // jumping, hovering and flying
     if (h.buf > 0 && h.hurt <= 0) {
-      if (h.coy > 0) { h.vy = -985; h.on = false; h.coy = h.buf = 0; h.cut = true; h.hover = 0; h.plat = null; this.sfx('jump'); this.fx('dust', h.x, h.y, 6); }
+      if (h.coy > 0) { h.vy = -1070; h.on = false; h.coy = h.buf = 0; h.cut = true; h.hover = 0; h.plat = null; this.sfx('jump'); this.fx('dust', h.x, h.y, 6); }
       else if (!h.jet && h.jumps < 1) { h.vy = -860; h.jumps++; h.buf = 0; h.cut = true; h.slam = false; this.sfx('jump2'); this.fx('ringpuff', h.x, h.y); }
     }
     if (h.cut && !inp.jump && h.vy < -380) { h.vy *= 0.55; h.cut = false; } if (h.vy > -100) h.cut = false;
@@ -91,7 +91,9 @@ export class World {
   moveX(h, dx) {
     const nx = h.x + dx, s = Math.sign(dx) || h.face, front = nx + s * HW, gy = this.ground(front);
     if (gy < h.y - 30 && dx && gy <= this.ground(h.x) - 30) { if (!h.on && h.vy > -260 && gy > h.y - 78 && dx) { h.vy = -430; h.cut = false; } h.vx = 0; if (h.dash > 0) h.dash = 0; const e = this.seg(front); h.x = s > 0 ? Math.min(h.x, e.x0 - HW - 0.1) : Math.max(h.x, e.x1 + HW + 0.1); } else h.x = nx;
-    for (const b of this.blocks) if (!b.gone && Math.abs(b.x - h.x) < HW + BLOCK && h.y > b.y - BLOCK + 8 && h.y - HH < b.y + BLOCK - 4) { if (b.kind === 'crate' && h.dash > 0) { this.breakBlock(b); continue; } h.x = h.x < b.x ? b.x - HW - BLOCK - 0.1 : b.x + HW + BLOCK + 0.1; h.vx = 0; }
+    for (const b of this.blocks) if (!b.gone && Math.abs(b.x - h.x) < HW + BLOCK && h.y > b.y - BLOCK + 8 && h.y - HH < b.y + BLOCK - 4) { if (b.kind === 'crate' && h.dash > 0) { this.breakBlock(b); continue; }
+      const top = b.y - BLOCK, s2 = Math.sign(b.x - h.x); // hands on the edge: pull himself up on top
+      if (dx * s2 > 0 && !h.on && h.y - top < 74 && h.vy > -330 && !this.blocks.some(q => !q.gone && q !== b && Math.abs(q.x - b.x) < BLOCK && q.y < b.y && q.y > b.y - HH - BLOCK)) { h.vy = -Math.sqrt(2 * G * (h.y - top + 16)); h.cut = false; h.slam = false; h.climb = 0.22; h.jumps = 0; h.hover = 0; } h.x = h.x < b.x ? b.x - HW - BLOCK - 0.1 : b.x + HW + BLOCK + 0.1; h.vx = h.climb ? s * 120 : 0; }
   }
   moveY(h, dy) {
     const was = h.on, y0 = h.y, fall = h.vy, sg = this.seg(h.x); let gy = this.ground(h.x), land = null, plat = null; if (!sg) gy = Math.min(this.ground(h.x - 18), this.ground(h.x + 18)); h.y += dy; h.on = false;

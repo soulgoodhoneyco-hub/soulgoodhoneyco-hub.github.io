@@ -7,7 +7,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 body { font: 400 16px/1.45 "Geist", system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#far, #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; line-height: 1.05; margin: 0; text-wrap: balance; }
 .btn { display: inline-block; min-height: 52px; padding: 12px 34px; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 18px; box-shadow: inset 0 2px 0 #fff3b0, 0 5px 0 #b87400, 0 14px 26px rgba(40, 10, 0, .35); transition: transform .12s; }
 .btn:active { transform: translateY(4px); box-shadow: inset 0 2px 0 #fff3b0, 0 1px 0 #b87400; }
