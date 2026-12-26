@@ -8,8 +8,15 @@ const TAU = Math.PI * 2, mod = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => 
 const BACK = 1.13; // the camera stands this much further back from the action; the scenery behind is scaled up by the same amount, so only the characters and objects look smaller
 const POWER = { fire: ['255,170,20', '#ffd23a', '#ff7a00'], jet: ['110,240,90', '#b8ff6a', '#1f9a2a'], shield: ['80,170,255', '#9fdcff', '#1550d0'], heart: ['255,60,70', '#ff8a90', '#d51f2d'] };
 
+// A faint vignette and film grain over the finished picture.
+function finishLayer(over) {
+  const grade = document.createElement('div'), grain = document.createElement('div'), q = document.createElement('canvas'), d = q.getContext('2d'); q.width = q.height = 128;
+  const img = d.createImageData(128, 128); for (let p = 0; p < img.data.length; p += 4) { img.data[p] = img.data[p + 1] = img.data[p + 2] = Math.random() * 255; img.data[p + 3] = 255; } d.putImageData(img, 0, 0);
+  grade.id = 'grade'; grain.id = 'grain'; grade.setAttribute('aria-hidden', 'true'); grain.style.backgroundImage = `url(${q.toDataURL()})`; grade.append(grain); over.after(grade);
+}
+
 export class View {
-  constructor(canvas) { this.cv = canvas; this.far = new Backdrop(canvas); this.c = canvas.getContext('2d', { alpha: this.far.ok }); this.rays = new Rays(canvas); this.life = new Meadow(this); this.parts = []; this.cam = { x: 0, y: 0, look: 0 }; this.time = 0; this.slow = 0; this.quality = 1; this.size(); }
+  constructor(canvas) { this.cv = canvas; this.far = new Backdrop(canvas); this.c = canvas.getContext('2d', { alpha: this.far.ok }); this.rays = new Rays(canvas); this.life = new Meadow(this); finishLayer(canvas); this.parts = []; this.cam = { x: 0, y: 0, look: 0 }; this.time = 0; this.slow = 0; this.quality = 1; this.size(); }
   size() {
     const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), cap = Math.sqrt(2.3e6 * this.quality / (w * h)), r = Math.min(dpr, Math.max(0.6, cap)); this.cv.width = Math.round(w * r); this.cv.height = Math.round(h * r);
     this.tall = h > w; let units = BACK * (this.tall ? 600 / this.cv.width : (h < 520 ? 540 : 620) / this.cv.height); units /= this.zoom || 1; this.k = 1 / units; this.W = this.cv.width * units; this.H = this.cv.height * units; this.line = this.tall ? 0.56 : h < 520 ? 0.72 : 0.755;
@@ -69,6 +76,8 @@ export class View {
     for (const s of w.segs) if (s.x1 > L - 20 && s.x0 < R + 20) this.land(c, w, s, L, R, B);
     for (const p of w.plats) if (see(p.x) && !p.gone) this.plat(c, p, t);
     for (const s of w.segs) if (s.x1 > L - 20 && s.x0 < R + 20) this.turf(c, s, L, R);
+    for (const q of this.trees) if (see(q.x, 420)) this.shade(c, q.x, w.ground(q.x), 95 * q.s, 0.24);
+    for (const m of this.marks) if (see(m.x, 260)) this.shade(c, m.x, w.ground(m.x) + 4, 105 * m.s, 0.3);
     this.life.draw(c, w, t, false);
     for (const b of w.blocks) if (!b.gone && see(b.x)) { const y = b.y - Math.sin(b.bump * Math.PI) * 16; sprite(c, 'props', b.kind === 'crate' ? 'p_crate' : b.used ? 'p_combx' : 'p_comb', b.x, y); if (b.kind !== 'crate' && !b.used) glow(c, b.x, y, 62, '255,226,150', 0.06 + 0.05 * Math.sin(t * 3 + b.x)); }
     for (const e of w.ents) if (see(e.x, 300)) this.ent(c, w, e, t);
@@ -80,7 +89,7 @@ export class View {
     for (const g of w.gaps) if (g.x1 > L - 20 && g.x0 < R + 20) this.water(c, g, t, B, false);
     this.particles(c, dt, t); this.light(c, t);
     c.setTransform(this.k, 0, 0, this.k, 0, 0);
-    this.canopy(c, w, t); if (this.far.ok) this.rays.frame(this.cv, [0.76, Math.min(this.H / BACK * 0.2, 190) * BACK / this.H], this.lights(w, t), this.quality); this.ambient(c, dt, t); if (h.hurt > 0) { c.fillStyle = `rgba(255,30,30,${h.hurt * 0.7})`; c.fillRect(0, 0, this.W, this.H); }
+    this.canopy(c, w, t); if (this.far.ok) this.rays.frame(this.cv, [0.24, Math.min(this.H / BACK * 0.2, 190) * BACK / this.H], this.lights(w, t), this.quality); this.ambient(c, dt, t); if (h.hurt > 0) { c.fillStyle = `rgba(255,30,30,${h.hurt * 0.7})`; c.fillRect(0, 0, this.W, this.H); }
   }
   lights(w, t) { // the glowing things on screen, strongest first, for the rays
     const out = [], h = w.hero, rgb = s => s.split(',').map(v => v / 255), add = (x, y, r, s, col, rank = 1) => { const u = (x - this.L) / this.W, v = (y - this.T) / this.H; if (u > -0.15 && u < 1.15 && v > -0.2 && v < 1.2) out.push([u, v, r / this.H, s, rgb(col), rank - Math.abs(x - h.x) / 4000]); };
@@ -104,13 +113,13 @@ export class View {
   jump() { const h = this.w.hero; if (Math.abs(this.cam.x - h.x) > this.W * 0.8) { this.cam.x = h.x; this.cam.y = h.y; } }
   sky(c, t) {
     const { th, id } = this, W = this.W / BACK, H = this.H / BACK, cx = this.cam.x / BACK, base = H * this.line + (th.high ? 110 : 0), rise = Math.max(-90, Math.min(140, -this.cam.y * 0.05));
-    if (this.far.ok) { const at = (name, f, w, y, lift) => { const im = IMG[id + name], hh = im.height * w / im.width; return [-mod(cx * f, w), y - hh + rise * lift, w, hh]; }; this.far.draw(this.cv.width * 0.8, this.cv.height * 0.8, W, H, t, cx, rise, base - 182 + rise * 0.3, [W * 0.76, Math.min(H * 0.2, 190)], [at('_far', 0.08, 2050, base + 60, 0.35), at('_mid', 0.2, 2048, base + 90, 0.7), at('_near', 0.42, 2100, base + 150, 1.15)]); return; }
+    if (this.far.ok) { const at = (name, f, w, y, lift) => { const im = IMG[id + name], hh = im.height * w / im.width; return [-mod(cx * f, w), y - hh + rise * lift, w, hh]; }; this.far.draw(this.cv.width * 0.8, this.cv.height * 0.8, W, H, t, cx, rise, base - 182 + rise * 0.3, [W * 0.24, Math.min(H * 0.2, 190)], [at('_far', 0.08, 2050, base + 60, 0.35), at('_mid', 0.2, 2048, base + 90, 0.7), at('_near', 0.42, 2100, base + 150, 1.15)]); return; }
     if (!this.pen || this.pen.H !== H) { const g = c.createLinearGradient(0, 0, 0, base + 40); g.addColorStop(0, th.sky[0]); g.addColorStop(0.55, th.sky[1]); g.addColorStop(1, th.sky[2]); this.pen = { H, g }; }
-    c.save(); c.scale(BACK, BACK); c.fillStyle = this.pen.g; c.fillRect(0, 0, W, H); const sunx = W * 0.76, suny = Math.min(H * 0.2, 190); glow(c, sunx, suny, 300, th.sun, 0.35); glow(c, sunx, suny, 80, '255,255,250', 0.8);
+    c.save(); c.scale(BACK, BACK); c.fillStyle = this.pen.g; c.fillRect(0, 0, W, H); const sunx = W * 0.24, suny = Math.min(H * 0.2, 190); glow(c, sunx, suny, 300, th.sun, 0.35); glow(c, sunx, suny, 80, '255,255,250', 0.8);
     for (let i = 0; i < 6; i++) { const f = 0.05 + (i % 3) * 0.03, sp = W + 700, x = mod(i * 397 - cx * f - t * (6 + i * 2), sp) - 350; sprite(c, 'props', 'cloud' + i % 3, x, 80 + (i * 97 % 5) * 36 + rise * 0.3 + (this.tall ? 90 : 0), { s: 0.55 + (i % 3) * 0.3, a: 0.95 }); }
     const strip = (name, f, w, y, lift) => { const im = IMG[id + name], hh = im.height * w / im.width, yy = Math.round(y - hh + rise * lift); for (let x = -mod(cx * f, w); x < W; x += w) c.drawImage(im, x, yy, w + 1, hh); return yy + hh; };
     strip('_far', 0.08, 2050, base + 60, 0.35); strip('_mid', 0.2, 2048, base + 90, 0.7); const b = strip('_near', 0.42, 2100, base + 150, 1.15); if (b < H) { const g = c.createLinearGradient(0, b - 60, 0, H); g.addColorStop(0, th.sky[2] + '00'); g.addColorStop(0.3, th.sky[2]); g.addColorStop(1, th.sky[1]); c.fillStyle = g; c.fillRect(0, b - 60, W, H - b + 60); }
-    c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const a = 0.02 + 0.012 * Math.sin(t * 0.6 + i * 2); c.fillStyle = `rgba(${th.sun},${a})`; const x = sunx - i * 60, d = 240 + i * 150; c.beginPath(); c.moveTo(x, suny); c.lineTo(x - d - 90, H); c.lineTo(x - d + 60 + i * 20, H); c.fill(); } c.globalCompositeOperation = 'source-over'; c.restore();
+    c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const a = 0.02 + 0.012 * Math.sin(t * 0.6 + i * 2); c.fillStyle = `rgba(${th.sun},${a})`; const x = sunx + i * 60, d = 240 + i * 150; c.beginPath(); c.moveTo(x, suny); c.lineTo(x + d + 90, H); c.lineTo(x + d - 60 - i * 20, H); c.fill(); } c.globalCompositeOperation = 'source-over'; c.restore();
   }
   land(c, w, s, L, R, B) {
     const a = Math.max(s.x0, L - 10), b = Math.min(s.x1, R + 10), f = x => s.y0 + (s.y1 - s.y0) * (x - s.x0) / (s.x1 - s.x0), ya = f(a), yb = f(b), top = Math.min(ya, yb), end = Math.max(B, Math.max(ya, yb) + 40); c.beginPath(); c.moveTo(a, ya); c.lineTo(b, yb); c.lineTo(b, end); c.lineTo(a, end); c.closePath(); c.fillStyle = this.rock; c.fill();
@@ -148,7 +157,10 @@ export class View {
   canopy(c, w, t) { // boughs close to the eye, hanging in from above; they swing in the wind and when something heavy lands
     c.save(); c.scale(BACK, BACK); const W = this.W / BACK, gap = this.th.hang, cx = this.cam.x / BACK * 1.28, s0 = this.tall ? 0.9 : this.H < 560 * BACK ? 0.72 : 1; for (let i = Math.floor((cx - 260) / gap); i <= (cx + W + 260) / gap; i++) { const h = hash(i * 5 + 3), x = i * gap + h * gap * 0.55 - cx; if (gap > 700 && hash(i * 7) < 0.25) continue; const g = this.life.gust(x + this.cam.x, t), k = 0.02 * Math.sin(t * 1.4 + i * 2) + g * 0.07 + Math.sin(t * 17 + i) * Math.min(0.05, w.shake * 0.004), y = -86 * s0 * (0.6 + hash(i * 3) * 0.8) - Math.max(0, this.cam.y - w.hero.y) * 0.1; sprite(c, this.id, 'hang' + (hash(i * 11) * 3 | 0), x, y, { s: s0 * (0.95 + h * 0.3), skew: -k, flip: hash(i * 13) < 0.5 }); if (Math.random() < 0.004 + w.shake * 0.004) this.add({ k: 'leaf', x: this.L + x * BACK + rnd(-90, 90), y: this.T + 60, vx: 30, vy: 20, g: 14, life: 4, r: rnd(6, 9), vr: rnd(-2, 2), col: this.th.leaf[i & 1] }); } c.restore();
   }
-  shade(c, x, y, r, a = 0.35) { if (!isFinite(y)) return; c.save(); c.translate(x, y + 2); c.scale(1, 0.17); const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(30,5,20,${a})`); g.addColorStop(1, 'rgba(30,5,20,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.restore(); }
+  shade(c, x, y, r, a = 0.35) { // contact shadow: a soft cast falling away from the sun, and a darker patch right underneath
+    if (!isFinite(y)) return; const g = this.blot ||= (() => { const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(30,5,20,1)'); g.addColorStop(1, 'rgba(30,5,20,0)'); return g; })();
+    for (const [dx, size, k] of [[r * 0.22, r * 1.12, a * 0.85], [0, r * 0.55, a * 1.1]]) { c.save(); c.translate(x + dx, y + 2); c.scale(size, size * 0.17); c.globalAlpha *= Math.min(1, k); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill(); c.restore(); }
+  }
   gate(c, w, t, front) {
     const x = w.gate, y = w.ground(x); if (x < this.L - 300 || x > this.L + this.W + 300) return; const open = w.got >= w.info.need; if (front) { return; }
     sprite(c, 'props', 'p_gate', x, y + 10, { s: 1.2 }); this.flag(c, x - 205, y, t, 250, 1.1); this.flag(c, x + 190, y, t, 250, 1.1); glow(c, x, y - 140, 190, open ? '255,226,150' : '120,90,140', open ? 0.45 + 0.1 * Math.sin(t * 4) : 0.35); if (!w.done && w.id === 'temple') HONEYS.forEach((k, i) => sprite(c, 'props', 'jar_' + k, x + Math.cos(t * 0.7 + i * TAU / 5) * 62, y - 150 + Math.sin(t * 0.7 + i * TAU / 5) * 62, { s: 0.5, a: open ? 1 : 0.55 })); else if (!w.done) sprite(c, 'props', 'jar_' + w.id, x, y - 150 + Math.sin(t * 2) * 8, { s: 1.15, a: open ? 1 : 0.55 }); if (open) for (let i = 0; i < 6; i++) { const a = t * 1.5 + i * TAU / 6; glow(c, x + Math.cos(a) * 95, y - 150 + Math.sin(a) * 95, 22, '255,240,170', 0.9); }
@@ -161,6 +173,7 @@ export class View {
     else if (v > 50) k = n('run', mod(h.dist / 13, 16) | 0); else k = n('idle', (t * 8 | 0) % 10); if (h.land > 0) { sy *= 1 - 0.13 * h.land; sx *= 1 + 0.1 * h.land; } rot = this.tilt;
     this.shade(c, h.x, h.on ? h.y : this.below(w, h), h.on ? 62 : 46); if (h.thrust > 0.1 || (h.jet && !h.on)) { const f = h.thrust * (0.8 + Math.random() * 0.4) + 0.25; for (const o of [-13, 11]) { glow(c, h.x + o - h.face * 8, h.y + 2, 30 * f + 10, '120,220,255', 0.9); glow(c, h.x + o - h.face * 12, h.y + 24 * f, 24 * f, '255,190,70', 0.9); } if (Math.random() < 0.4) this.add({ k: 'puff', x: h.x - h.face * 10, y: h.y + 16, vx: -h.vx * 0.1, vy: 160, life: 0.35, r: 10, col: '255,250,230' }); }
     if (h.power) { const p = POWER[h.power]; glow(c, h.x, h.y - 66, 120, p[0], (h.powerT < 4 ? 0.25 + 0.25 * Math.sin(t * 16) : 0.5)); if (Math.random() < 0.35) this.add({ k: 'spark', x: h.x + rnd(-34, 34), y: h.y - rnd(0, 110), vy: -110, life: 0.5, r: 8, col: p[0] }); }
+    if (h.on && v > 230 && k.startsWith('run')) for (const [back, a] of [[1, 0.3], [2, 0.14]]) sprite(c, 'hero', n('run', mod((h.dist / 13 | 0) - back, 16)) + '_' + flip, h.x - h.face * back * 7, h.y + 3, { rot, sx, sy, a, low: 0.3 }); // motion blur on the boots
     sprite(c, 'hero', k + '_' + flip, h.x, h.y + 3, { rot, sx, sy, a: h.inv > 0 && !w.done && (t * 16 | 0) % 2 ? 0.4 : 1 });
     if (h.atk > 0.05 && h.atk < 0.22) { const u = h.combo === 2, a = h.atk / 0.22; c.save(); c.translate(h.x + h.face * (u ? 40 : 34), h.y - (u ? 90 : 76)); c.scale(h.face, 1); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,225,130,${a})`; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.lineWidth = 15 - i * 4; c.beginPath(); c.arc(0, 0, 66 + i * 11, u ? -1.5 : -0.75, u ? 0.5 : 0.6 - a * 0.5); c.stroke(); } c.restore(); }
     if (h.shield) { const r = 88 + Math.sin(t * 5) * 3; this.bubble(c, h.x, h.y - 66, r, '120,200,255', t); }

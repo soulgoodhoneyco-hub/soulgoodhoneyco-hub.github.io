@@ -8,11 +8,11 @@ uniform vec2 size, sun; uniform float t, cam, rise, sea, wet; uniform sampler2D 
 uniform vec3 top, mid, low, glow; uniform vec4 mood; // mist, sunbeams, clouds, warmth
 float n(vec2 q){ return texture(noise, q).r; }
 float cloud(vec2 q){ return n(q) * .55 + n(q * 2.3 + .31) * .28 + n(q * 5.1 + .73) * .17; }
-vec4 layer(sampler2D s, vec4 b, vec2 q, float sway){
+vec4 layer(sampler2D s, vec4 b, vec2 q, float sway, float soft){
   vec2 u = vec2((q.x - b.x) / b.z, (q.y - b.y) / b.w); if (u.y < 0.) return vec4(0.); u.y = min(u.y, .995);
   vec4 m = textureLod(s, u, 4.); float green = smoothstep(.02, .16, m.g - max(m.r, m.b)), gust = .55 + .9 * n(vec2(q.x * .0006 - t * .035, .37));
   vec2 d = vec2(sin(t * 1.5 + q.x * .021) + .6 * sin(t * 3.9 + q.x * .083 + q.y * .06), .5 * sin(t * 3.1 + q.x * .07 - q.y * .05)) * green * gust * sway;
-  return texture(s, u + d / b.zw);
+  return texture(s, u + d / b.zw, soft); // soft: the further hills are a little out of focus
 }
 void main(){
   vec2 q = vec2(v.x, 1. - v.y) * size; float h = q.y / size.y; vec2 s = q - sun; float r = length(s);
@@ -29,9 +29,10 @@ void main(){
   c += glow * (.15 * exp(-r / 130.) + .04 * exp(-r / 420.)) + vec3(1., .99, .96) * smoothstep(46., 16., r) * .55 * step(q.y, sea);
   float dim = 0.; c = min(c, vec3(1.)); vec3 fog = mix(low, glow, .10 + mood.w * .2);
   for (int i = 0; i < 3; i++) {
-    float z = float(i); vec4 a = i == 0 ? layer(l0, lay[0], q, 1.1) : i == 1 ? layer(l1, lay[1], q, 2.4) : layer(l2, lay[2], q, 4.2); float y = (q.y - lay[i].y) / lay[i].w, x = q.x - lay[i].x;
+    float z = float(i); vec4 a = i == 0 ? layer(l0, lay[0], q, 1.1, 1.3) : i == 1 ? layer(l1, lay[1], q, 2.4, .7) : layer(l2, lay[2], q, 4.2, 0.); float y = (q.y - lay[i].y) / lay[i].w, x = q.x - lay[i].x;
     float shade = smoothstep(.46, .62, n(vec2(x / 2600. + t * .008, y * .22 + z * .3))); vec3 g = a.rgb * mix(.99, .66, shade * .9); g += a.rgb * glow * exp(-r / 480.) * .05; g = mix(g, g * vec3(1.06, 1., .90), mood.w);
     float veil = mood.x * (1. - z * .24) * smoothstep(.12, .95, y) * (.35 + .9 * n(vec2(x / 1500. - t * .006 * (z + 1.), y * .5 + z * .37))); g = mix(g, fog * a.a, clamp(veil + smoothstep(.93, 1.02, y) * (i == 2 ? .75 : 0.), 0., .94));
+    g = mix(g, fog * a.a, i == 0 ? .10 : i == 1 ? .04 : 0.); // a touch of haze with distance
     c = c * (1. - a.a) + g; dim = max(dim, a.a * (.25 + z * .2));
   }
   float an = atan(s.x, s.y + 60.), ray = n(vec2(an * .55 + t * .004, .13)) * n(vec2(an * 1.7 - t * .007, .71)); ray = smoothstep(.20, .42, ray) * smoothstep(1250., 120., r) * smoothstep(-30., 160., s.y);

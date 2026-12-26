@@ -8,8 +8,9 @@ const FRAG = `#version 300 es
 precision highp float; in vec2 v; out vec4 o;
 uniform sampler2D scene; uniform vec2 size, sun; uniform int count; uniform vec4 lamp[${MAX}]; uniform vec3 tint[${MAX}]; // sizes and places in pixels of this layer
 float solid(vec2 p){ if (p.x < 0. || p.y < 0. || p.x > size.x || p.y > size.y) return 0.; return smoothstep(.45, .8, textureLod(scene, p / size, 0.).a); }
+float tone(vec2 p){ vec4 m = textureLod(scene, p / size, 0.); return dot(m.rgb, vec3(.3, .55, .15)) / max(m.a, .01); }
 void main(){
-  vec2 p = v * size; float here = solid(p), jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+  vec2 p = v * size; vec2 nm = vec2(0.); float here = solid(p), jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
   vec2 to = sun - p; float far = length(to); vec2 dir = to / max(far, 1.), unit = vec2(size.y / 360.);
   // one ray to the sun: leave the thing this pixel belongs to, and see whether something else stands in the way
   float t = 1.5 + jit * 2., step = 2.2, shadow = 0., blocked = 0., n = 0.; bool out_ = here < .5; float reach = min(far, size.y * .62);
@@ -31,7 +32,13 @@ void main(){
       for (int k = 1; k <= 6; k++) { float d = float(k * k) * 1.5 * unit.y + 1.; vec4 m = textureLod(scene, (p + u * d) / size, 0.);
         if (!air) { if (m.a < .5) air = true; } else if (m.a > .8) { float f = 1. - d / (60. * unit.y); bounce += m.rgb / max(m.a, .01) * f; hits += f; break; } } }
     add += bounce / 6. * .20; dark = max(dark, smoothstep(.1, .6, hits / 6.) * .22);
-    vec3 own = textureLod(scene, v, 0.).rgb; dark *= 1. - .85 * smoothstep(.58, .78, dot(own, vec3(.5, .4, .1))); // honey and other bright things stay clean
+    vec3 own = textureLod(scene, v, 0.).rgb;
+    // relief: the light and dark of the picture stand in for a normal map, so bumps and folds catch the sun
+    float e = 1.4 * unit.y;
+    if (solid(p + vec2(e, 0.)) * solid(p - vec2(e, 0.)) * solid(p + vec2(0., e)) * solid(p - vec2(0., e)) > .5) nm = -vec2(tone(p + vec2(e, 0.)) - tone(p - vec2(e, 0.)), tone(p + vec2(0., e)) - tone(p - vec2(0., e))) * 1.7;
+    vec3 sunward = normalize(vec3(dir * .75, .66)); float relief = dot(normalize(vec3(nm, 1.)), sunward) - sunward.z;
+    add += own * vec3(1., .97, .9) * max(relief, 0.) * .26 * (1. - shadow); dark += max(-relief, 0.) * .13;
+    dark *= 1. - .85 * smoothstep(.58, .78, dot(own, vec3(.5, .4, .1))); // honey and other bright things stay clean
   } else { // in open air: shafts of shade fall away from whatever hides the sun
     float hid = n > 0. ? blocked / n : 0.; dark = smoothstep(.05, .65, hid) * .13 * smoothstep(size.x * 1.1, size.x * .15, far);
     add += vec3(1., .97, .9) * (1. - smoothstep(0., .25, hid)) * exp(-far / (size.y * .42)) * .07;
@@ -40,7 +47,7 @@ void main(){
     vec2 l = lamp[i].xy - p; float d = length(l), r = lamp[i].z; if (d >= r) continue;
     vec2 u = l / max(d, 1.); float seen = 1.; bool air = here < .5;
     for (int k = 1; k <= 9; k++) { float s = d * (float(k) - jit * .8) / 10.; float a = solid(p + u * s); if (!air) { if (a < .5) air = true; else if (s > 14. * unit.y) { seen = 0.; break; } } else if (a > .5 && s < d - 10. * unit.y) { seen *= .25; break; } }
-    float f = 1. - d / r; add += tint[i] * lamp[i].w * f * f * seen * (here > .5 ? 1. : .22);
+    float f = 1. - d / r; add += tint[i] * lamp[i].w * f * f * seen * (here > .5 ? clamp(1. + dot(nm, u) * 1.3, .4, 1.6) : .22);
   }
   o = vec4(add * (1. - dark) + vec3(.015, .035, .09) * dark, dark);
 }`;
