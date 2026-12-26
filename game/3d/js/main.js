@@ -350,7 +350,7 @@ function moveHero(dt) {
   // the shield, the ring of pillars and the cave itself keep everyone in
   if (!shield.open) { const q = h.pos.clone().add(V(0, 1, 0)).sub(shield.m.position), l = q.length(), r = RING + 1.3; if (l < r) { q.multiplyScalar(r / l); h.pos.x = shield.m.position.x + q.x; h.pos.z = shield.m.position.z + q.z; h.pos.y = Math.max(h.pos.y, shield.m.position.y + q.y - 1); if (shield.u.ring.value > 0.6) { shield.u.hit.value.copy(q); shield.u.ring.value = 0; shieldHolds(); } } }
   if (fighting()) { const q = Math.hypot(h.pos.x - OX, h.pos.z - OZ), r = RING + 4; if (q > r) { h.pos.x = OX + (h.pos.x - OX) * r / q; h.pos.z = OZ + (h.pos.z - OZ) * r / q; } }
-  const high = h.pos.y; if (L.contain(h.pos)) { if (h.pos.y < high) h.v.y = Math.min(0, h.v.y); near = L.nearest(h.pos.x, h.pos.z); f = L.floor(h.pos.x, h.pos.z, h.pos.y, near); }
+  const high = h.pos.y; if (L.contain(h.pos, 2.4 + 6 * clamp((L.rho(h.pos.x, h.pos.z) - 0.35) / 0.35, 0, 1))) { if (h.pos.y < high) h.v.y = Math.min(0, h.v.y); near = L.nearest(h.pos.x, h.pos.z); f = L.floor(h.pos.x, h.pos.z, h.pos.y, near); }
   // too steep to climb: slide back along the face
   if (f.kind === 'land' && f.y > was + 0.02) { const dx = h.pos.x - ox, dz = h.pos.z - oz, l = Math.hypot(dx, dz); if (l > 0.001 && (f.y - Math.max(was, L.floor(ox, oz, was).y)) / l > 1.15 && h.pos.y < f.y) { const q = L.slope(h.pos.x, h.pos.z), n = q.steep || 1, push = (dx * q.dx + dz * q.dz) / n; h.pos.x -= q.dx / n * push * 1.05; h.pos.z -= q.dz / n * push * 1.05; near = L.nearest(h.pos.x, h.pos.z); f = L.floor(h.pos.x, h.pos.z, h.pos.y, near); } }
   // stay on the ground when running downhill, land when falling
@@ -619,8 +619,8 @@ function follow(dt, t) {
   const apart = arena ? Math.hypot(foe.x - h.pos.x, foe.z - h.pos.z) : 0, dist = end ? 9 : arena ? 7.6 + Math.min(4, apart * 0.16) : h.fly ? 8.8 : h.kind === 'slide' ? 7.2 : 7.6, rise = end ? 2.6 : arena ? (h.pos.y > OY + 3 ? 2.4 : 3.4) : h.fly ? 2.9 : 3.3; dolly = lerp(dolly, dist + (tall ? 1.6 : 0), snap ? 1 : Math.min(1, dt * 2.5));
   const focus = end ? foe : h.pos; want.set(focus.x - Math.sin(yaw) * dolly, focus.y + rise, focus.z - Math.cos(yaw) * dolly);
   if (arena) { want.x -= Math.cos(yaw) * 1.9; want.z += Math.sin(yaw) * 1.9; } // over the shoulder, so both fighters are in view
-  for (let i = 0; i < 7 && L.roof(want.x, want.z) - 2.2 < focus.y + 1.4; i++) { want.x = lerp(want.x, focus.x, 0.18); want.z = lerp(want.z, focus.z, 0.18); } // under a low roof, come closer instead of sinking and looking up
-  L.contain(want, 0, 0.93); want.y = Math.max(want.y, L.ground(want.x, want.z) + 1.1); // never inside rock
+  for (let i = 0; i < 6 && L.roof(want.x, want.z) - 1.4 < focus.y + 0.6; i++) { want.x = lerp(want.x, focus.x, 0.08); want.z = lerp(want.z, focus.z, 0.08); } // under a low roof, come closer instead of sinking and looking up
+  L.contain(want, -0.8, 0.93); want.y = Math.max(want.y, L.ground(want.x, want.z) + 1.1); // never inside rock
   for (const o of land.solids) if (o.r > 1.2 && want.y < o.top + 2) { const x = want.x - o.x, z = want.z - o.z, l = Math.hypot(x, z) || 1, r = o.r + 1.2; if (l < r) { want.x = o.x + x / l * r; want.z = o.z + z / l * r; } }
   for (const p of isles) if (Math.abs(want.y - p.y + 1) < 2.2 && Math.hypot(want.x - p.x, want.z - p.z) < p.r + 0.6) want.y = p.y + 1.6;
   aim.set(focus.x + Math.sin(yaw) * 2.2, focus.y + 1.35 + (h.fly && !end ? h.v.y * 0.08 : 0), focus.z + Math.cos(yaw) * 2.2); if (end) aim.y += 1.2; else if (arena) aim.lerp(foe.clone().add(V(0, 2, 0)), 0.42);
