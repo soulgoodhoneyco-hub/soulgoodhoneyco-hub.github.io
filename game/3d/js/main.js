@@ -206,7 +206,13 @@ function hud() {
   $('bees').textContent = `🐝 ${bees.filter(b => b.free).length}/${bees.length}`;
   $('drops').textContent = String(total - drops.filter(d => !d.loose).length);
   $('gems').textContent = gems.map(g => g.got ? '◆' : '◇').join('');
-  $('boss').hidden = !fighting(); $('pads').classList.toggle('air', hero.fly); $('next').textContent = goalText(); $('bossbar').style.width = Math.max(0, boss.hp / boss.max * 100) + '%';
+  $('boss').hidden = !fighting(); $('pads').classList.toggle('air', hero.fly); keyHint(); $('next').textContent = goalText(); $('bossbar').style.width = Math.max(0, boss.hp / boss.max * 100) + '%';
+}
+const HINTS = { air: [['Space', 'up'], ['Q', 'down'], ['F', 'stop flying'], ['Shift', 'dash'], ['J', 'punch'], ['K', 'blast']], land: [['Space', 'jump'], ['F', 'fly'], ['Shift', 'dash'], ['J', 'punch'], ['K', 'blast']] };
+let hinted = '';
+function keyHint() { // the keys that work right now, along the bottom of the screen
+  const now = hero.fly ? 'air' : 'land'; if (touchy || now === hinted) return; hinted = now; $('keys').hidden = false;
+  $('keys').replaceChildren(...HINTS[now].map(([k, what]) => { const s = el('span'); s.append(el('kbd', k), what); return s; }));
 }
 let collected = 0;
 function panel(nodes) {
@@ -613,6 +619,7 @@ function follow(dt, t) {
   const apart = arena ? Math.hypot(foe.x - h.pos.x, foe.z - h.pos.z) : 0, dist = end ? 9 : arena ? 7.6 + Math.min(4, apart * 0.16) : h.fly ? 8.8 : h.kind === 'slide' ? 7.2 : 7.6, rise = end ? 2.6 : arena ? (h.pos.y > OY + 3 ? 2.4 : 3.4) : h.fly ? 2.9 : 3.3; dolly = lerp(dolly, dist + (tall ? 1.6 : 0), snap ? 1 : Math.min(1, dt * 2.5));
   const focus = end ? foe : h.pos; want.set(focus.x - Math.sin(yaw) * dolly, focus.y + rise, focus.z - Math.cos(yaw) * dolly);
   if (arena) { want.x -= Math.cos(yaw) * 1.9; want.z += Math.sin(yaw) * 1.9; } // over the shoulder, so both fighters are in view
+  for (let i = 0; i < 7 && L.roof(want.x, want.z) - 2.2 < focus.y + 1.4; i++) { want.x = lerp(want.x, focus.x, 0.18); want.z = lerp(want.z, focus.z, 0.18); } // under a low roof, come closer instead of sinking and looking up
   L.contain(want, 0, 0.93); want.y = Math.max(want.y, L.ground(want.x, want.z) + 1.1); // never inside rock
   for (const o of land.solids) if (o.r > 1.2 && want.y < o.top + 2) { const x = want.x - o.x, z = want.z - o.z, l = Math.hypot(x, z) || 1, r = o.r + 1.2; if (l < r) { want.x = o.x + x / l * r; want.z = o.z + z / l * r; } }
   for (const p of isles) if (Math.abs(want.y - p.y + 1) < 2.2 && Math.hypot(want.x - p.x, want.z - p.z) < p.r + 0.6) want.y = p.y + 1.6;
