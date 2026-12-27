@@ -1,6 +1,6 @@
 // Screens, saving, and the loop that ties the world to the picture.
 import { World } from './world.js';
-import { View } from './draw.js';
+import { View } from './draw.js?v=6';
 import { LIST, THEMES, HONEYS } from './stages.js';
 import { loadAll, stageArt, META, IMG } from './art.js';
 import { listen, read, release, mode } from './input.js';

@@ -4,8 +4,8 @@
 //   soft   the glow round bright things, shafts of light from the sun, and where the shiny things are
 //   screen bumps, wet and glossy surfaces, contact shade, water with reflections, haze, film tone curve and colour
 // It is a 2D picture lit to look deep, not a 3D scene. Phones and computers that cannot keep up drop back to the ordinary picture (see tune in main.js).
-import { VERT as LV, FRAG as LF, MAX } from './light.js';
-import { VERT } from './bg.js';
+import { VERT as LV, FRAG as LF, MAX } from './light.js?v=6';
+import { VERT } from './bg.js?v=6';
 
 const TOP = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;

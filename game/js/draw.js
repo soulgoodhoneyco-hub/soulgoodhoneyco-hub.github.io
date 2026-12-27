@@ -1,10 +1,10 @@
 // Paints the world: layered scenery, ground, characters, light and particles.
 import { sprite, standout, glow, ball, IMG } from './art.js';
 import { THEMES, HONEYS } from './stages.js';
-import { Backdrop } from './bg.js';
+import { Backdrop } from './bg.js?v=6';
 import { Meadow } from './life.js';
-import { Rays } from './light.js';
-import { Film } from './film.js';
+import { Rays } from './light.js?v=6';
+import { Film } from './film.js?v=6';
 const TAU = Math.PI * 2, mod = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const BACK = 1.13; // the camera stands this much further back from the action; the scenery behind is scaled up by the same amount, so only the characters and objects look smaller
 // Every layer of land, furthest first: picture, how fast it passes, width, where its foot stands, how much it lifts with the camera.
