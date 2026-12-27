@@ -28,3 +28,5 @@ button.btn--ghost{border:1.5px solid var(--ink)}
 @media print{.a-bar,.a-foot,.a-main>*:not(.printme){display:none!important}.a-main{margin:0;width:100%}.sheet{box-shadow:none;max-width:100%;max-height:96vh;width:auto}}
 @media (max-width:520px){.a-main h1+p,.a-main>p{font-size:16px}nav.a-bar{gap:0 11px!important;padding-inline:12px}nav.a-bar a{font-size:13px}}
 nav.a-bar a[aria-current=page]{color:var(--honey-deep);text-decoration:underline;text-underline-offset:6px}
+.a-bar a.btn{padding:0 18px;min-height:44px}
+.a-foot p a{margin-right:18px}
