@@ -17,7 +17,7 @@ export class World {
     this.drops = this.drops.map(([x, y]) => ({ x, y }));
     for (const p of this.plats) { p.w = PLAT[p.kind]; p.ox = p.x; p.oy = p.y; p.vx = 0; p.shakeT = 0; p.gone = 0; p.dip = 0; }
     for (const b of this.blocks) { if (b.kind === 'crate') b.y -= BLOCK; b.bump = 0; }
-    for (const e of this.ents) this.arm(e);
+    for (const e of this.ents) this.arm(e); this.all = [...this.ents];
     this.hero = { x: 140, y: this.ground(140), vx: 0, vy: 0, face: 1, on: true, hp: 4, inv: 0, hurt: 0, coy: 0, buf: 0, jumps: 0, hover: 0, atk: 0, combo: 0, comboT: 0, struck: false, dash: 0, dashCd: 0, slam: false, cd: 0, dist: 0, land: 0, power: null, powerT: 0, shield: 0, jet: false, thrust: 0, plat: null, still: 0 };
     this.safe = { x: 140, y: this.hero.y }; this.check = { x: 140, y: this.hero.y };
   }
@@ -90,6 +90,12 @@ export class World {
     if (this.boss || (this.arena && h.x > this.arena[0] && !this.bossDone)) h.x = clamp(h.x, this.arena[0] + 30, this.arena[1] - 30);
     h.x = clamp(h.x, 40, this.W - 60);
   }
+  // His place in the stage, small enough to store, and the way back to it.
+  snapshot() { const gone = k => this.all.filter(e => e.kind === k && (e.taken || e.gone)).map(e => e.x0); return { id: this.id, check: this.check, got: this.got, gems: this.gems, count: this.count, hp: this.hero.hp, bossDone: this.bossDone, goals: gone(this.info.goal), gold: gone('gem') }; }
+  restore(s) {
+    for (const e of this.ents) { if (e.kind === 'gem' && s.gold.includes(e.x0)) e.gone = true; if (e.kind === this.info.goal && s.goals.includes(e.x0)) { e.taken = true; if (e.kind === 'lamp') e.lit = 1; else if (e.kind === 'nest') e.dead = e.gone = true; else e.gone = true; } if (e.kind === 'check' && e.x <= s.check.x) e.on = 1; }
+    this.ents = this.ents.filter(e => !e.gone); this.got = s.got; this.gems = s.gems; this.count = s.count; this.hero.hp = s.hp; this.bossDone = s.bossDone; this.check = s.check; this.safe = { ...s.check }; this.signs = this.signs.filter(q => q[0] > s.check.x); this.place(s.check);
+  }
   place(s) { const h = this.hero; h.x = s.x; h.y = s.y - 6; h.vx = h.vy = 0; h.slam = false; h.dash = 0; h.on = false; h.plat = null; h.inv = 1.6; h.jumps = 0; this.fx('warp', h.x, h.y - 60); this.hooks.on('jump'); }
   moveX(h, dx) {
     const nx = h.x + dx, s = Math.sign(dx) || h.face, front = nx + s * HW, gy = this.ground(front);
@@ -152,7 +158,7 @@ export class World {
     if (e.kind === 'nest') { e.gone = true; this.fx('boom', e.x, e.y - 60); this.spill(e.x, e.y - 70, 8); this.goal(e); } else { this.spill(e.x, e.y - 50, 2); this.fx(e.kind === 'wasp' ? 'pop' : 'glass', e.x, e.y - e.h / 2); }
   }
   hitBoss(dmg) { const b = this.boss; if (b.safe) { this.sfx('tick'); return false; } if (b.inv > 0) return false; b.hp -= dmg; b.inv = 0.16; b.flash = 1; b.combo = (b.combo || 0) + 1; this.sfx('hit'); this.fx('spark', b.x, b.y - b.h / 2, 12); this.hooks.on('bosshp', b); if (b.hp <= 0) { b.hp = 0; b.st = 'die'; b.t = 0; this.shots = []; this.ents.forEach(e => { if (e.minion && !e.dead) this.hit(e, 9, 1); }); this.bang(18, 0.25); this.sfx('slam'); } return true; }
-  bossDown() { this.boss = null; this.bossDone = true; this.bossX = this.hero.x; this.spill((this.arena[0] + this.arena[1]) / 2, this.ground(this.arena[1] - 300) - 160, 14); this.sfx('win'); this.hooks.on('boss', null); if (this.info.goal === 'boss') this.goal({ x: this.hero.x, y: this.hero.y }); else this.hooks.say('The way to the gate is open!'); }
+  bossDown() { this.boss = null; for (const e of this.ents) if (e.once) e.gone = true; this.bossDone = true; this.bossX = this.hero.x; this.spill((this.arena[0] + this.arena[1]) / 2, this.ground(this.arena[1] - 300) - 160, 14); this.sfx('win'); this.hooks.on('boss', null); if (this.info.goal === 'boss') this.goal({ x: this.hero.x, y: this.hero.y }); else this.hooks.say('The way to the gate is open!'); }
   // Goals still to do, nearest first on each side. The one behind matters only when too few are left ahead.
   todo() { return this.ents.filter(e => e.kind === this.info.goal && !e.taken && !e.dead && e.kind !== 'boss'); }
   guide() { const left = this.info.need - this.got; if (left <= 0 || this.done) return {}; const x = this.hero.x, all = this.todo(), on = all.filter(e => e.x >= x), by = (p, q) => Math.abs(p.x - x) - Math.abs(q.x - x); return { ahead: on.sort(by)[0], behind: on.length < left ? all.filter(e => e.x < x).sort(by)[0] : undefined }; }

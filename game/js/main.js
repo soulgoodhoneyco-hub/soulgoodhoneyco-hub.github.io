@@ -65,7 +65,7 @@ async function enter(id) {
   try { await loadAll([...stageArt(id), 'hero', 'props', 'beasts', ...(id === 'temple' ? ['boss'] : [])], f => { const w = document.querySelector('.wait'); if (w) w.textContent = `Loading ${Math.round(f * 100)}%`; }); } catch (e) { panel(id, `<h2>${T.name}</h2><p>The pictures did not load. Check your connection.</p>`); return buttons([['Try again', () => enter(id)], ['Back to the map', openMap, 'plain']]); }
   document.querySelector('.wait')?.remove(); buttons([['Go!', () => begin(id)]]);
 }
-function begin(id) { view.zoom = 1; view.size(); world = new World(id, hooks); view.enter(world); music(id); state = 'play'; show(''); $('hud').hidden = false; $('boss').hidden = true; $('pads').hidden = !mode.touch; factEnd = 0; hud(); $('view').focus?.(); last = 0; }
+function begin(id) { view.zoom = 1; view.size(); world = new World(id, hooks); const back = trip(); if (back?.id === id) world.restore(back); trip(null); view.enter(world); music(id); state = 'play'; show(''); $('hud').hidden = false; $('boss').hidden = true; $('pads').hidden = !mode.touch; factEnd = 0; hud(); $('view').focus?.(); last = 0; }
 function panel(id, html, jar) { const p = $('panel'); p.style.setProperty('--c', THEMES[id].ink); p.innerHTML = html; if (jar) p.prepend(jarPic(jar, 'jar')); p.scrollTop = 0; }
 function buttons(list) { const r = document.createElement('div'); r.className = 'row'; for (const [t, f, c] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = t; b.onclick = f; r.append(b); } $('panel').append(r); r.firstChild.focus({ preventScroll: true }); }
 function cleared() {
@@ -74,10 +74,18 @@ function cleared() {
   panel(id, `<h2>${end ? 'The spell is broken!' : THEMES[id].jar + ' saved!'}</h2><div class="gems">${hexes(world.gems)}</div><p>${end ? 'All five honeys are home and the bees are free. Thank you, Guardian.' : `${world.count} drops gathered.`}</p><div class="fact"><h3>${C.title}</h3><p>${C.text}</p><p><b>${C.fact}</b></p>${src ? `<small>Source: ${src}</small>` : ''}</div>`, end ? null : id); if (end) { const r = document.createElement('div'); r.className = 'shelf'; r.append(...HONEYS.map(k => jarPic(k))); $('panel').prepend(r); }
   buttons(end ? [['See the map', openMap], ['Play again', () => enter(id), 'plain']] : [['Next world', () => enter(LIST[i + 1].id)], ['Map', openMap, 'plain']]);
 }
+// A trip to the shop and back: the place in the stage is kept for this visit, in case the browser reuses the game's own tab.
+const TRIP = KEY + '-trip';
+function trip(v) { try { if (v) sessionStorage.setItem(TRIP, JSON.stringify(v)); else if (v === null) sessionStorage.removeItem(TRIP); else return JSON.parse(sessionStorage.getItem(TRIP)); } catch (e) { /* private window */ } }
+function website() {
+  if (state === 'play') pause(); if (state !== 'pause') return; panel(world.id, '<h2>Go to the website?</h2><p>Your game is paused. We keep your place at the last checkpoint.</p>');
+  const w = world, a = document.createElement('a'); a.className = 'btn'; a.href = '../'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Go to website'; a.onclick = () => trip(w.snapshot());
+  buttons([['Carry on', pause, 'plain']]); $('panel').lastChild.prepend(a);
+}
 function pause() {
-  if (state === 'pause') { state = 'play'; show(''); $('hud').hidden = false; return; } if (state !== 'play' || world.done) return; state = 'pause'; show('card');
+  if (state === 'pause') { trip(null); state = 'play'; show(''); $('hud').hidden = false; return; } if (state !== 'play' || world.done) return; state = 'pause'; show('card');
   panel(world.id, `<h2>Paused</h2><p>${world.info.brief}</p>${mode.touch ? '<div class="keys"><b>▲</b><span>Jump, twice in the air, hold to hover</span><b>✊</b><span>Punch, three in a row</span><b>✦</b><span>Throw honey</span><b>»</b><span>Dash</span><b>▼</b><span>Slam from the air</span></div>' : '<div class="keys"><b>← →</b><span>Run</span><b>Space</b><span>Jump, twice in the air, hold to hover</span><b>J</b><span>Punch, three in a row</span><b>K</b><span>Throw honey</span><b>Shift</b><span>Dash</span><b>↓</b><span>Slam from the air</span></div>'}`);
-  buttons([['Carry on', pause], ['Map', openMap, 'plain'], ...(view.rays.ok ? [[view.rays.on ? 'Ray tracing: on' : 'Ray tracing: off', e => { view.rays.on = save.rays = !view.rays.on; keep(); e.target.textContent = view.rays.on ? 'Ray tracing: on' : 'Ray tracing: off'; view.draw(world, 0); }, 'plain']] : []), [isOn() ? 'Sound off' : 'Sound on', e => { e.target.textContent = toggle() ? 'Sound off' : 'Sound on'; }, 'plain']]);
+  buttons([['Carry on', pause], ['Go to website', website, 'plain'], ['Map', openMap, 'plain'], ...(view.rays.ok ? [[view.rays.on ? 'Ray tracing: on' : 'Ray tracing: off', e => { view.rays.on = save.rays = !view.rays.on; keep(); e.target.textContent = view.rays.on ? 'Ray tracing: on' : 'Ray tracing: off'; view.draw(world, 0); }, 'plain']] : []), [isOn() ? 'Sound off' : 'Sound on', e => { e.target.textContent = toggle() ? 'Sound off' : 'Sound on'; }, 'plain']]);
 }
 const idle = { x: 0 }; let slow = 0, frames = 0, span = 0, asked = false, guardian3d = null;
 // The 3D Guardian is fetched once the title has run smoothly for a second, and skipped on slow computers and when the device asks to save data or cannot draw it.
@@ -97,6 +105,6 @@ function loop(now) {
   if (state !== 'pause') view.draw(world, dt, state === 'title' ? { x: world.hero.x - (view.tall ? 0 : view.W * 0.22), hideHero: guardian3d?.ready } : {}); if (state === 'play') clearView();
 }
 addEventListener('resize', () => { view.size(); view.pen = null; if (state === 'map' && drawn !== drawing()) openMap(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
-listen($('pads'), pause); $('pause').onclick = pause; $('play').onclick = () => { startAudio(); music('sidr'); openMap(); }; $('sound').onclick = () => { startAudio(); $('sound').textContent = toggle() ? '🔊' : '🔇'; };
+listen($('pads'), pause); $('pause').onclick = pause; $('site').onclick = website; $('play').onclick = () => { startAudio(); music('sidr'); openMap(); }; $('sound').onclick = () => { startAudio(); $('sound').textContent = toggle() ? '🔊' : '🔇'; };
 show('title'); loadAll([...stageArt('sidr'), 'hero', 'props'], f => { $('play').textContent = `Loading ${Math.round(f * 100)}%`; }).then(() => { world = new World('sidr'); world.hero.x = 3150; world.hero.y = world.ground(3150); world.hero.t = 0; view.zoom = 1.75; let q = Math.min(1, (+recall(PACE) || 1) / 0.7); if (navigator.hardwareConcurrency <= 4 && navigator.deviceMemory <= 4) q = Math.min(q, 0.7); pace(q); view.enter(world); view.cam.x = world.hero.x - (view.tall ? 0 : view.W * 0.22); $('play').disabled = false; $('play').textContent = 'Play'; requestAnimationFrame(loop); }).catch(() => { $('play').textContent = 'Could not load. Reload the page.'; });
 if (location.hash === '#test') window.__guardian = { get world() { return world; }, view, begin, enter, step, openMap, cleared, get state() { return state; }, set state(s) { state = s; } };
