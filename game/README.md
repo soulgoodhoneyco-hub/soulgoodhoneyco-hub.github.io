@@ -1,4 +1,4 @@
-# The Honey Guardian
+# The Soul Good Quest
 
 A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canvas, no build step (three.js, kept in `vendor/`, only draws the title-screen Guardian), no network calls beyond its own files.
 
