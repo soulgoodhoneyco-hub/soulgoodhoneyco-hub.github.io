@@ -22,7 +22,7 @@ window.SG_PRODUCTS = [
     word_colour: '#efbf12',
     jar: { w: 1675, h: 2260 },
     alt: 'Soul Good Sidr Honey, 250 g glass jar with a yellow label',
-    gallery: ['sidr-leaves', 'sidr-dipper'],
+    gallery: [],
   },
   {
     id: 'wild',
@@ -38,7 +38,7 @@ window.SG_PRODUCTS = [
     word_colour: '#0f4825',
     jar: { w: 1675, h: 2260 },
     alt: 'Soul Good Wild Honey, 250 g glass jar with a green label',
-    gallery: ['wild-bear'],
+    gallery: [],
   },
   {
     id: 'puttu',
@@ -54,7 +54,7 @@ window.SG_PRODUCTS = [
     word_colour: '#121210',
     jar: { w: 1675, h: 2260 },
     alt: 'Soul Good Puttu Honey, 250 g glass jar with a black and gold label',
-    gallery: ['puttu-meadow'],
+    gallery: [],
   },
   {
     id: 'litchi',
@@ -70,7 +70,7 @@ window.SG_PRODUCTS = [
     word_colour: '#a8121e',
     jar: { w: 1675, h: 2260 },
     alt: 'Soul Good Litchi Honey, 250 g glass jar with a red label',
-    gallery: ['litchi-billboard'],
+    gallery: [],
   },
   {
     id: 'amla',
@@ -90,13 +90,5 @@ window.SG_PRODUCTS = [
   },
 ];
 
-/* gallery pictures (from tools/gallery.py: label side panels softened, watermark removed) */
-window.SG_GALLERY = {
-  'sidr-leaves':  { w: 1024, h: 1280, alt: 'Soul Good Sidr Honey jar resting on a bed of green leaves in sunlight' },
-  'sidr-dipper':  { w: 960, h: 1280, alt: 'Soul Good Sidr Honey jar on a stone ledge, honey dripping from a wooden dipper onto ice cream' },
-  'wild-bear':    { w: 928, h: 1152, alt: 'A bear cub hugging a jar of Soul Good Wild Honey on a mossy forest floor' },
-  'puttu-meadow': { w: 928, h: 1152, alt: 'Soul Good Puttu Honey jar in a sunny meadow with a ladybird on the lid' },
-  'trio-honey':   { w: 1024, h: 1280, alt: 'Soul Good Wild, Sidr and Puttu Honey jars lying in a pool of golden honey' },
-  'litchi-billboard': { w: 1254, h: 1254, alt: 'Soul Good Litchi Honey jar on a large red billboard with fresh litchis and a honey dipper' },
-  'trio-wood':    { w: 1280, h: 537, alt: 'Soul Good Puttu, Sidr and Wild Honey jars on a wooden slice with drips of honey' },
-};
+/* gallery pictures (from tools/gallery.py), as  'name': { w, h, alt }  */
+window.SG_GALLERY = {};   // none for now: the earlier pictures showed the old label wording
