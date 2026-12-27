@@ -4,6 +4,7 @@ import { THEMES, HONEYS } from './stages.js';
 import { Backdrop } from './bg.js';
 import { Meadow } from './life.js';
 import { Rays } from './light.js';
+import { Film } from './film.js';
 const TAU = Math.PI * 2, mod = (a, b) => ((a % b) + b) % b, lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a), hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const BACK = 1.13; // the camera stands this much further back from the action; the scenery behind is scaled up by the same amount, so only the characters and objects look smaller
 // Every layer of land, furthest first: picture, how fast it passes, width, where its foot stands, how much it lifts with the camera.
@@ -17,14 +18,27 @@ function finishLayer(over) {
   grade.id = 'grade'; grain.id = 'grain'; grade.setAttribute('aria-hidden', 'true'); grain.style.backgroundImage = `url(${q.toDataURL()})`; grade.append(grain); over.after(grade);
 }
 
+// A cloud of dust or smoke with some body to it: many soft lumps, lit from the upper left. Two shapes for each colour, made once.
+const clouds = {};
+function smoke(col) {
+  return clouds[col] ||= [3, 11].map(seed => {
+    const q = document.createElement('canvas'), d = q.getContext('2d'); q.width = q.height = 96; const rgb = col.split(',').map(Number), n = i => hash(seed * 31 + i);
+    for (let i = 0; i < 26; i++) { const a = n(i) * TAU, m = Math.sqrt(n(i + 50)) * 27, x = 48 + Math.cos(a) * m, y = 48 + Math.sin(a) * m, s = 9 + n(i + 90) * 11, k = 0.62 + 0.38 * (1 - (x + y) / 150), tone = f => rgb.map(v => v * Math.min(1, f) | 0).join(), l = d.createRadialGradient(x - s * 0.25, y - s * 0.3, 0, x, y, s); l.addColorStop(0, `rgba(${tone(k + 0.12)},.34)`); l.addColorStop(1, `rgba(${tone(k)},0)`); d.fillStyle = l; d.fillRect(x - s, y - s, s * 2, s * 2); }
+    return q;
+  });
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export class View {
-  constructor(canvas) { this.cv = canvas; this.far = new Backdrop(canvas); this.c = canvas.getContext('2d', { alpha: this.far.ok }); this.rays = new Rays(canvas); this.life = new Meadow(this); finishLayer(canvas); this.parts = []; this.cam = { x: 0, y: 0, look: 0 }; this.time = 0; this.slow = 0; this.quality = 1; this.size(); }
-  get fine() { return this.quality > 0.5 ? 0.8 : 0.5; } // the scenery behind is soft anyway, so slow computers paint it smaller
+  constructor(canvas) { this.cv = canvas; this.far = new Backdrop(canvas); this.c = canvas.getContext('2d', { alpha: this.far.ok }); this.rays = new Rays(canvas); this.film = new Film(this.far); this.cine = 0; this.far.cv.addEventListener('webglcontextlost', () => { this.film.ok = false; this.setCine(0); }); this.life = new Meadow(this); finishLayer(canvas); this.parts = []; this.cam = { x: 0, y: 0, look: 0 }; this.time = 0; this.slow = 0; this.quality = 1; this.size(); }
+  // The cinematic picture: 0 off, 1 lighter, 2 full. The ordinary drawing then goes to film.js to be lit instead of straight to the screen.
+  setCine(n) { if (n && !(this.far.ok && this.film.build())) n = 0; const was = !!this.cine; this.cine = n; document.documentElement.classList.toggle('cine', !!n); if (n && !was) this.rays.cv.hidden = true; if (this.w) this.film.enter(this.id, IMG[this.id + '_rock'], this.plants(), this.th); this.size(); return n; }
+  get fine() { return this.cine ? (this.cine > 1 ? 0.7 : 0.55) : this.quality > 0.5 ? 0.8 : 0.5; } // the scenery behind is soft anyway, so slow computers paint it smaller
   size() {
-    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), cap = Math.sqrt(2.3e6 * this.quality / (w * h)), r = Math.min(dpr, Math.max(0.6, cap)); this.cv.width = Math.round(w * r); this.cv.height = Math.round(h * r);
+    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), cap = Math.sqrt((this.cine === 2 ? 2.1e6 : this.cine ? 1.05e6 : 2.3e6 * this.quality) / (w * h)), r = Math.min(dpr, Math.max(0.6, cap)); this.cv.width = Math.round(w * r); this.cv.height = Math.round(h * r);
     this.tall = h > w; let units = BACK * (this.tall ? 600 / this.cv.width : (h < 520 ? 540 : 620) / this.cv.height); units /= this.zoom || 1; this.k = 1 / units; this.W = this.cv.width * units; this.H = this.cv.height * units; this.line = this.tall ? 0.56 : h < 520 ? 0.72 : 0.755;
   }
-  enter(w) { this.w = w; this.th = THEMES[w.id]; this.id = w.id; this.parts = []; const h = w.hero; this.cam = { x: h.x + 200, y: h.y, look: 0 }; this.scenery(w); this.life.enter(w); this.far.enter(w.id, LAYERS.map(l => l[0]).map(k => IMG[w.id + k]), this.th); const p = this.c.createPattern(IMG[w.id + '_rock'], 'repeat'); p.setTransform(new DOMMatrix().scale(0.62)); this.rock = p; this.pen = null; this.tilt = 0; }
+  enter(w) { this.w = w; this.th = THEMES[w.id]; this.id = w.id; this.parts = []; const h = w.hero; this.cam = { x: h.x + 200, y: h.y, look: 0 }; this.scenery(w); this.life.enter(w); this.far.enter(w.id, LAYERS.map(l => l[0]).map(k => IMG[w.id + k]), this.th); const p = this.c.createPattern(IMG[w.id + '_rock'], 'repeat'); p.setTransform(new DOMMatrix().scale(0.62)); this.rock = p; this.pen = null; this.tilt = 0; if (this.cine) this.film.enter(w.id, IMG[w.id + '_rock'], this.plants(), this.th); this.was = null; }
   scenery(w) { // trees along the way, always in the same place
     const t = []; for (const s of w.segs) for (let x = s.x0 + 90; x < s.x1 - 70; x += this.th.trees[0] + hash(x) * this.th.trees[1]) { if (Math.abs(x - w.gate) < 330 || (w.arena && x > w.arena[0] && x < w.arena[1])) continue; t.push({ x, k: hash(x * 3) < 0.55 ? 'tree0' : 'tree1', s: 0.85 + hash(x * 7) * 0.5, flip: hash(x * 5) < 0.5, ph: hash(x) * 6 }); } this.trees = t.sort((a, b) => a.s - b.s); this.marks = []; const busy = w.ents.filter(e => ['spike', 'spring', 'check', 'lamp', 'crush', 'nest', 'geyser'].includes(e.kind)).map(e => e.x);
     for (const s of w.segs) for (let x = s.x0 + 170; x < s.x1 - 160; x += this.th.marks * (0.7 + hash(x) * 0.7)) if (!busy.some(b => Math.abs(b - x) < 190) && Math.abs(x - w.gate) > 380 && !(w.arena && x > w.arena[0] && x < w.arena[1]) && !w.blocks.some(b => Math.abs(b.x - x) < 170)) this.marks.push({ x, k: w.id === 'wild' || hash(x * 9) < 0.5 ? 'mark1' : 'mark0', s: 0.8 + hash(x * 4) * 0.25, flip: hash(x * 6) < 0.5 }); this.flags = []; for (let x = 620; x < w.W - 200; x += 1500) { const s = w.seg(x); if (s && x - s.x0 > 40 && s.x1 - x > 40 && Math.abs(x - w.gate) > 300) this.flags.push(x); }
@@ -67,10 +81,11 @@ export class View {
   // --- one picture
   draw(w, dt, over = {}) {
     const c = this.c, h = w.hero, th = this.th; this.time += dt; const t = this.time; this.follow(w, dt, over);
-    const sh = w.shake, sx = sh ? rnd(-sh, sh) : 0, sy = sh ? rnd(-sh, sh) * 0.7 : 0; this.L = this.cam.x - this.W / 2 + sx; this.T = this.cam.y - this.H * this.line + sy; const L = this.L, T = this.T, R = L + this.W, B = T + this.H;
+    // the camera rolls with a blow and gives a little on a landing
+    const sh = still ? 0 : w.shake, sx = sh * (Math.sin(t * 47) * 0.6 + Math.sin(t * 31 + 1.7) * 0.4), sy = sh * 0.7 * (Math.sin(t * 53 + 0.6) * 0.6 + Math.sin(t * 37 + 2.9) * 0.4); this.give = (this.give || 0) + ((still ? 0 : (h.land || 0) * 5) - (this.give || 0)) * Math.min(1, dt * 14); this.L = this.cam.x - this.W / 2 + sx; this.T = this.cam.y - this.H * this.line + sy - this.give; const L = this.L, T = this.T, R = L + this.W, B = T + this.H;
     c.setTransform(this.k, 0, 0, this.k, 0, 0); if (this.far.ok) c.clearRect(0, 0, this.W, this.H); this.sky(c, t); this.life.step(w, dt, t); c.setTransform(this.k, 0, 0, this.k, -L * this.k, -T * this.k);
     const see = (x, m = 200) => x > L - m && x < R + m;
-    for (const g of w.gaps) if (g.x1 > L - 20 && g.x0 < R + 20) this.water(c, g, t, B, true);
+    const wet = this.cine ? [] : w.gaps; for (const g of wet) if (g.x1 > L - 20 && g.x0 < R + 20) this.water(c, g, t, B, true);
     if (w.temple) sprite(c, 'boss', 'temple', w.temple, w.ground(w.temple) + 8, { s: 1.35 });
     for (const q of this.trees) if (see(q.x, 420)) { const y = w.ground(q.x); const g = this.life.gust(q.x, t); sprite(c, this.id, q.k, q.x, y + 14, { s: q.s, flip: q.flip, skew: -(0.012 + g * 0.034 + Math.sin(t * 2.3 + q.ph) * 0.007 + (q.hit || 0) * Math.sin(t * 10) * 0.03), sy: 1 + Math.sin(t * 1.7 + q.ph) * 0.006 }); q.hit = Math.max(0, (q.hit || 0) - dt * 2); if (Math.random() < dt * 0.22 * (0.4 + g)) this.add({ k: 'leaf', x: q.x + rnd(-110, 110) * q.s, y: y - rnd(180, 300) * q.s, vx: 30 + g * 60, vy: 20, g: 14, life: rnd(3, 5), r: rnd(5, 8), vr: rnd(-2, 2), col: th.leaf[hash(q.x) < 0.5 ? 0 : 1] }); }
     for (const m of this.marks) if (see(m.x, 260)) sprite(c, this.id, m.k, m.x, w.ground(m.x) + 10, { s: m.s, flip: m.flip });
@@ -89,10 +104,20 @@ export class View {
     if (w.ball) { const n = w.ball; this.shade(c, n.x, w.ground(n.x), 100); sprite(c, 'props', 'p_nut', n.x, n.y, { s: n.r / 54, rot: n.rot }); }
     for (const s of w.shots) this.shot(c, s, t);
     this.gate(c, w, t, true); if (!over.hideHero) this.hero(c, w, h, t, dt); this.life.draw(c, w, t, true);
-    for (const g of w.gaps) if (g.x1 > L - 20 && g.x0 < R + 20) this.water(c, g, t, B, false);
+    for (const g of wet) if (g.x1 > L - 20 && g.x0 < R + 20) this.water(c, g, t, B, false);
     this.particles(c, dt, t); this.light(c, t);
     c.setTransform(this.k, 0, 0, this.k, 0, 0);
-    this.foreground(c); this.canopy(c, w, t); if (this.far.ok) this.rays.frame(this.cv, [0.24, Math.min(this.H / BACK * 0.2, 190) * BACK / this.H], this.lights(w, t), this.quality, [this.L * this.k, this.T * this.k]); this.ambient(c, dt, t); if (!over.hideHero && !w.boss && over.x === undefined) this.guide(c, w, t); if (h.hurt > 0) { c.fillStyle = `rgba(255,30,30,${h.hurt * 0.7})`; c.fillRect(0, 0, this.W, this.H); }
+    if (!this.cine) this.foreground(c); this.canopy(c, w, t); if (this.far.ok && !this.cine) this.rays.frame(this.cv, [0.24, Math.min(this.H / BACK * 0.2, 190) * BACK / this.H], this.lights(w, t), this.quality, [this.L * this.k, this.T * this.k]); this.ambient(c, dt, t); if (!over.hideHero && !w.boss && over.x === undefined) this.guide(c, w, t); if (this.cine) this.develop(w, dt, t); else if (h.hurt > 0) { c.fillStyle = `rgba(255,30,30,${h.hurt * 0.7})`; c.fillRect(0, 0, this.W, this.H); }
+  }
+  develop(w, dt, t) { // hand the finished drawing over to be lit
+    const h = w.hero, W = this.W, H = this.H, L = this.L, T = this.T, was = this.was || this.cam, f = dt > 0.004 ? 1 / dt : 0, vx = (this.cam.x - was.x) * f, vy = (this.cam.y - was.y) * f, v = Math.hypot(vx, vy); this.was = { x: this.cam.x, y: this.cam.y };
+    const s = Math.min(1, Math.max(0, (v - 520) / 700)) * 0.011, k = this.H < 560 * BACK ? 0.6 : 0.85, w2 = 2200 * k; // running stays sharp; only dashes, dives and boosters smear
+    this.film.frame(this.cv, { view: [W, H], corner: [L, T], sun: [0.24, Math.min(H / BACK * 0.2, 190) * BACK / H], t, me: [h.x, h.y - 60], blur: v > 1 && v < 6000 ? [vx * s / W, vy * s / H] : [0, 0], hurt: h.hurt > 0 ? h.hurt * 0.55 : 0, rays: this.cine > 1 ? 640 : 420, lit: this.rays.on, lamps: this.lights(w, t), shine: this.shiny(w), ground: x => w.ground(x), pools: w.gaps.filter(g => g.x1 > L && g.x0 < L + W).map(g => [g.x0, g.x1, g.y]), front: [mod(this.cam.x * 1.35, w2), w2, 190 * k] });
+  }
+  shiny(w) { // the few things made of metal, glass or honey: middle, radius, how glossy
+    const h = w.hero, out = [[h.x, h.y - 62, 84, 0.75]], see = x => x > this.L - 120 && x < this.L + this.W + 120, b = w.boss; if (b) out.push([b.x, b.y - b.h / 2, Math.max(b.w, b.h) * 0.8, b.kind === 'bigjar' ? 1 : 0.6]);
+    for (const e of w.ents) { if (out.length > 7) break; if (e.dead || e.taken || !see(e.x)) continue; if (['jar', 'cannon', 'thorn'].includes(e.kind)) out.push([e.x, e.y - 48, 62, 1]); else if (e.kind === 'gem' || e.kind === 'orb') out.push([e.x, e.y, 48, 1]); else if (e.kind === 'saw') out.push([e.x, e.y, 60, 0.9]); }
+    return out;
   }
   // Gold arrows: over the goal when it is on screen, at the edge of the screen when it is not.
   guide(c, w, t) {
@@ -121,7 +146,7 @@ export class View {
   jump() { const h = this.w.hero; if (Math.abs(this.cam.x - h.x) > this.W * 0.8) { this.cam.x = h.x; this.cam.y = h.y; } }
   sky(c, t) {
     const { th, id } = this, W = this.W / BACK, H = this.H / BACK, cx = this.cam.x / BACK, base = H * this.line + (th.high ? 110 : 0), rise = Math.max(-90, Math.min(140, -this.cam.y * 0.05));
-    if (this.far.ok) { const at = (name, f, w, y, lift) => { const im = IMG[id + name]; if (!im) return [0, 1e5, 1, 1]; const hh = im.height * w / im.width; return [-mod(cx * f, w), base + y - hh + rise * lift, w, hh]; }; this.far.draw(this.cv.width * this.fine, this.cv.height * this.fine, W, H, t, cx, rise, base - 182 + rise * 0.3, [W * 0.24, Math.min(H * 0.2, 190)], LAYERS.map(l => at(...l))); return; }
+    if (this.far.ok) { const at = (name, f, w, y, lift) => { const im = IMG[id + name]; if (!im) return [0, 1e5, 1, 1]; const hh = im.height * w / im.width; return [-mod(cx * f, w), base + y - hh + rise * lift, w, hh]; }; this.far.draw(this.cv.width * this.fine, this.cv.height * this.fine, W, H, t, cx, rise, base - 182 + rise * 0.3, [W * 0.24, Math.min(H * 0.2, 190)], LAYERS.map(l => at(...l)), this.cine ? this.film : null); return; }
     if (!this.pen || this.pen.H !== H) { const g = c.createLinearGradient(0, 0, 0, base + 40); g.addColorStop(0, th.sky[0]); g.addColorStop(0.55, th.sky[1]); g.addColorStop(1, th.sky[2]); this.pen = { H, g }; }
     c.save(); c.scale(BACK, BACK); c.fillStyle = this.pen.g; c.fillRect(0, 0, W, H); const sunx = W * 0.24, suny = Math.min(H * 0.2, 190); glow(c, sunx, suny, 300, th.sun, 0.35); glow(c, sunx, suny, 80, '255,255,250', 0.8);
     for (let i = 0; i < 6; i++) { const f = 0.05 + (i % 3) * 0.03, sp = W + 700, x = mod(i * 397 - cx * f - t * (6 + i * 2), sp) - 350; sprite(c, 'props', 'cloud' + i % 3, x, 80 + (i * 97 % 5) * 36 + rise * 0.3 + (this.tall ? 90 : 0), { s: 0.55 + (i % 3) * 0.3, a: 0.95 }); }
@@ -182,6 +207,7 @@ export class View {
     glow(c, h.x, h.y - 70, 185, '255,232,180', 0.1); // a little light of its own, so the eye finds the Guardian
     this.shade(c, h.x, h.on ? h.y : this.below(w, h), h.on ? 62 : 46); if (h.thrust > 0.1 || (h.jet && !h.on)) { const f = h.thrust * (0.8 + Math.random() * 0.4) + 0.25; for (const o of [-13, 11]) { glow(c, h.x + o - h.face * 8, h.y + 2, 30 * f + 10, '120,220,255', 0.9); glow(c, h.x + o - h.face * 12, h.y + 24 * f, 24 * f, '255,190,70', 0.9); } if (Math.random() < 0.4) this.add({ k: 'puff', x: h.x - h.face * 10, y: h.y + 16, vx: -h.vx * 0.1, vy: 160, life: 0.35, r: 10, col: '255,250,230' }); }
     if (h.power) { const p = POWER[h.power]; glow(c, h.x, h.y - 66, 120, p[0], (h.powerT < 4 ? 0.25 + 0.25 * Math.sin(t * 16) : 0.5)); if (Math.random() < 0.35) this.add({ k: 'spark', x: h.x + rnd(-34, 34), y: h.y - rnd(0, 110), vy: -110, life: 0.5, r: 8, col: p[0] }); }
+    const foot = mod(h.dist / 13, 16) / 8 | 0; if (h.on && v > 230 && foot !== this.foot) { this.foot = foot; const col = this.id === 'wild' || this.id === 'litchi' ? '168,150,112' : '226,206,168'; for (let i = 0; i < 3; i++) this.add({ k: 'puff', x: h.x - h.face * 14 + rnd(-6, 6), y: h.y - 2, vx: -h.vx * 0.12 + rnd(-24, 24), vy: rnd(-46, -12), drag: 2, life: rnd(0.35, 0.7), r: rnd(4, 9), col }); } // dust from the boots
     if (h.on && v > 230 && k.startsWith('run')) for (const [back, a] of [[1, 0.3], [2, 0.14]]) sprite(c, 'hero', n('run', mod((h.dist / 13 | 0) - back, 16)) + '_' + flip, h.x - h.face * back * 7, h.y + 3, { rot, sx, sy, a, low: 0.3 }); // motion blur on the boots
     sprite(c, 'hero', k + '_' + flip, h.x, h.y + 3, { rot, sx, sy, a: h.inv > 0 && !w.done && (t * 16 | 0) % 2 ? 0.4 : 1 });
     if (h.atk > 0.05 && h.atk < 0.22) { const u = h.combo === 2, a = h.atk / 0.22; c.save(); c.translate(h.x + h.face * (u ? 40 : 34), h.y - (u ? 90 : 76)); c.scale(h.face, 1); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,225,130,${a})`; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.lineWidth = 15 - i * 4; c.beginPath(); c.arc(0, 0, 66 + i * 11, u ? -1.5 : -0.75, u ? 0.5 : 0.6 - a * 0.5); c.stroke(); } c.restore(); }
@@ -235,10 +261,10 @@ export class View {
     else { const own = s.own; glow(c, s.x, s.y, s.r * 3.4, own ? '255,215,80' : '220,40,255', 0.85); ball(c, s.x, s.y, s.r, own ? '#fff0a0' : '#ff6ae0', own ? '#ff9a00' : '#2c0240', t * 7); if (Math.random() < 0.6) this.add({ k: 'spark', x: s.x, y: s.y, vx: rnd(-50, 50), vy: rnd(-50, 50), life: 0.4, r: 9, col: own ? '255,215,80' : '220,60,255' }); }
   }
   particles(c, dt, t) {
-    for (const p of this.parts) { p.age += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; const q = 1 - p.age / p.life; if (q <= 0) { p.gone = true; continue; }
+    for (const p of this.parts) { p.age += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.drag) p.vx *= Math.max(0, 1 - p.drag * dt); if (p.k === 'shard' && p.vy > 0) { const y = this.w.ground(p.x); if (p.y > y - 2 && p.y < y + 40) { p.y = y - 2; p.vy *= -0.38; p.vx *= 0.6; p.vr *= 0.5; } } const q = 1 - p.age / p.life; if (q <= 0) { p.gone = true; continue; }
       switch (p.k) {
-        case 'spark': glow(c, p.x, p.y, p.r * (0.6 + q), p.col, q); break; case 'flash': glow(c, p.x, p.y, p.r * (1.2 - q * 0.4), p.col, q); break;
-        case 'puff': c.fillStyle = `rgba(${p.col},${q * 0.42})`; c.beginPath(); c.arc(p.x, p.y, p.r * (1.5 - q * 0.7), 0, TAU); c.fill(); break;
+        case 'spark': { glow(c, p.x, p.y, p.r * (0.6 + q), p.col, q); const v = Math.hypot(p.vx, p.vy); if (v > 150) { const l = Math.min(26, v * 0.05) * q / v; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = q; c.lineCap = 'round'; c.strokeStyle = `rgb(${p.col})`; c.lineWidth = Math.max(1, p.r * 0.22); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * l, p.y - p.vy * l); c.stroke(); c.restore(); } break; } case 'flash': glow(c, p.x, p.y, p.r * (1.2 - q * 0.4), p.col, q); break;
+        case 'puff': { const m = smoke(p.col), r = p.r * (2.5 - q * 1.2); c.save(); c.translate(p.x, p.y); c.rotate(p.rot + p.age * (p.r % 2 < 1 ? 1 : -1) * 0.8); c.globalAlpha = Math.min(1, q * 1.5) * 0.62; c.drawImage(m[p.r * 7 & 1], -r, -r, r * 2, r * 2); c.restore(); break; }
         case 'blob': c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r * q, 0, TAU); c.fill(); break;
         case 'petal': c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, 0.35 + 0.5 * Math.abs(Math.sin(p.rot * 2))); c.globalAlpha = Math.min(1, q * 2); c.fillStyle = p.col; c.beginPath(); c.ellipse(0, 0, p.r, p.r * 0.62, 0, 0, TAU); c.fill(); c.restore(); break;
         case 'leaf': c.save(); p.vx += Math.sin(this.time * 2.4 + p.rot) * 60 * dt; p.vy = Math.min(p.vy, 70); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, 0.25 + 0.7 * Math.abs(Math.sin(this.time * 2 + p.r * 3))); c.globalAlpha = Math.min(1, q * 3); c.fillStyle = p.col; c.beginPath(); c.moveTo(-p.r, 0); c.quadraticCurveTo(0, -p.r * 0.75, p.r, 0); c.quadraticCurveTo(0, p.r * 0.75, -p.r, 0); c.fill(); c.strokeStyle = 'rgba(235,255,190,.7)'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(-p.r, 0); c.lineTo(p.r * 0.9, 0); c.stroke(); c.restore(); break;
@@ -251,19 +277,24 @@ export class View {
       } }
     this.parts = this.parts.filter(p => !p.gone);
   }
-  foreground(c) { // plants right in front of the eye, a little out of focus, passing faster than the ground: the cheapest kind of depth
+  plants() { // plants right in front of the eye, a little out of focus, passing faster than the ground: the cheapest kind of depth
     const id = this.id, span = 2200, high = 190;
     if (this.front?.id !== id) {
       const q = document.createElement('canvas'); q.width = span; q.height = high; const d = q.getContext('2d'); if ('filter' in d) d.filter = 'blur(2.5px)'; // where there is no canvas blur they stay sharp
       for (let i = 0; i < 6; i++) { const x = 180 + i * (span - 360) / 5 + (hash(i * 17) - 0.5) * 130; sprite(d, id, 'fern', x, high + 22, { s: 1.05 + hash(i) * 0.45, flip: hash(i * 3) < 0.5 }); for (let k = 0; k < 4; k++) sprite(d, id, (k === 3 ? 'flower' : 'tuft') + (hash(i * 7 + k) * 5 | 0), x + (hash(i * 11 + k) - 0.5) * 190, high + 8, { s: 1.2 + hash(i + k * 5) * 0.6 }); }
       d.filter = 'none'; d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(8,26,18,.32)'; d.fillRect(0, 0, span, high); this.front = { id, q };
     }
+    return this.front.q;
+  }
+  foreground(c) {
+    const span = 2200, high = 190, q = this.plants();
     const k = this.H < 560 * BACK ? 0.6 : 0.85, w = span * k, y = this.H - high * k + 10;
-    for (let x = -mod(this.cam.x * 1.35, w); x < this.W; x += w) c.drawImage(this.front.q, x, y, w, high * k);
+    for (let x = -mod(this.cam.x * 1.35, w); x < this.W; x += w) c.drawImage(q, x, y, w, high * k);
   }
   ambient(c, dt, t) { // petals and lit pollen drifting past
     const night = this.id === 'wild' || this.id === 'temple';
     for (let i = 0; i < 16; i++) { const z = 0.4 + hash(i * 19), x = mod(hash(i * 29) * 2600 - this.cam.x * z * 0.5 + Math.sin(t * 0.5 + i) * 60, this.W + 60) - 30, y = this.H * (0.2 + hash(i * 31) * 0.62) + Math.sin(t * (0.7 + z * 0.5) + i * 2) * 34, a = night ? Math.max(0, Math.sin(t * 2.2 + i * 1.9)) * 0.85 : 0.22 + 0.18 * Math.sin(t * 1.7 + i); glow(c, x, y, (night ? 15 : 9) * z, night ? '200,255,120' : '255,244,190', a); }
+    if (this.id === 'temple' && this.cine) for (let i = 0; i < 14; i++) { const z = 0.5 + hash(i * 23), x = mod(hash(i * 37) * 2600 - this.cam.x * z * 0.6 + t * 26 * z + Math.sin(t * 1.3 + i) * 34, this.W + 40) - 20, y = this.H - mod(hash(i * 41) * 1400 + t * 58 * z, this.H * 0.9); glow(c, x, y, 7 * z, '255,140,50', 0.5 + 0.4 * Math.sin(t * 7 + i * 3)); } // embers
     const P = this.th.petal, n = this.tall ? 7 : 12; for (let i = 0; i < n; i++) { const z = 0.5 + hash(i) * 0.9, x = mod(hash(i * 3) * 3000 - this.cam.x * z * 0.6 - t * 46 * z + Math.sin(t + i) * 30, this.W + 80) - 40, y = mod(hash(i * 7) * 1200 + t * 40 * z, this.H + 60) - 30; c.save(); c.translate(x, y); c.rotate(t * (0.6 + z) + i); c.scale(1, 0.3 + 0.6 * Math.abs(Math.sin(t * 1.4 + i))); c.globalAlpha = 0.85; c.fillStyle = P[i % 3]; c.beginPath(); c.ellipse(0, 0, 8 * z, 4.5 * z, 0, 0, TAU); c.fill(); c.restore(); }
     for (let i = 0; i < n * 2; i++) { const z = 0.4 + hash(i * 11) * 1.1, x = mod(hash(i * 13) * 2600 - this.cam.x * z * 0.5 + Math.sin(t * 0.5 + i) * 50, this.W + 40) - 20, y = mod(hash(i * 17) * 900 - t * 9 * z + Math.sin(t * 0.8 + i * 2) * 22, this.H * 0.95); glow(c, x, y, 5 + 7 * z, '255,244,180', 0.25 + 0.45 * Math.max(0, Math.sin(t * 1.3 + i * 1.9))); }
   }

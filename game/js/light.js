@@ -1,12 +1,14 @@
 // Ray-traced light. Rays are marched on the graphics chip through the shapes already on screen: toward the sun for shadows, sunlit edges
 // and a glow in the sky, and toward glowing things for coloured light. It is drawn as a small, soft layer over the picture.
 // Turned off without WebGL2, on slow devices, or from the pause menu.
-const MAX = 10;
-const VERT = `#version 300 es
+export const MAX = 10;
+// The cinematic picture (film.js) runs this same program, but does the bumps itself at full sharpness, so it sets RELIEF to 0.
+export const VERT = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }`;
-const FRAG = `#version 300 es
+export const FRAG = `#version 300 es
 precision highp float; in vec2 v; out vec4 o;
 uniform sampler2D scene; uniform vec2 size, sun, cell; uniform int count; uniform vec4 lamp[${MAX}]; uniform vec3 tint[${MAX}]; // sizes and places in pixels of this layer
+const float RELIEF = 1.;
 float solid(vec2 p){ if (p.x < 0. || p.y < 0. || p.x > size.x || p.y > size.y) return 0.; return smoothstep(.45, .8, textureLod(scene, p / size, 0.).a); }
 float tone(vec2 p){ vec4 m = textureLod(scene, p / size, 0.); return dot(m.rgb, vec3(.3, .55, .15)) / max(m.a, .01); }
 void main(){
@@ -35,7 +37,7 @@ void main(){
     vec3 own = textureLod(scene, v, 0.).rgb;
     // relief: the light and dark of the picture stand in for a normal map, so bumps and folds catch the sun
     float e = 1.4 * unit.y;
-    if (solid(p + vec2(e, 0.)) * solid(p - vec2(e, 0.)) * solid(p + vec2(0., e)) * solid(p - vec2(0., e)) > .5) nm = -vec2(tone(p + vec2(e, 0.)) - tone(p - vec2(e, 0.)), tone(p + vec2(0., e)) - tone(p - vec2(0., e))) * 1.7;
+    if (solid(p + vec2(e, 0.)) * solid(p - vec2(e, 0.)) * solid(p + vec2(0., e)) * solid(p - vec2(0., e)) > .5) nm = -vec2(tone(p + vec2(e, 0.)) - tone(p - vec2(e, 0.)), tone(p + vec2(0., e)) - tone(p - vec2(0., e))) * 1.7 * RELIEF;
     // richer colour where there is colour already (greys are left alone), warm light on the sunny side
     add += max(own - vec3(dot(own, vec3(.3, .55, .15))), 0.) * .13;
     vec3 sunward = normalize(vec3(dir * .75, .66)); float relief = dot(normalize(vec3(nm, 1.)), sunward) - sunward.z;

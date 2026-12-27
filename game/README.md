@@ -22,5 +22,11 @@ The title screen shows a live 3D Guardian (`js/hero3d/`, three.js in `vendor/` u
 
 Depth and colour touches in `js/draw.js` (soft foreground plants, drifting pollen and fireflies, a light on the Guardian) and `js/light.js` (bloom, richer colour). The honey in the jar pictures is taken from the website jar photos in `assets/img/jars/`; labels and lids are unchanged.
 
+## The cinematic picture
+
+`js/film.js` takes the finished 2D drawing (`#view`, hidden while this is on) and lights it on the graphics chip, painting on `#far`: bump lighting, wet and glossy surfaces, light from the sky, light through leaves, contact shade, softened marched shadows, water with reflections, mist, sun shafts, glow, speed blur, the ACES film curve and a colour grade for each stage (`LOOK`). The rules, controls and artwork are untouched. It is a lit 2D picture, not 3D rendering.
+
+Quality steps are in `main.js` (`steps`): cinematic, a lighter cinematic (where phones begin), the ordinary picture, then smaller ones. A slow device steps down within a couple of seconds and remembers it. Devices without WebGL2 or a graphics chip use the ordinary picture. The pause menu has the same choice by hand.
+
 ## Free 3D models used in the scenery
 The huts, farmhouse, lookout, ruins and stone bridge in the `*_deep.webp` layers are rendered from [nature-countryside-low-poly-3d-models](https://github.com/kayquer/nature-countryside-low-poly-3d-models) (CC0). They were rendered once, with added stone and wood grain; the game only loads the finished pictures.
