@@ -40,6 +40,8 @@
   in vec2 vUv; out vec4 outColor;
   uniform sampler2D uSky, uFar, uNear, uLake, uFore, uJars, uWater, uClouds, uJarLight;
   uniform float uHasLight;
+  uniform sampler2D uFlat;    // the finished photo (stone + jars) in one small file
+  uniform float uMix;         // 0 = finished photo, 1 = the depth layers
   uniform vec4 uXf[6];        // per layer: texture uv = xy + screenUv * zw
   uniform float uHas[6];
   uniform vec4 uJarRect;      // jars texture placed in fore-uv space (x0, y0, w, h)
@@ -138,6 +140,9 @@
     col *= 1.0 - lj.a;
     col += lj.rgb * (1.0 - col);
 
+    // until every layer has arrived, show the finished photo, so the jars are never missing
+    if (uMix < 1.0) col = mix(inside(fu) ? texture(uFlat, fu).rgb : col, col, uMix);
+
     if (uCloud > 0.001 || uVeil > 0.001) col = clouds(uv, col);
 
     // no grade, no vignette, no grain: the photo's own colour and light are the look
@@ -164,15 +169,15 @@
     const loc = gl.getAttribLocation(prog, 'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = n => gl.getUniformLocation(prog, n);
     const uni = {};
-    ['uXf', 'uHas', 'uJarRect', 'uImg', 'uRes', 'uT', 'uP', 'uDof', 'uCloud', 'uRise', 'uPart', 'uVeil', 'uSide', 'uWaterY', 'uGrain']
+    ['uXf', 'uHas', 'uJarRect', 'uImg', 'uRes', 'uMix', 'uT', 'uP', 'uDof', 'uCloud', 'uRise', 'uPart', 'uVeil', 'uSide', 'uWaterY', 'uGrain']
       .forEach(n => { uni[n] = U(n); });
-    const samplers = ['uSky', 'uFar', 'uNear', 'uLake', 'uFore', 'uJars', 'uWater', 'uClouds', 'uJarLight'];
+    const samplers = ['uSky', 'uFar', 'uNear', 'uLake', 'uFore', 'uJars', 'uWater', 'uClouds', 'uJarLight', 'uFlat'];
     uni.uHasLight = U('uHasLight');
     samplers.forEach((n, i) => gl.uniform1i(U(n), i));
 
     let kind = null, K = null, W = 1, H = 1;
     const has = new Float32Array(6);
-    let hasLight = 0;
+    let hasLight = 0, hasFlat = false, readyAt = 0;
     const tex = {};
     let onFirst = opts.onFirstFrame || (() => {});
 
@@ -190,35 +195,35 @@
       tex[name] = t;
     }
 
-    function load(src) {
-      return new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
+    // one retry: a dropped request on a weak phone connection must not leave a layer missing
+    function load(src, retries = 1) {
+      return new Promise((res, rej) => {
+        const im = new Image(); im.decoding = 'async'; im.onload = () => res(im);
+        im.onerror = e => (retries ? setTimeout(() => load(src, retries - 1).then(res, rej), 800) : rej(e));
+        im.src = src;
+      });
     }
 
     function setKind(k) {
       if (k === kind) return;
       kind = k; K = KINDS[k]; W = K.W; H = K.H;
-      has.fill(0); hasLight = 0;
+      has.fill(0); hasLight = 0; hasFlat = false; readyAt = 0;
       const f = FILES[k];
-      // sky first (it is the first thing visible), then the rest in depth order
-      const order = ['sky', 'clouds', 'mask', 'far', 'near', 'lake', 'fore', 'jars', 'jarlight'];
-      let chain = Promise.resolve();
-      order.forEach(name => {
-        chain = chain.then(() => {
-          const src = name === 'mask' ? `${ASSET}${k}-mask-water.webp`
-            : name === 'clouds' ? `${ASSET}clouds.webp`
-            : name === 'jarlight' ? `${ASSET}${k}-jarlight.png`
-            : `${ASSET}${k}-${name}-${f[name]}.webp`;
-          return load(src).then(img => {
-            if (kind !== k) return;
-            if (name === 'mask') upload('mask', 6, img, false);
-            else if (name === 'clouds') upload('clouds', 7, img, true);
-            else if (name === 'jarlight') { upload('jarlight', 8, img, false, false); hasLight = 1; }
-            else { const i = LAYERS.indexOf(name); upload(name, i, img, i <= 3); has[i] = 1; }
-            if (name === 'sky') onFirst();
-          });
-        });
+      let first = false;
+      const shown = () => { if (!first) { first = true; onFirst(); } };
+      const get = (src, use) => load(src).then(img => { if (kind === k) use(img); }).catch(() => console.warn('scene asset failed', src));
+      // 1. the finished photo with the jars in it (preloaded by index.html): the first thing on screen
+      get(`${ASSET}hero-final-${k}-m.webp`, img => { upload('flat', 9, img, false); hasFlat = true; shown(); }).then(() => {
+        if (kind !== k) return;
+        // 2. everything else, all at once; the layers take over only when the set is complete
+        get(`${ASSET}clouds.webp`, img => upload('clouds', 7, img, true));
+        get(`${ASSET}${k}-mask-water.webp`, img => upload('mask', 6, img, false));
+        get(`${ASSET}${k}-jarlight.png`, img => { upload('jarlight', 8, img, false, false); hasLight = 1; });
+        LAYERS.forEach((name, i) => get(`${ASSET}${k}-${name}-${f[name]}.webp`, img => {
+          upload(name, i, img, i <= 3); has[i] = 1;
+          if (name === 'sky' && !hasFlat) shown();
+        }));
       });
-      chain.catch(e => console.warn('scene asset failed', e));
     }
 
     let cssW = 1, cssH = 1;
@@ -273,6 +278,9 @@
       const xfs = LAYERS.map(n => xf(cam, ref, DEPTH[n], V.asp));
       gl.uniform4fv(uni.uXf, new Float32Array(xfs.flat()));
       gl.uniform1fv(uni.uHas, has);
+      // cross-fade from the finished photo to the layers over half a second once all six are in
+      if (!readyAt && has.every(Boolean)) readyAt = performance.now();
+      gl.uniform1f(uni.uMix, !hasFlat ? 1 : readyAt ? clamp((performance.now() - readyAt) / 500) : 0);
       const b = K.jarsBox;
       gl.uniform4f(uni.uJarRect, b[0] / W, b[1] / H, (b[2] - b[0]) / W, (b[3] - b[1]) / H);
       gl.uniform2f(uni.uImg, W, H);
@@ -294,6 +302,7 @@
       gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, tex.mask || null);
       gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, tex.clouds || null);
       gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, tex.jarlight || null);
+      gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, tex.flat || null);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
