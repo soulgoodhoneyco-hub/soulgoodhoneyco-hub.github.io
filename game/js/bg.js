@@ -4,12 +4,13 @@ const VERT = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float; in vec2 v; out vec4 o;
-uniform vec2 size, sun; uniform float t, cam, rise, sea, wet; uniform sampler2D noise, l0, l1, l2, l3, l4; uniform vec4 lay[5]; // left edge, top, width, height
+uniform vec2 size, sun; uniform float t, cam, rise, sea, wet, px; uniform sampler2D noise, l0, l1, l2, l3, l4; uniform vec4 lay[5]; // left edge, top, width, height
 uniform vec3 top, mid, low, glow; uniform vec4 mood; // mist, sunbeams, clouds, warmth
 float n(vec2 q){ return texture(noise, q).r; }
 float cloud(vec2 q){ return n(q) * .55 + n(q * 2.3 + .31) * .28 + n(q * 5.1 + .73) * .17; }
 vec4 layer(sampler2D s, vec4 b, vec2 q, float soft){ // the hills hold still; soft: the further ones are a little out of focus
-  vec2 u = vec2((q.x - b.x) / b.z, (q.y - b.y) / b.w); if (u.y < 0.) return vec4(0.); u.y = min(u.y, .995); return texture(s, u, soft);
+  vec2 u = vec2((q.x - b.x) / b.z, (q.y - b.y) / b.w); if (u.y < 0.) return vec4(0.); u.y = min(u.y, .995); float k = px * exp2(soft);
+  return textureGrad(s, u, vec2(k / b.z, 0.), vec2(0., k / b.w)); // the step size is given, because phones guess it wrongly along the top edge and draw a line there
 }
 // One layer of land: cloud shadow, a glow near the sun, and mist that thins as the layer comes nearer (z). Empty sky costs a single look-up.
 void land(sampler2D s, vec4 b, vec2 q, float r, float soft, float z, float far, float foot, vec3 fog, inout vec3 c, inout float dim){
@@ -57,6 +58,6 @@ export class Backdrop {
     ['top', 'mid', 'low'].forEach((k, i) => g.uniform3fv(this.u[k], rgb(th.sky[i]))); g.uniform3fv(this.u.glow, th.sun.split(',').map(v => v / 255)); g.uniform4fv(this.u.mood, MOOD[id]); g.uniform1f(this.u.wet, th.wet);
   }
   draw(w, h, W, H, t, cam, rise, sea, sun, layers) {
-    const g = this.g, c = this.cv; w = Math.round(w); h = Math.round(h); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } g.viewport(0, 0, w, h); const u = this.u; g.uniform2f(u.size, W, H); g.uniform2f(u.sun, ...sun); g.uniform1f(u.t, t); g.uniform1f(u.cam, cam); g.uniform1f(u.rise, rise); g.uniform1f(u.sea, sea); g.uniform4fv(u['lay[0]'], layers.flat()); g.drawArrays(g.TRIANGLES, 0, 3);
+    const g = this.g, c = this.cv; w = Math.round(w); h = Math.round(h); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } g.viewport(0, 0, w, h); const u = this.u; g.uniform2f(u.size, W, H); g.uniform1f(u.px, W / w); g.uniform2f(u.sun, ...sun); g.uniform1f(u.t, t); g.uniform1f(u.cam, cam); g.uniform1f(u.rise, rise); g.uniform1f(u.sea, sea); g.uniform4fv(u['lay[0]'], layers.flat()); g.drawArrays(g.TRIANGLES, 0, 3);
   }
 }

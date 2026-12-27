@@ -83,3 +83,4 @@ h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; line-height: 1.05;
 @media (max-width: 600px) and (orientation: portrait) { #pause { margin-left: auto; } #site { position: absolute; right: 0; top: 42px; height: 30px; padding: 0 10px; font-size: 13px; } }
 .short { display: none; } @media (max-width: 900px) { .short { display: inline; } .long { display: none; } }
 @media (max-width: 430px) { #map h2 { font-size: 24px; white-space: nowrap; } } @media (max-width: 345px) { .bar { gap: 3px; } .bar > span { padding: 0 6px; font-size: 13px; } #hearts { gap: 1px; } #pause { width: 34px; height: 34px; } #site { padding: 0 7px; font-size: 12px; } }
+.panel .jar.photo { width: auto; max-width: none; filter: drop-shadow(0 7px 6px rgba(60, 30, 0, .32)); } .panel .shelf .jar.photo { height: clamp(64px, 18vw, 108px); }
