@@ -3,6 +3,7 @@
 A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canvas, no build step (three.js, kept in `vendor/`, only draws the title-screen Guardian), no network calls beyond its own files, apart from visit counting (the site’s `js/analytics.js` and Cloudflare Web Analytics).
 
 - `js/stages.js`: the six stages, their missions and small label-colour touches. The first five stages each stand for one honey; the sixth is the Sorcerer’s temple. Distances are in world units; the Guardian is about 126 tall.
+- End cards offer the stage's honey with an order link to WhatsApp. Names, sizes and prices are read from the website's `js/products.js`. Orders carry `Ref: game`, or `Ref: game-instagram` and so on when the source is known.
 - `js/world.js`, `js/bosses.js`: the rules. They have no drawing code, so they also run in Node for automated play.
 - `js/draw.js`, `js/art.js`: the picture. `js/audio.js`: synthesised sound and music. `js/input.js`: keys, touch and controllers.
 - `js/cards.js`, `js/sources.js`: the honeybee facts shown after each stage, with their sources.

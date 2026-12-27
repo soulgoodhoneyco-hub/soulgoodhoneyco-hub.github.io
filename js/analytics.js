@@ -29,9 +29,8 @@
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     var h = a.href || '';
-    // game: leaving for the website. Carry the source along, because the link opens a new tab.
+    // game: leaving for the website (game/js/main.js adds the source to the link)
     if (/^\/game\//.test(location.pathname) && a.origin === location.origin && a.pathname === '/') {
-      if (window.SG_REF && window.SG_REF !== 'website') a.search = '?src=' + window.SG_REF;
       gtag('event', 'game_to_website');
       return;
     }
