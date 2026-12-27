@@ -45,6 +45,8 @@ function show(id) { for (const s of ['title', 'map', 'card']) $(s).hidden = s !=
 
 function spritePic(sheet, key, cls) { const m = META[sheet][key], c = document.createElement('canvas'); c.width = m[2]; c.height = m[3]; c.className = cls; c.setAttribute('aria-hidden', 'true'); if (IMG[sheet]) c.getContext('2d').drawImage(IMG[sheet], m[0], m[1], m[2], m[3], 0, 0, m[2], m[3]); return c; }
 function jarPic(id, cls = 'jar') { const c = spritePic('props', 'jar_' + id, cls); c.removeAttribute('aria-hidden'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', id === 'temple' ? 'The Honey Sorcerer' : THEMES[id].jar + ' jar'); return c; }
+// On the cards the jar is the website's own photo, sharp at any size.
+function jarPhoto(id) { if (id === 'temple') return jarPic(id); const i = new Image(593, 800); i.className = 'jar photo'; i.alt = THEMES[id].jar + ' jar'; i.src = new URL(`../../assets/img/jars/${id}-jar-800.webp`, import.meta.url).href; return i; }
 // One world, two drawings of it: wide for desktop, tall for phones. Stops are places on the drawing, in percent.
 const STOPS = { wide: [[12.4, 67.2], [26.6, 51.4], [40.3, 57.2], [52.8, 40.8], [64.8, 49.9], [85.9, 47.9]], tall: [[34.1, 14.5], [60.9, 27.1], [39.1, 40.6], [74.8, 54.1], [53.2, 67.9], [69.5, 81.8]] };
 // The land is drawn from the outline of Kerala: north is up on the tall drawing and to the left on the wide one.
@@ -66,12 +68,12 @@ async function enter(id) {
   document.querySelector('.wait')?.remove(); buttons([['Go!', () => begin(id)]]);
 }
 function begin(id) { view.zoom = 1; view.size(); world = new World(id, hooks); const back = trip(); if (back?.id === id) world.restore(back); trip(null); view.enter(world); music(id); state = 'play'; show(''); $('hud').hidden = false; $('boss').hidden = true; $('pads').hidden = !mode.touch; factEnd = 0; hud(); $('view').focus?.(); last = 0; }
-function panel(id, html, jar) { const p = $('panel'); p.style.setProperty('--c', THEMES[id].ink); p.innerHTML = html; if (jar) p.prepend(jarPic(jar, 'jar')); p.scrollTop = 0; }
+function panel(id, html, jar) { const p = $('panel'); p.style.setProperty('--c', THEMES[id].ink); p.innerHTML = html; if (jar) p.prepend(jarPhoto(jar)); p.scrollTop = 0; }
 function buttons(list) { const r = document.createElement('div'); r.className = 'row'; for (const [t, f, c] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = t; b.onclick = f; r.append(b); } $('panel').append(r); r.firstChild.focus({ preventScroll: true }); }
 function cleared() {
   const id = world.id, i = LIST.findIndex(s => s.id === id), old = save.done[id], C = CARDS[LIST[i].card], end = i === LIST.length - 1; save.done[id] = { gems: Math.max(old?.gems || 0, world.gems) }; keep(); state = 'card'; show('card'); $('hud').hidden = true;
   const src = (C.sources || []).map(k => SOURCES[k]).filter(Boolean).map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('; ');
-  panel(id, `<h2>${end ? 'The spell is broken!' : THEMES[id].jar + ' saved!'}</h2><div class="gems">${hexes(world.gems)}</div><p>${end ? 'All five honeys are home and the bees are free. Thank you, Guardian.' : `${world.count} drops gathered.`}</p><div class="fact"><h3>${C.title}</h3><p>${C.text}</p><p><b>${C.fact}</b></p>${src ? `<small>Source: ${src}</small>` : ''}</div>`, end ? null : id); if (end) { const r = document.createElement('div'); r.className = 'shelf'; r.append(...HONEYS.map(k => jarPic(k))); $('panel').prepend(r); }
+  panel(id, `<h2>${end ? 'The spell is broken!' : THEMES[id].jar + ' saved!'}</h2><div class="gems">${hexes(world.gems)}</div><p>${end ? 'All five honeys are home and the bees are free. Thank you, Guardian.' : `${world.count} drops gathered.`}</p><div class="fact"><h3>${C.title}</h3><p>${C.text}</p><p><b>${C.fact}</b></p>${src ? `<small>Source: ${src}</small>` : ''}</div>`, end ? null : id); if (end) { const r = document.createElement('div'); r.className = 'shelf'; r.append(...HONEYS.map(jarPhoto)); $('panel').prepend(r); }
   buttons(end ? [['See the map', openMap], ['Play again', () => enter(id), 'plain']] : [['Next world', () => enter(LIST[i + 1].id)], ['Map', openMap, 'plain']]);
 }
 // A trip to the shop and back: the place in the stage is kept for this visit, in case the browser reuses the game's own tab.

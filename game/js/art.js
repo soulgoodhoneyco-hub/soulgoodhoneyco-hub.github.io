@@ -1,7 +1,7 @@
 // Pictures: sprite sheets, layered backgrounds, glows and ground patterns.
 const base = new URL('../img/', import.meta.url).href, cache = {};
 export let META = null;
-const load = name => cache[name] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => { (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { IMG[name] = finish(name, i); ok(IMG[name]); }); }; i.onerror = () => { delete cache[name]; no(new Error('picture ' + name)); }; i.src = base + name + '.webp'; });
+const load = name => cache[name] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => { (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { IMG[name] = finish(name, i); ok(IMG[name]); }); }; i.onerror = () => { delete cache[name]; no(new Error('picture ' + name)); }; i.src = base + name + '.webp' + (name === 'props' ? '?v=2' : ''); });
 export const IMG = {};
 // Two touches added once, as a picture loads: a rim of sunlight on the upper left of characters and objects, and moss in the cracks of the ground.
 const RIM = { hero: 0.55, beasts: 0.45, boss: 0.4, props: 0.3 };
@@ -28,7 +28,7 @@ function finish(name, i) {
   }
   d.putImageData(img, 0, 0); return q;
 }
-export async function loadAll(names, on) { META ||= await fetch(base + 'atlas.json').then(r => r.json()); let n = 0; await Promise.all(names.map(k => load(k).then(() => on?.(++n / names.length)))); }
+export async function loadAll(names, on) { META ||= await fetch(base + 'atlas.json?v=2').then(r => r.json()); let n = 0; await Promise.all(names.map(k => load(k).then(() => on?.(++n / names.length)))); }
 export const stageArt = id => ['set', 'turf', 'rock', 'far', 'mid', 'deep', 'near', ...(id === 'wild' || id === 'amla' ? [] : ['peak'])].map(k => `${id}_${k}`);
 export const SHEET = { hero: 'hero', props: 'props', boss: 'boss' };
 
