@@ -70,10 +70,22 @@ async function enter(id) {
 function begin(id) { view.zoom = 1; view.size(); world = new World(id, hooks); const back = trip(); if (back?.id === id) world.restore(back); trip(null); view.enter(world); music(id); state = 'play'; show(''); $('hud').hidden = false; $('boss').hidden = true; $('pads').hidden = !mode.touch; factEnd = 0; hud(); $('view').focus?.(); last = 0; }
 function panel(id, html, jar) { const p = $('panel'); p.style.setProperty('--c', THEMES[id].ink); p.innerHTML = html; if (jar) p.prepend(jarPhoto(jar)); p.scrollTop = 0; }
 function buttons(list) { const r = document.createElement('div'); r.className = 'row'; for (const [t, f, c] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = t; b.onclick = f; r.append(b); } $('panel').append(r); r.firstChild.focus({ preventScroll: true }); }
+// The shop on the end cards. Names, sizes and prices come from the website's own list (js/products.js), so they can never differ from the shop.
+const product = id => (window.SG_PRODUCTS || []).find(p => p.id === id), rupees = v => '₹' + v.toLocaleString('en-IN');
+// Where an order began: "game", or "game-instagram" when the player came to the game from there.
+const origin = () => { const r = window.SG_REF; return !r || r === 'website' || r === 'game' ? 'game' : ('game-' + r).slice(0, 24); };
+const orderLink = p => `https://wa.me/${window.SG_WHATSAPP}?text=` + encodeURIComponent(`Hi Soul Good! I'd like to order 1 × ${p.name} (${p.weight}, ${rupees(p.price)}) + ₹80 delivery charge.\nName:\nAddress:\nPincode:\nRef: ${origin()}`);
+function shop(id) { // one honey, beside its price and order button
+  const p = product(id), r = document.createElement('div'); r.className = 'shop'; r.append(jarPhoto(id)); if (!p) return r;
+  const d = document.createElement('div'); d.innerHTML = `<b>${p.name}, ${p.weight}</b><span class="price">${rupees(p.price)}</span><small>+ ₹80 delivery per order</small><a class="btn" href="${orderLink(p)}" target="_blank" rel="noopener">Order on WhatsApp</a>`; r.append(d); return r;
+}
+function shelf() { // all five at the very end, each one a link to order it
+  const r = document.createElement('div'); r.className = 'shelf'; for (const id of HONEYS) { const p = product(id); if (!p) { r.append(jarPhoto(id)); continue; } const a = document.createElement('a'); a.href = orderLink(p); a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `Order ${p.name}, ${p.weight}, ${rupees(p.price)}, on WhatsApp`); a.append(jarPhoto(id), rupees(p.price)); r.append(a); } return r;
+}
 function cleared() {
   const id = world.id, i = LIST.findIndex(s => s.id === id), old = save.done[id], C = CARDS[LIST[i].card], end = i === LIST.length - 1; save.done[id] = { gems: Math.max(old?.gems || 0, world.gems) }; keep(); state = 'card'; show('card'); $('hud').hidden = true;
   const src = (C.sources || []).map(k => SOURCES[k]).filter(Boolean).map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('; ');
-  panel(id, `<h2>${end ? 'The spell is broken!' : THEMES[id].jar + ' saved!'}</h2><div class="gems">${hexes(world.gems)}</div><p>${end ? 'All five honeys are home and the bees are free. Thank you, Guardian.' : `${world.count} drops gathered.`}</p><div class="fact"><h3>${C.title}</h3><p>${C.text}</p><p><b>${C.fact}</b></p>${src ? `<small>Source: ${src}</small>` : ''}</div>`, end ? null : id); if (end) { const r = document.createElement('div'); r.className = 'shelf'; r.append(...HONEYS.map(jarPhoto)); $('panel').prepend(r); }
+  panel(id, `<h2>${end ? 'The spell is broken!' : THEMES[id].jar + ' saved!'}</h2><div class="gems">${hexes(world.gems)}</div><p>${end ? 'All five honeys are home and the bees are free. Thank you, Guardian.' : `${world.count} drops gathered.`}</p><div class="fact"><h3>${C.title}</h3><p>${C.text}</p><p><b>${C.fact}</b></p>${src ? `<small>Source: ${src}</small>` : ''}</div>`); const fact = $('panel').querySelector('.fact'); if (end) { $('panel').prepend(shelf()); if (window.SG_PRODUCTS) { const n = document.createElement('p'); n.className = 'tap'; n.textContent = 'Tap a jar to order it on WhatsApp. Delivery is ₹80 per order.'; $('panel').firstChild.after(n); } } else fact.before(shop(id));
   buttons(end ? [['See the map', openMap], ['Play again', () => enter(id), 'plain']] : [['Next world', () => enter(LIST[i + 1].id)], ['Map', openMap, 'plain']]);
 }
 // A trip to the shop and back: the place in the stage is kept for this visit, in case the browser reuses the game's own tab.
@@ -107,6 +119,7 @@ function loop(now) {
   if (state !== 'pause') view.draw(world, dt, state === 'title' ? { x: world.hero.x - (view.tall ? 0 : view.W * 0.22), hideHero: guardian3d?.ready } : {}); if (state === 'play') clearView();
 }
 addEventListener('resize', () => { view.size(); view.pen = null; if (state === 'map' && drawn !== drawing()) openMap(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="../"]'); if (a) a.href = '../?src=' + origin(); }, true);
 listen($('pads'), pause); $('pause').onclick = pause; $('site').onclick = website; $('play').onclick = () => { startAudio(); music('sidr'); openMap(); }; $('sound').onclick = () => { startAudio(); $('sound').textContent = toggle() ? '🔊' : '🔇'; };
 show('title'); loadAll([...stageArt('sidr'), 'hero', 'props'], f => { $('play').textContent = `Loading ${Math.round(f * 100)}%`; }).then(() => { world = new World('sidr'); world.hero.x = 3150; world.hero.y = world.ground(3150); world.hero.t = 0; view.zoom = 1.75; let q = Math.min(1, (+recall(PACE) || 1) / 0.7); if (navigator.hardwareConcurrency <= 4 && navigator.deviceMemory <= 4) q = Math.min(q, 0.7); pace(q); view.enter(world); view.cam.x = world.hero.x - (view.tall ? 0 : view.W * 0.22); $('play').disabled = false; $('play').textContent = 'Play'; requestAnimationFrame(loop); }).catch(() => { $('play').textContent = 'Could not load. Reload the page.'; });
 if (location.hash === '#test') window.__guardian = { get world() { return world; }, view, begin, enter, step, openMap, cleared, get state() { return state; }, set state(s) { state = s; } };
