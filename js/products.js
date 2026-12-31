@@ -93,6 +93,7 @@ window.SG_PRODUCTS = [
     category: 'Value Added Products',
     name: 'Garlic Honey',
     word: 'GARLIC',
+    inside: 'Garlic cloves dipped in honey.',
     price: 449,
     weight: '250 g',
     copy: "Garlic Honey: real garlic cloves inside honey, in a 250 g glass jar.",
@@ -110,6 +111,7 @@ window.SG_PRODUCTS = [
     category: 'Value Added Products',
     name: 'Ginger Honey',
     word: 'GINGER',
+    inside: 'Sliced ginger dipped in honey.',
     price: 449,
     weight: '250 g',
     copy: "Ginger Honey: tiny sliced ginger pieces inside honey, in a 250 g glass jar.",
@@ -127,6 +129,7 @@ window.SG_PRODUCTS = [
     category: 'Value Added Products',
     name: 'Amla Honey',
     word: 'AMLA',
+    inside: 'Amla dipped in honey.',
     price: 499,              // = the MRP on the label (confirmed by Alan)
     weight: '400 g',
     copy: 'Amla Honey (Then Nellikka): whole amla dipped in honey, prepared with kalkandam and sugar, in a 400 g glass jar. Packed in Kerala.',

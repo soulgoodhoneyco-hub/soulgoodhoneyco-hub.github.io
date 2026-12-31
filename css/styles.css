@@ -599,5 +599,6 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 /* five honeys and the Trio make six tiles: even rows of two or three */
 @media (min-width: 1040px) { .shelf__grid--honey { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .shelf__note { margin-top: 24px; font-size: 14px; color: var(--ink-soft); }
+.showcase__inside { margin-top: 6px; font: 400 1.05rem/1.4 var(--f-display); color: var(--ink); }
 .showcase__cat { margin-top: 8px; font: 600 12px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--honey-deep); }
 @media (max-width: 520px) { .intro__ctas .btn.intro__all { flex: 1 0 100%; order: 1; } }

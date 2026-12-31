@@ -234,6 +234,7 @@
     info.innerHTML =
       `<p class="chapter__num">${String(P.indexOf(p) + 1).padStart(2, '0')} — ${p.name}</p>` +
       `<h2 tabindex="-1" data-sc-title>${p.name}</h2>` +
+      (p.inside ? `<p class="showcase__inside">${p.inside}</p>` : '') +
       (p.category ? `<p class="showcase__cat">${p.category}</p>` : '') +
       `<p class="chapter__copy">${p.copy}</p>` +
       (p.confirm ? `<p class="confirm">${p.confirm}</p>` : '') +
