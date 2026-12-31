@@ -96,7 +96,7 @@ window.SG_PRODUCTS = [
     word: 'GINGER',
     price: 449,
     weight: '250 g',
-    copy: "Ginger Honey: sliced ginger inside honey, in a 250 g glass jar.",
+    copy: "Ginger Honey: tiny sliced ginger pieces inside honey, in a 250 g glass jar.",
     confirm: '',
     pay: '',                 // Razorpay payment-page link (empty = hidden)
     facts: ["Ginger & honey", "250 g glass jar"],
