@@ -11,7 +11,7 @@ BANNED = [r"\braw\b", r"\bunfiltered\b", r"\bunheated\b", r"\bunprocessed\b", r"
           r"free delivery", r"free shipping", r"\bcures?\b", r"\bheals?\b"]
 # Educational pages that legitimately discuss the word "raw" (pre-existing, reviewed by Alan).
 BANNED_ALLOW_FILES = {"how-to-tell-if-honey-is-raw.html", "raw-honey-kerala.html"}
-PRICES = {"Sidr": 599, "Wild": 299, "Puttu": 310, "Litchi": 480, "Amla": 499, "Garlic": 449, "Ginger": 449}
+PRICES = {"Sidr": 599, "Wild": 299, "Puttu": 310, "Litchi": 480, "Amla": 499, "Garlic": 449, "Ginger": 449, "Black Forest": 571}
 
 def run(*a):
     return subprocess.run(a, capture_output=True, text=True).stdout
@@ -86,7 +86,7 @@ def main():
     for name, price in PRICES.items():
         f = {"Sidr": "sidr-honey.html", "Wild": "wild-honey.html", "Puttu": "puttu-honey.html",
              "Litchi": "litchi-honey.html", "Amla": "amla-honey.html",
-             "Garlic": "garlic-honey.html", "Ginger": "ginger-honey.html"}[name]
+             "Garlic": "garlic-honey.html", "Ginger": "ginger-honey.html", "Black Forest": "black-forest-honey.html"}[name]
         if os.path.exists(f) and f"₹{price}" not in read(f).replace("&#8377;", "₹").replace("₹ ", "₹"):
             add("warn", f, f"approved price ₹{price} not found on page")
     out = {"findings": findings}
