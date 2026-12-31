@@ -73,6 +73,22 @@ window.SG_PRODUCTS = [
     gallery: [],
   },
   {
+    id: 'black-forest',
+    name: 'Black Forest Honey',
+    word: 'FOREST',
+    price: 571,
+    weight: '250 g',
+    copy: "Black Forest Honey in a 250 g glass jar. Ingredients: honey. Best before 18 months from the date of packing.",
+    confirm: '',
+    pay: '',                 // Razorpay payment-page link (empty = hidden)
+    facts: ['Pure', 'Natural', 'Uncompromised', '250 g glass jar'],
+    colour: '#b88b36',
+    word_colour: '#171717',
+    jar: { w: 1675, h: 2260 },
+    alt: "Soul Good Black Forest Honey, 250 g glass jar with a black label with gold lettering and a forest drawing",
+    gallery: [],
+  },
+  {
     id: 'garlic',
     category: 'Value Added Products',
     name: 'Garlic Honey',
