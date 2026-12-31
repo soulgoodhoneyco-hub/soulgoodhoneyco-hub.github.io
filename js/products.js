@@ -74,11 +74,12 @@ window.SG_PRODUCTS = [
   },
   {
     id: 'garlic',
+    category: 'Value Added Products',
     name: 'Garlic Honey',
     word: 'GARLIC',
     price: 449,
     weight: '250 g',
-    copy: "Garlic Honey: garlic cloves in honey, in a 250 g glass jar.",
+    copy: "Garlic Honey: real garlic cloves inside honey, in a 250 g glass jar.",
     confirm: '',
     pay: '',                 // Razorpay payment-page link (empty = hidden)
     facts: ["Garlic & honey", "250 g glass jar"],
@@ -90,11 +91,12 @@ window.SG_PRODUCTS = [
   },
   {
     id: 'ginger',
+    category: 'Value Added Products',
     name: 'Ginger Honey',
     word: 'GINGER',
     price: 449,
     weight: '250 g',
-    copy: "Ginger Honey: sliced ginger infused in honey, in a 250 g glass jar.",
+    copy: "Ginger Honey: sliced ginger inside honey, in a 250 g glass jar.",
     confirm: '',
     pay: '',                 // Razorpay payment-page link (empty = hidden)
     facts: ["Ginger & honey", "250 g glass jar"],
@@ -106,11 +108,12 @@ window.SG_PRODUCTS = [
   },
   {
     id: 'amla',
+    category: 'Value Added Products',
     name: 'Amla Honey',
     word: 'AMLA',
     price: 499,              // = the MRP on the label (confirmed by Alan)
     weight: '400 g',
-    copy: 'Amla Honey (Then Nellikka): amla prepared with honey, kalkandam and sugar, in a 400 g glass jar. Packed in Kerala.',
+    copy: 'Amla Honey (Then Nellikka): whole amla dipped in honey, prepared with kalkandam and sugar, in a 400 g glass jar. Packed in Kerala.',
     confirm: '',
     pay: 'https://rzp.io/rzp/RnX7BW4',                 // Razorpay payment-page link (empty = hidden)
     facts: ['Amla & honey', 'Then Nellikka', '400 g glass jar'],

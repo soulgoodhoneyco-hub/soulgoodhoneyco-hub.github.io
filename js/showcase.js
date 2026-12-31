@@ -92,7 +92,7 @@
     if (i === active) return;
     active = i;
     const p = P[i];
-    caption.innerHTML = `<h3>${p.name}</h3><p><span class="price">${rupee(p.price)}</span>${p.weight}</p>` +
+    caption.innerHTML = `<h3>${p.name}</h3><p><span class="price">${rupee(p.price)}</span>${p.weight}${p.category ? ` · ${p.category}` : ''}</p>` +
       `<button type="button" class="btn btn--honey btn--sm showcase__buy" data-sc-buy aria-label="Buy ${p.name}">Buy</button>`;
     [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
     stage.style.setProperty('--glow', hexA(p.colour, 0.42));
@@ -234,6 +234,7 @@
     info.innerHTML =
       `<p class="chapter__num">${String(P.indexOf(p) + 1).padStart(2, '0')} — ${p.name}</p>` +
       `<h2 tabindex="-1" data-sc-title>${p.name}</h2>` +
+      (p.category ? `<p class="showcase__cat">${p.category}</p>` : '') +
       `<p class="chapter__copy">${p.copy}</p>` +
       (p.confirm ? `<p class="confirm">${p.confirm}</p>` : '') +
       `<ul class="showcase__facts">${p.facts.map(f => `<li>${f}</li>`).join('')}</ul>` +

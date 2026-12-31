@@ -576,3 +576,29 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 .firstjar__list a, .firstjar__note a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .firstjar__note { color: var(--ink-soft); margin: 0 0 20px; }
 .firstjar__cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+
+/* ---------- all products as tiles ---------- */
+.shelf { background: var(--cream); padding: 96px 0 40px; text-align: center; }
+.shelf__title { font-size: clamp(2rem, 4.4vw, 3.4rem); }
+.shelf__jump { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.shelf__group { font-size: clamp(1.4rem, 2.6vw, 2rem); margin: 44px 0 18px; scroll-margin-top: 90px; }
+.shelf__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 700px) { .shelf__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+@media (min-width: 1040px) { .shelf__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { display: flex; flex-direction: column; background: #fff; border-radius: 20px; padding: 14px 10px; box-shadow: 0 14px 34px -24px rgba(23, 22, 15, .45); }
+.tile__link { text-decoration: none; display: block; }
+.tile__link img { display: block; width: 100%; height: 190px; object-fit: contain; }
+.tile__link img.tile__wide { object-fit: cover; object-position: 50% 62%; border-radius: 12px; }
+@media (min-width: 700px) { .tile__link img { height: 260px; } }
+.tile h4 { margin: 10px 0 0; font: 700 1.15rem/1.2 var(--f-display); }
+.tile__price { margin-top: 6px; font-size: 14px; }
+.tile__price strong { font-size: 1.15rem; }
+.tile__line { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.tile__ctas { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tile__ctas .btn { justify-content: center; padding: 0 8px; text-align: center; }
+/* the Trio takes a full row on small screens, and sits beside the four honeys on wide ones */
+.tile--trio { grid-column: 1 / -1; }
+@media (min-width: 1040px) { .shelf__grid--honey { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tile--trio { grid-column: auto; } }
+.shelf__note { margin-top: 24px; font-size: 14px; color: var(--ink-soft); }
+.showcase__cat { margin-top: 8px; font: 600 12px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--honey-deep); }
+@media (max-width: 520px) { .intro__ctas .btn.intro__all { flex: 1 0 100%; order: 1; } }
