@@ -4,7 +4,7 @@ import json, re, subprocess, sys
 base = sys.argv[1]
 def run(*a): return subprocess.run(a, capture_output=True, text=True).stdout
 files = [l.split("\t") for l in run("git", "diff", "--name-status", base + "...HEAD").splitlines() if l]
-COMMERCIAL = re.compile(r"^(index\.html|thank-you\.html|(sidr|wild|puttu|litchi|amla)-honey\.html|js/(products|ref|analytics)\.js|"
+COMMERCIAL = re.compile(r"^(index\.html|thank-you\.html|(sidr|wild|puttu|litchi|amla|garlic|ginger)-honey\.html|js/(products|ref|analytics)\.js|"
     r"(privacy-policy|terms|refund-policy|shipping-policy)\.html|CNAME|\.github/.*|scripts/.*|assets/img/(jars|chapters|scene)/.*|.*\.(webp|png|jpg|jpeg|svg|pdf))$")
 CONTENT = re.compile(r"^(faq|about|contact|honey-guide|christmas-honey-gift|buy-.*|honey-.*|how-.*|which-.*|why-.*|what-.*|sidr-.*|raw-.*|llms)\.(html|txt)$")
 reasons = []; tier = 1
