@@ -596,6 +596,9 @@ html:not(.js) .intro__scroll, .intro.is-still .intro__scroll { display: none; }
 .tile__line { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
 .tile__ctas { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .tile__ctas .btn { justify-content: center; padding: 0 8px; text-align: center; }
+/* the Trio takes a full row on small screens, and sits beside the four honeys on wide ones */
+.tile--trio { grid-column: 1 / -1; }
+@media (min-width: 1040px) { .shelf__grid--honey { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tile--trio { grid-column: auto; } }
 .shelf__note { margin-top: 24px; font-size: 14px; color: var(--ink-soft); }
 .showcase__cat { margin-top: 8px; font: 600 12px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--honey-deep); }
 @media (max-width: 520px) { .intro__ctas .btn.intro__all { flex: 1 0 100%; order: 1; } }
