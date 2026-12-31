@@ -25,7 +25,7 @@
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/playfairdisplay-normal-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-normal-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=4">
+  <link rel="stylesheet" href="css/styles.css?v=5">
   <!-- the finished lake-and-jars photo is fetched straight away, so the jars are there when the page glides down -->
   <link rel="preload" as="image" href="assets/img/scene/hero-final-tall-m.webp" media="(max-aspect-ratio: 9/10)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/img/scene/hero-final-wide-m.webp" media="not all and (max-aspect-ratio: 9/10)" fetchpriority="high">
@@ -282,7 +282,8 @@
     {
       "@type": "Product",
       "name": "Soul Good Garlic Honey 250 g",
-      "description": "Garlic Honey: garlic cloves in honey, in a 250 g glass jar. It is a preparation made with honey, not a plain honey. Best before 1 year from the date of packing. Packed in Kerala.",
+      "category": "Value Added Products",
+      "description": "Garlic Honey: real garlic cloves inside honey, in a 250 g glass jar. It is a preparation made with honey, not a plain honey. Best before 1 year from the date of packing. Packed in Kerala.",
       "image": "https://thesoulgoodlife.in/assets/img/jars/garlic-jar-1200.webp",
       "brand": {
         "@type": "Brand",
@@ -332,7 +333,8 @@
     {
       "@type": "Product",
       "name": "Soul Good Ginger Honey 250 g",
-      "description": "Ginger Honey: sliced ginger infused in honey, in a 250 g glass jar. It is a preparation made with honey, not a plain honey. Best before 1 year from the date of packing. Packed in Kerala.",
+      "category": "Value Added Products",
+      "description": "Ginger Honey: sliced ginger inside honey, in a 250 g glass jar. It is a preparation made with honey, not a plain honey. Best before 1 year from the date of packing. Packed in Kerala.",
       "image": "https://thesoulgoodlife.in/assets/img/jars/ginger-jar-1200.webp",
       "brand": {
         "@type": "Brand",
@@ -382,7 +384,8 @@
     {
       "@type": "Product",
       "name": "Soul Good Amla Honey 400 g",
-      "description": "Amla Honey (Then Nellikka): amla prepared with honey, kalkandam and sugar, in a 400 g glass jar. Packed in Kerala. 400 g glass jar.",
+      "category": "Value Added Products",
+      "description": "Amla Honey (Then Nellikka): whole amla dipped in honey, prepared with kalkandam and sugar, in a 400 g glass jar. Packed in Kerala. 400 g glass jar.",
       "image": "https://thesoulgoodlife.in/assets/img/jars/amla-jar-1200.webp",
       "brand": {
         "@type": "Brand",
@@ -501,7 +504,7 @@
       <span>Soul Good</span>
     </a>
     <nav class="nav__links" aria-label="Primary">
-      <a href="#products">Products</a>
+      <a href="#all-products"><span class="nav__cta-long">All products</span><span class="nav__cta-short">Products</span></a>
       <a href="#order">Order</a>
       <a href="about.html">About</a>
     </nav>
@@ -526,7 +529,7 @@
         <div class="intro__copy" data-headline>
           <p class="intro__eyebrow">Soul Good Honey</p>
           <h1 class="intro__title">Golden. Pure. Uncompromised.</h1>
-          <p class="intro__play"><a class="btn btn--glass" href="game/"><svg class="play-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Play our game</a></p>
+          <p class="intro__play"><a class="btn btn--glass" href="#all-products"><svg class="play-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/></svg>All products</a> <a class="btn btn--glass" href="game/"><svg class="play-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Play our game</a></p>
         </div>
         <p class="intro__scroll" data-scrollcue aria-hidden="true"><span>Scroll</span><i></i></p>
 
@@ -536,6 +539,7 @@
           <div class="intro__ctas">
             <a class="btn btn--honey" href="https://wa.me/c/919143269152" target="_blank" rel="noopener">Order on WhatsApp</a>
             <a class="btn btn--glass" href="#products">See the honeys ↓</a>
+            <a class="btn btn--glass intro__all" href="#all-products"><svg class="play-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/></svg>All products in tiles</a>
             <a class="btn btn--glass" href="game/"><svg class="play-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Play our game</a>
           </div>
         </div>
@@ -551,7 +555,7 @@
         <header class="showcase__head" data-sc-head>
           <p class="kicker">Our honeys</p>
           <h2 class="showcase__title" id="showcase-title">Pick a jar.</h2>
-          <p class="showcase__hint"><span class="showcase__hint-touch">Swipe to browse.</span><span class="showcase__hint-mouse">Drag or use the arrows.</span> Tap a jar to open it. <a href="sidr-wild-litchi-puttu-honey-compared.html">Help me choose</a></p>
+          <p class="showcase__hint"><span class="showcase__hint-touch">Swipe to browse.</span><span class="showcase__hint-mouse">Drag or use the arrows.</span> Tap a jar to open it. <a href="sidr-wild-litchi-puttu-honey-compared.html">Help me choose</a> · <a href="#all-products">See all as tiles</a></p>
         </header>
 
         <div class="showcase__track" data-sc-track role="group" aria-roledescription="carousel" aria-label="Soul Good honeys"></div>
@@ -594,6 +598,30 @@
       <button class="lightbox__arrow lightbox__arrow--next" type="button" data-lb-next aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </dialog>
 
+    <!-- ============ 2a. ALL PRODUCTS, AS TILES ============ -->
+    <section class="shelf" id="all-products" aria-labelledby="shelf-title">
+      <div class="wrap">
+        <p class="kicker kicker--dark">The whole shelf</p>
+        <h2 class="shelf__title" id="shelf-title">All products</h2>
+        <p class="shelf__jump"><a class="btn btn--ghost btn--sm" href="#honey-tiles">Honey</a> <a class="btn btn--ghost btn--sm" href="#value-added">Value Added Products</a></p>
+        <h3 class="shelf__group" id="honey-tiles">Honey</h3>
+        <ul class="shelf__grid">
+          <li class="tile"><a class="tile__link" href="sidr-honey.html"><img src="assets/img/jars/sidr-jar-800.webp" width="593" height="800" alt="Soul Good Sidr Honey, 250 g glass jar with a yellow label" loading="lazy" decoding="async"><h4>Sidr Honey</h4></a><p class="tile__price"><strong>₹599</strong> · 250 g</p><p class="tile__line">Rich, deep flavour from Sidr trees.</p><div class="tile__ctas"><a class="btn btn--honey btn--sm" href="https://rzp.io/rzp/pqmbvuS0" target="_blank" rel="noopener">Pay online</a><a class="btn btn--ghost btn--sm" href="https://wa.me/919143269152?text=Hi%20Soul%20Good!%20I'd%20like%20to%20order%201%20%C3%97%20Sidr%20Honey%20%28250%20g%2C%20%E2%82%B9599%29%20%2B%20%E2%82%B980%20delivery%20charge.%0AName%3A%0AAddress%3A%0APincode%3A" target="_blank" rel="noopener">WhatsApp</a></div></li>
+          <li class="tile"><a class="tile__link" href="wild-honey.html"><img src="assets/img/jars/wild-jar-800.webp" width="593" height="800" alt="Soul Good Wild Honey, 250 g glass jar with a green label" loading="lazy" decoding="async"><h4>Wild Honey</h4></a><p class="tile__price"><strong>₹299</strong> · 250 g</p><p class="tile__line">Fragrant forest honey for every day.</p><div class="tile__ctas"><a class="btn btn--honey btn--sm" href="https://rzp.io/rzp/o9wk0sS" target="_blank" rel="noopener">Pay online</a><a class="btn btn--ghost btn--sm" href="https://wa.me/919143269152?text=Hi%20Soul%20Good!%20I'd%20like%20to%20order%201%20%C3%97%20Wild%20Honey%20%28250%20g%2C%20%E2%82%B9299%29%20%2B%20%E2%82%B980%20delivery%20charge.%0AName%3A%0AAddress%3A%0APincode%3A" target="_blank" rel="noopener">WhatsApp</a></div></li>
+          <li class="tile"><a class="tile__link" href="puttu-honey.html"><img src="assets/img/jars/puttu-jar-800.webp" width="593" height="800" alt="Soul Good Puttu Honey, 250 g glass jar with a black and gold label" loading="lazy" decoding="async"><h4>Puttu Honey</h4></a><p class="tile__price"><strong>₹310</strong> · 250 g</p><p class="tile__line">From bees that nest in earth mounds.</p><div class="tile__ctas"><a class="btn btn--honey btn--sm" href="https://rzp.io/rzp/UxAnnJ4" target="_blank" rel="noopener">Pay online</a><a class="btn btn--ghost btn--sm" href="https://wa.me/919143269152?text=Hi%20Soul%20Good!%20I'd%20like%20to%20order%201%20%C3%97%20Puttu%20Honey%20%28250%20g%2C%20%E2%82%B9310%29%20%2B%20%E2%82%B980%20delivery%20charge.%0AName%3A%0AAddress%3A%0APincode%3A" target="_blank" rel="noopener">WhatsApp</a></div></li>
+          <li class="tile"><a class="tile__link" href="litchi-honey.html"><img src="assets/img/jars/litchi-jar-800.webp" width="593" height="800" alt="Soul Good Litchi Honey, 250 g glass jar with a red label" loading="lazy" decoding="async"><h4>Litchi Honey</h4></a><p class="tile__price"><strong>₹480</strong> · 250 g</p><p class="tile__line">Light and delicate, from litchi blossoms.</p><div class="tile__ctas"><a class="btn btn--honey btn--sm" href="https://rzp.io/rzp/ds4UyN7s" target="_blank" rel="noopener">Pay online</a><a class="btn btn--ghost btn--sm" href="https://wa.me/919143269152?text=Hi%20Soul%20Good!%20I'd%20like%20to%20order%201%20%C3%97%20Litchi%20Honey%20%28250%20g%2C%20%E2%82%B9480%29%20%2B%20%E2%82%B980%20delivery%20charge.%0AName%3A%0AAddress%3A%0APincode%3A" target="_blank" rel="noopener">WhatsApp</a></div></li>
+          <li class="tile"><a class="tile__link" href="#trio"><img class="tile__wide" src="assets/img/chapters/trio-final-tall.webp" alt="The Soul Good Trio: Wild, Sidr and Puttu honey jars together" loading="lazy" decoding="async"><h4>The Soul Good Trio</h4></a><p class="tile__price"><strong>₹1,208</strong> · 3 × 250 g</p><p class="tile__line">Sidr, Wild and Puttu together.</p><div class="tile__ctas"><a class="btn btn--honey btn--sm" href="https://rzp.io/rzp/RK1KMW7" target="_blank" rel="noopener">Pay online</a><a class="btn btn--ghost btn--sm" href="https://wa.me/919143269152?text=Hi%20Soul%20Good!%20I'd%20like%20to%20order%201%20%C3%97%20The%20Soul%20Good%20Trio%20%283%20%C3%97%20250%20g%2C%20%E2%82%B91%2C208%29%20%2B%20%E2%82%B980%20delivery%20charge.%0AName%3A%0AAddress%3A%0APincode%3A" target="_blank" rel="noopener">WhatsApp</a></div></li>
+        </ul>
+        <h3 class="shelf__group" id="value-added">Value Added Products</h3>
+        <ul class="shelf__grid">
+          <li class="tile"><a class="tile__link" href="amla-honey.html"><img src="assets/img/jars/amla-jar-800.webp" width="593" height="800" alt="Soul Good Amla Honey, 400 g glass jar with a white and gold label" loading="lazy" decoding="async"><h4>Amla Honey</h4></a><p class="tile__price"><strong>₹499</strong> · 400 g</p><p class="tile__line">Whole amla dipped in honey, prepared with kalkandam and sugar.</p><div class="tile__ctas"><a class="btn btn--honey btn--sm" href="https://rzp.io/rzp/RnX7BW4" target="_blank" rel="noopener">Pay online</a><a class="btn btn--ghost btn--sm" href="https://wa.me/919143269152?text=Hi%20Soul%20Good!%20I'd%20like%20to%20order%201%20%C3%97%20Amla%20Honey%20%28400%20g%2C%20%E2%82%B9499%29%20%2B%20%E2%82%B980%20delivery%20charge.%0AName%3A%0AAddress%3A%0APincode%3A" target="_blank" rel="noopener">WhatsApp</a></div></li>
+          <li class="tile"><a class="tile__link" href="garlic-honey.html"><img src="assets/img/jars/garlic-jar-800.webp" width="593" height="800" alt="Soul Good Garlic Honey, 250 g glass jar with a sage green label with garlic drawings" loading="lazy" decoding="async"><h4>Garlic Honey</h4></a><p class="tile__price"><strong>₹449</strong> · 250 g</p><p class="tile__line">Real garlic cloves inside honey.</p><div class="tile__ctas"><a class="btn btn--honey btn--sm" href="https://wa.me/919143269152?text=Hi%20Soul%20Good!%20I'd%20like%20to%20order%201%20%C3%97%20Garlic%20Honey%20%28250%20g%2C%20%E2%82%B9449%29%20%2B%20%E2%82%B980%20delivery%20charge.%0AName%3A%0AAddress%3A%0APincode%3A" target="_blank" rel="noopener">Order on WhatsApp</a></div></li>
+          <li class="tile"><a class="tile__link" href="ginger-honey.html"><img src="assets/img/jars/ginger-jar-800.webp" width="593" height="800" alt="Soul Good Ginger Honey, 250 g glass jar with an orange label with ginger drawings" loading="lazy" decoding="async"><h4>Ginger Honey</h4></a><p class="tile__price"><strong>₹449</strong> · 250 g</p><p class="tile__line">Sliced ginger inside honey.</p><div class="tile__ctas"><a class="btn btn--honey btn--sm" href="https://wa.me/919143269152?text=Hi%20Soul%20Good!%20I'd%20like%20to%20order%201%20%C3%97%20Ginger%20Honey%20%28250%20g%2C%20%E2%82%B9449%29%20%2B%20%E2%82%B980%20delivery%20charge.%0AName%3A%0AAddress%3A%0APincode%3A" target="_blank" rel="noopener">Order on WhatsApp</a></div></li>
+        </ul>
+        <p class="shelf__note">Delivery charge: ₹80 per order.</p>
+      </div>
+    </section>
+
     <!-- ============ 2b. FIRST JAR GUIDE ============ -->
     <section class="firstjar" id="first-jar" aria-labelledby="firstjar-title">
       <div class="wrap">
@@ -604,9 +632,9 @@
           <li><h3>For breakfast</h3><p><a href="puttu-honey.html">Puttu Honey</a>, 250 g, ₹310. A slow golden pour over puttu, dosa, appam or toast.</p></li>
           <li><h3>For a light, delicate taste</h3><p><a href="litchi-honey.html">Litchi Honey</a>, 250 g, ₹480. Made from litchi blossoms in northern India, with a gentle, light colour.</p></li>
           <li><h3>For a rich, deep flavour</h3><p><a href="sidr-honey.html">Sidr Honey</a>, 250 g, ₹599. Harvested from Sidr trees, with a warm amber colour.</p></li>
-          <li><h3>For garlic and honey together</h3><p><a href="garlic-honey.html">Garlic Honey</a>, 250 g, ₹449. Garlic cloves in honey.</p></li>
-          <li><h3>For ginger and honey together</h3><p><a href="ginger-honey.html">Ginger Honey</a>, 250 g, ₹449. Sliced ginger infused in honey.</p></li>
-          <li><h3>For amla and honey together</h3><p><a href="amla-honey.html">Amla Honey</a>, 400 g, ₹499. Then Nellikka: amla prepared with honey, kalkandam and sugar.</p></li>
+          <li><h3>For garlic and honey together</h3><p><a href="garlic-honey.html">Garlic Honey</a>, 250 g, ₹449. Real garlic cloves inside honey.</p></li>
+          <li><h3>For ginger and honey together</h3><p><a href="ginger-honey.html">Ginger Honey</a>, 250 g, ₹449. Sliced ginger inside honey.</p></li>
+          <li><h3>For amla and honey together</h3><p><a href="amla-honey.html">Amla Honey</a>, 400 g, ₹499. Then Nellikka: whole amla dipped in honey, prepared with kalkandam and sugar.</p></li>
         </ul>
         <p class="firstjar__note">Delivery is ₹80 per order, dispatched in 1 to 2 working days and delivered in 3 to 7 business days. Want to taste more than one? See the <a href="#trio">Trio</a>.</p>
         <p class="firstjar__cta"><a class="btn btn--honey" href="https://wa.me/919143269152?text=Hi%20Soul%20Good%21%20I%27m%20new%20here.%20Which%20honey%20would%20you%20suggest%20I%20start%20with%3F" target="_blank" rel="noopener">Ask us on WhatsApp which to pick</a> <a class="btn btn--ghost" href="sidr-wild-litchi-puttu-honey-compared.html">Compare the honeys</a></p>
@@ -686,7 +714,7 @@
         <h2 class="brandtext__title" id="brandtext-title">Pure honey, packed in Kerala, in a 250 g glass jar.</h2>
         <p>Soul Good Honey is a honey brand owned and marketed by The Soul Good Life in Thiruvananthapuram. Every jar is packed in Kerala. Pure. Natural. Uncompromised.</p>
         <p><em>“I didn't create Soul Good Honey just to sell honey. I created it to give people a reason to trust honey again.”</em> Alan, founder. <a href="about.html">Why I started Soul Good Honey</a></p>
-        <p>We have four honeys, and three preparations made with honey. Sidr Honey (₹599) is harvested from Sidr trees, with a rich, deep flavour and a warm amber colour. Wild Honey (₹299) is harvested from forest areas, with the fragrance of wildflowers and a golden colour. Puttu Honey (₹310) is made by bees that nest in earth mounds in forest areas. Pure and natural, a slow golden pour for warm pancakes, fresh fruit or a spoonful from the jar. Litchi Honey (₹480) is pure and natural. Amla Honey (₹499) is amla prepared with honey, kalkandam and sugar, in a 400 g glass jar. Every other jar is 250 g. The Soul Good Trio holds one jar each of Sidr, Wild and Puttu for ₹1,208, with one delivery charge for all three jars. Garlic Honey (₹449): Garlic cloves in honey. Ginger Honey (₹449): Sliced ginger infused in honey.</p>
+        <p>We have four honeys, and three preparations made with honey. Sidr Honey (₹599) is harvested from Sidr trees, with a rich, deep flavour and a warm amber colour. Wild Honey (₹299) is harvested from forest areas, with the fragrance of wildflowers and a golden colour. Puttu Honey (₹310) is made by bees that nest in earth mounds in forest areas. Pure and natural, a slow golden pour for warm pancakes, fresh fruit or a spoonful from the jar. Litchi Honey (₹480) is pure and natural. Amla Honey (₹499) is whole amla dipped in honey, prepared with kalkandam and sugar, in a 400 g glass jar. Every other jar is 250 g. The Soul Good Trio holds one jar each of Sidr, Wild and Puttu for ₹1,208, with one delivery charge for all three jars. Garlic Honey (₹449): Real garlic cloves inside honey. Ginger Honey (₹449): Sliced ginger inside honey.</p>
         <p>Ordering is simple. Pay online by choosing a honey and tapping Pay online, or tap any WhatsApp order button and your message is already written. We confirm your jars and delivery on chat, dispatch within 1 to 2 working days, and send tracking details on WhatsApp. The delivery charge is ₹80 per order.</p>
         <p class="brandtext__links"><a href="sidr-honey.html">Sidr Honey</a> · <a href="wild-honey.html">Wild Honey</a> · <a href="puttu-honey.html">Puttu Honey</a> · <a href="litchi-honey.html">Litchi Honey</a> · <a href="garlic-honey.html">Garlic Honey</a> · <a href="ginger-honey.html">Ginger Honey</a> · <a href="christmas-honey-gift.html">New Year honey gift</a> · <a href="sidr-vs-wild-honey.html">Sidr vs Wild honey</a> · <a href="raw-honey-kerala.html">Honey in Kerala</a> · <a href="honey-guide.html">A simple guide to honey</a> · <a href="how-to-tell-if-honey-is-raw.html">How to check if honey is pure</a> · <a href="faq.html">Questions and answers</a> · <a href="about.html">About us</a></p>
       </div>
@@ -723,8 +751,8 @@
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous" defer></script>
   <script src="js/scene.js?v=3" defer></script>
   <script src="js/ref.js" defer></script>
-  <script src="js/products.js?v=3" defer></script>
-  <script src="js/showcase.js" defer></script>
+  <script src="js/products.js?v=4" defer></script>
+  <script src="js/showcase.js?v=2" defer></script>
   <script src="js/main.js?v=6" defer></script>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f93fdfc417d24cfe8617644b8a66f920"}'></script>
