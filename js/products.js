@@ -98,7 +98,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: "Garlic Honey: real garlic cloves inside honey, in a 250 g glass jar.",
     confirm: '',
-    pay: '',                 // Razorpay payment-page link (empty = hidden)
+    pay: 'https://rzp.io/rzp/EPcP60D',                 // Razorpay payment-page link (empty = hidden)
     facts: ["Garlic & honey", "250 g glass jar"],
     colour: '#8fae6b',
     word_colour: '#34213d',
