@@ -80,7 +80,7 @@ window.SG_PRODUCTS = [
     weight: '250 g',
     copy: "Black Forest Honey in a 250 g glass jar. Ingredients: honey. Best before 18 months from the date of packing.",
     confirm: '',
-    pay: '',                 // Razorpay payment-page link (empty = hidden)
+    pay: 'https://rzp.io/rzp/52FHtFeq',                 // Razorpay payment-page link (empty = hidden)
     facts: ['Pure', 'Natural', 'Uncompromised', '250 g glass jar'],
     colour: '#b88b36',
     word_colour: '#171717',
