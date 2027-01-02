@@ -6,6 +6,7 @@ A 2D side-scrolling browser game for Soul Good Honey. Plain JavaScript on a canv
 - End cards offer the stage's honey with an order link to WhatsApp. Names, sizes and prices are read from the website's `js/products.js`. Orders carry `Ref: game`, or `Ref: game-instagram` and so on when the source is known.
 - `js/world.js`, `js/bosses.js`: the rules. They have no drawing code, so they also run in Node for automated play.
 - `js/draw.js`, `js/art.js`: the picture. `js/audio.js`: synthesised sound and music. `js/input.js`: keys, touch and controllers.
+- `js/guide.js`: the how-to-play practice shown once before the first world (and from the **?** button on the map). One button lights up at a time; only it works until the move is done.
 - `js/cards.js`, `js/sources.js`: the honeybee facts shown after each stage, with their sources.
 - `img/`: pre-rendered artwork, packed with `atlas.json`. Each stage loads its own scenery when opened.
 

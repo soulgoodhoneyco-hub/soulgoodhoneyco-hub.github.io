@@ -20,6 +20,18 @@ h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; line-height: 1.05;
 .btn.plain { background: #fff; box-shadow: 0 4px 0 #d9ccb0; }
 .btn[disabled] { filter: saturate(.4); cursor: default; }
 .round { width: 46px; height: 46px; border-radius: 50%; background: #fff; font-size: 19px; }
+#how { margin-right: -4px; font-weight: 800; color: var(--ink); }
+/* the how-to-play guide: a card at the top, and the button it is teaching glows */
+#guide { position: absolute; z-index: 2; left: 50%; top: calc(66px + var(--safe-t)); transform: translateX(-50%); width: min(430px, 92vw); padding: 12px 18px 14px; border-radius: 20px; background: var(--cream); text-align: center; pointer-events: auto; box-shadow: 0 0 0 4px var(--gold), 0 14px 30px rgba(40, 10, 0, .35); }
+#guide small { display: block; font-size: 12px; font-weight: 700; color: #9a5a00; } #guide b { display: block; font: 800 24px/1.15 "Playfair Display", Georgia, serif; } #guide.won b { color: #15803a; } #guide p { margin: 4px 0 8px; font-weight: 600; text-wrap: balance; } #guide div { display: flex; justify-content: center; }
+#guide button { pointer-events: auto; border-radius: 999px; } #guide .skip { padding: 4px 16px; background: transparent; font-size: 14px; text-decoration: underline; } #guide .go { padding: 10px 28px; background: var(--gold); font-weight: 700; box-shadow: 0 4px 0 #b87400; }
+.guiding #way, .guiding #site { display: none; } .guiding #pause { margin-left: auto; } .guiding:not(.ready) .bar > * { visibility: hidden; }
+#pads button.off { opacity: .4; } #hud .hint { position: relative; animation: hint .9s ease-in-out infinite; } #pads button.hint { border-color: var(--gold); } @keyframes hint { 0% { box-shadow: 0 0 0 0 var(--gold), 0 0 0 0 rgba(255, 207, 42, .7); } 60% { box-shadow: 0 0 0 6px var(--gold), 0 0 0 20px rgba(255, 207, 42, 0); } 100% { box-shadow: 0 0 0 0 var(--gold), 0 0 0 0 rgba(255, 207, 42, 0); } }
+#pads button.hint::before { content: "👇"; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); font-size: 30px; animation: point .6s ease-in-out infinite alternate; pointer-events: none; } @keyframes point { to { translate: 0 -8px; } }
+@media (pointer: fine) { .guiding #pads button { position: relative; } .guiding #pads button::after { content: attr(data-kbd); position: absolute; left: 50%; top: calc(100% - 9px); transform: translateX(-50%); padding: 0 7px; border-radius: 6px; background: var(--ink); color: #fff; font: 700 12px/18px "Geist", system-ui, sans-serif; text-shadow: none; white-space: nowrap; } }
+@media (max-width: 600px) and (orientation: portrait) { #guide { top: calc(62px + var(--safe-t)); } }
+@media (max-height: 520px) { #guide { top: calc(8px + var(--safe-t)); width: min(390px, 56vw); padding: 7px 14px 8px; } #guide small { display: none; } #guide b { font-size: 19px; } #guide p { margin: 2px 0 4px; font-size: 13.5px; } #guide .go { padding: 6px 22px; } }
+@media (prefers-reduced-motion: reduce) { #hud .hint { animation: none; box-shadow: 0 0 0 6px var(--gold); } #pads button.hint::before { animation: none; } }
 
 #hud { position: fixed; inset: 0; pointer-events: none; }
 .bar { position: absolute; z-index: 2; top: calc(12px + var(--safe-t)); left: calc(14px + var(--safe-l)); right: calc(14px + var(--safe-r)); display: flex; gap: 8px; align-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -89,3 +101,4 @@ h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; line-height: 1.05;
 .shelf a { display: grid; justify-items: center; color: inherit; font-weight: 700; font-size: 14px; text-decoration: none; } .panel p.tap { margin: 0 0 10px; font-size: 14px; } @media (max-width: 345px) { .shop { gap: 10px; } .panel .shop .jar.photo { height: 120px; } .shop .btn { padding: 10px 13px; font-size: 14px; } }
 @media (min-width: 346px) and (max-width: 430px) { .shop { gap: 12px; } .panel .shop .jar.photo { height: 128px; } .shop .btn { padding: 10px 14px; font-size: 15px; } }
 @media (min-height: 521px) { .fact ~ .row { position: sticky; bottom: calc(-1 * clamp(20px, 4vw, 32px)); margin: 6px 0 calc(-1 * clamp(20px, 4vw, 32px)); padding: 10px 0 18px; background: linear-gradient(rgba(255, 250, 240, 0), var(--cream) 22%); } } @media (max-width: 430px) { .fact ~ .row { flex-wrap: nowrap; gap: 10px; } .fact ~ .row .btn { padding: 12px 20px; font-size: 16px; white-space: nowrap; } }
+@media (max-width: 360px) { #map header { gap: 6px; padding-left: 10px; padding-right: 8px; } #map h2 { font-size: 19px; } #map .site { padding: 9px 11px; font-size: 13px; } #map .round { width: 38px; height: 38px; flex: none; } #how { margin-right: 0; } }
